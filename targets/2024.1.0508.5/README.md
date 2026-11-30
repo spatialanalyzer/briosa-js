@@ -246,9 +246,10 @@ Server 0.10.0 or later.
 
 On a fresh start, a 0.5.x client with automatic selection chooses Server 0.11.0
 when it is the newest eligible installation for its target. An explicit version
-or executable path takes precedence: a version pin keeps the requested version,
-and a path pin keeps using the installation at that path, whichever version it
-holds. Client 0.5.0 was tested with Server 0.10.0. Clients 0.5.1 and 0.5.2
+or executable path takes precedence.
+A version pin requires an exact version match. A path pin considers only
+the installation at that path. Both must satisfy the selection criteria.
+Client 0.5.0 was tested with Server 0.10.0. Clients 0.5.1 and 0.5.2
 select Server 0.10.0 installations as well as Server 0.10.1, 0.10.2, 0.11.0, and
 compatible later releases.
 

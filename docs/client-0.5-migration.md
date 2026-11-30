@@ -31,8 +31,10 @@ available for rollback.
   matches the exact SA target and declares support for this client. On a fresh
   start with automatic selection, it chooses Server 0.11.0 when that is the
   newest eligible installation for its target. An explicit version or executable
-  path takes precedence: a version pin keeps the requested version, and a path
-  pin keeps using the installation at that path, whichever version it holds. It
+  path takes precedence.
+  A version pin requires an exact version match. A path pin considers only
+  the installation at that path. Both must satisfy the selection criteria.
+  It
   rejects Server 0.9.x and earlier. Rejected
   installations fail before launch with `server-installation-incompatible`.
 - The default startup budget, `startupTimeoutMs`, is 120000 (two minutes). It is
