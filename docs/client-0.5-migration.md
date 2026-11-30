@@ -6,8 +6,9 @@ exact-target packages, `@spatialanalyzer/briosa-2026.1.0529.7` and
 0.10.1, 0.10.2, and 0.11.0 for the same exact SA release. Client 0.5.0 was
 tested with Server 0.10.0. Upgrading from Client 0.4.0 to Client 0.5.0 requires
 application changes; use Briosa Server 0.10.0, 0.10.1, 0.10.2, or 0.11.0 with
-the new client. A server patch release changes the third number and keeps
-working with clients that supported the preceding release on that server line.
+the new client. Starting with Server 0.10.1, a server patch release changes the
+third number and keeps working with clients that supported the preceding
+release on that server line.
 A server minor release changes the second number. It can add features while
 keeping the same clients, as Server 0.11.0 does, or it can require a client
 upgrade. Each release's notes state which client versions work with it; see the
@@ -29,9 +30,10 @@ available for rollback.
   0.10.1, 0.10.2, and 0.11.0. Before launch, it checks that the installation
   matches the exact SA target and declares support for this client. On a fresh
   start with automatic selection, it chooses Server 0.11.0 when that is the
-  newest eligible installation for its target; an explicit version or path takes
-  precedence, and an application that pins a server version or path keeps that
-  server until the pin is updated. It rejects Server 0.9.x and earlier. Rejected
+  newest eligible installation for its target. An explicit version or executable
+  path takes precedence: a version pin keeps the requested version, and a path
+  pin keeps using the installation at that path, whichever version it holds. It
+  rejects Server 0.9.x and earlier. Rejected
   installations fail before launch with `server-installation-incompatible`.
 - The default startup budget, `startupTimeoutMs`, is 120000 (two minutes). It is
   sized from the server's lifecycle bounds; see the
