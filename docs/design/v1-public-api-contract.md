@@ -126,7 +126,8 @@ observation further until
 [spatialanalyzer/briosa#317](https://github.com/spatialanalyzer/briosa/issues/317)
 lands.
 
-Every Server 0.10.x contains these bounds.
+Every server that Client 0.5.x works with (Server 0.10.0, 0.10.1, 0.10.2, and
+0.11.0) contains these bounds.
 
 #### Budget sized from published lifecycle bounds
 

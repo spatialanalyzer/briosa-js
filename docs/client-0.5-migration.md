@@ -1,27 +1,38 @@
 # Migrating to Client 0.5 (Server 0.10.x)
 
-Client 0.5.0 of both exact-target packages, `@spatialanalyzer/briosa-2026.1.0529.7`
-and `@spatialanalyzer/briosa-2024.1.0508.5`, targets Briosa Server 0.10.x.
-Client 0.5.0 was tested with Server 0.10.0. Upgrading from Client 0.4.0 to
-Client 0.5.0 requires application changes; use Server 0.10.x with the new
-client. For server releases after 0.10.0, a patch update keeps the same clients
-working; a minor update may require a client upgrade. The authoritative
-description of every server change is the
+Client 0.5.x (0.5.0, 0.5.1, and 0.5.2; 0.5.2 is recommended) of both
+exact-target packages, `@spatialanalyzer/briosa-2026.1.0529.7` and
+`@spatialanalyzer/briosa-2024.1.0508.5`, works with Briosa Server 0.10.0,
+0.10.1, 0.10.2, and 0.11.0 for the same exact SA release. Client 0.5.0 was
+tested with Server 0.10.0. Upgrading from Client 0.4.0 to Client 0.5.0 requires
+application changes; use Briosa Server 0.10.0, 0.10.1, 0.10.2, or 0.11.0 with
+the new client. A server patch release changes the third number and keeps
+working with clients that supported the preceding release on that server line.
+A server minor release changes the second number. It can add features while
+keeping the same clients, as Server 0.11.0 does, or it can require a client
+upgrade. Each release's notes state which client versions work with it; see the
+[server versioning and compatibility guide](https://github.com/spatialanalyzer/briosa/blob/main/docs/versioning.md).
+The authoritative description of every server change in 0.10.0 is the
 [Server 0.10.0 change record](https://github.com/spatialanalyzer/briosa/blob/main/docs/development/contract-major-3.md);
 this page lists what JavaScript and TypeScript callers change.
 
-Upgrade an application by installing Server 0.10.x beside the existing server,
-moving its dependency to the 0.5.x package for the same exact SA target, applying
-the changes below, and running its tests. Client 0.4.x packages keep selecting
-Server 0.9.x installations (and do not work with Server 0.10.x), so they remain
+Upgrade an application by installing Briosa Server 0.10.0, 0.10.1, 0.10.2, or
+0.11.0 beside the existing server, moving its dependency to the 0.5.x package
+(0.5.2 is recommended) for the same exact SA target, applying the changes below,
+and running its tests. Client 0.4.x packages keep selecting Server 0.9.x
+installations (and do not work with Server 0.10.0 or later), so they remain
 available for rollback.
 
 ## Server selection
 
-- Client 0.5.x works with Server 0.10.x. Before launch, it checks that the
-  installation matches the exact SA target and declares support for this client.
-  It rejects Server 0.9.x and earlier. Rejected installations fail before launch
-  with `server-installation-incompatible`.
+- Client 0.5.x (0.5.0, 0.5.1, and 0.5.2) works with Briosa Server 0.10.0,
+  0.10.1, 0.10.2, and 0.11.0. Before launch, it checks that the installation
+  matches the exact SA target and declares support for this client. On a fresh
+  start with automatic selection, it chooses Server 0.11.0 when that is the
+  newest eligible installation for its target; an explicit version or path takes
+  precedence, and an application that pins a server version or path keeps that
+  server until the pin is updated. It rejects Server 0.9.x and earlier. Rejected
+  installations fail before launch with `server-installation-incompatible`.
 - The default startup budget, `startupTimeoutMs`, is 120000 (two minutes). It is
   sized from the server's lifecycle bounds; see the
   [public API contract](design/v1-public-api-contract.md#startup-and-lifecycle-time-budgets).
@@ -272,10 +283,10 @@ omitted, the field is left unset: the server rejects that while
 
 These stay as they were: the USMN `excludedGroups` list of
 `instrumentOperations.locateInstrumentsUsmn` stays optional, and an omitted list
-is sent empty. Server 0.10.x then skips SpatialAnalyzer's setter, which
+is sent empty. Server 0.10.0 and later then skip SpatialAnalyzer's setter, which
 licensed probes showed runs USMN correctly. The USMN `nominalsGroup` and the
 `constructPlanesBoundingPointGroup` plane names stay optional and are left unset
-when omitted, which Server 0.10.x now accepts.
+when omitted, which Server 0.10.0 and later accept.
 
 ## Removed operations
 
