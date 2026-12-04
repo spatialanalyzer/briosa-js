@@ -2,8 +2,8 @@
 
 Each release publishes two independent exact-SA products. The current package
 version is `0.5.2`; it works with Briosa Server `0.10.0`, `0.10.1`, `0.10.2`,
-and `0.11.0` (it uses what Server `0.10.1` adds and still works with Server
-`0.10.0`). Package versions stay independent of server versions.
+`0.11.0`, and `0.12.0` (it uses what Server `0.10.1` adds and still works with
+Server `0.10.0`). Package versions stay independent of server versions.
 This procedure does not establish licensed runtime or enterprise Artifactory
 validation, which remain outstanding before v1.0 promotion.
 

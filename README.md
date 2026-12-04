@@ -11,28 +11,38 @@ Independent exact-target clients for the [Briosa SpatialAnalyzer bridge](https:/
 
 Choose the package for your exact SA installation. Client 0.5.x (0.5.0, 0.5.1,
 and 0.5.2; 0.5.2 is recommended) works with Briosa Server 0.10.0, 0.10.1,
-0.10.2, and 0.11.0 for the same exact SA release and does not work with Server
-0.9.x or earlier. Client 0.4.x works with Server 0.9.x, and clients 0.4.x and
-earlier do not work with Server 0.10.0 or later.
+0.10.2, 0.11.0, and 0.12.0 for the same exact SA release and does not work with
+Server 0.9.x or earlier. Client 0.4.x works with Server 0.9.x, and clients
+0.4.x and earlier do not work with Server 0.10.0 or later; published Client
+0.4.0 rejects Server 0.12.0 before launch.
 
 Client 0.5.0 was tested with Server 0.10.0. Client 0.5.1 also
 reads what Server 0.10.1 adds, and works with Server 0.10.0 as Client 0.5.0
 does. Client 0.5.2 works with the same servers as Client 0.5.1 and has the same
 API.
 
-Server 0.11.0 leaves the server, the worker, and the public protocol unchanged
-from Server 0.10.2, adding a read-only command-line tool and local Model Context
-Protocol (MCP) server, `Briosa.Cli.exe`, to the SpatialAnalyzer 2026.1.0529.7
-Windows package only. No client release accompanies it, and the
-[Server 0.11.0 release notes](https://github.com/spatialanalyzer/briosa/releases/tag/v0.11.0)
+No client release accompanies Server 0.11.0 or Server 0.12.0, and no client
+package changed. On both targets, Server 0.12.0 (published 2026-12-04) reads the
+connected SpatialAnalyzer version after establishing that the activated SDK
+matches the target. If the reading matches, you can leave the connected
+SpatialAnalyzer fields in Control Center **Connection setup** empty. If the
+server reads a different release, it refuses Connect even when a matching value
+was saved. If it cannot recognize the version text, it requires an independently
+verified matching version and an evidence reference. Server 0.10.x and 0.11.x
+require that connected-version evidence before reporting ready. Client 0.5.2
+stays recommended because
+[issue #450](https://github.com/spatialanalyzer/briosa/issues/450) (where a
+call can occasionally receive no reply after a large response) remains open
+with Server 0.12.0. The
+[Server 0.12.0 release notes](https://github.com/spatialanalyzer/briosa/releases/tag/v0.12.0)
 record the checks of the published clients against it.
 
 Starting with Server 0.10.1, a server patch release changes the third number
 and keeps working with clients that supported the preceding release on that
 server line. A server minor release changes the second number. It can add
-features while keeping the same clients, as Server 0.11.0 does, or it can
-require a client upgrade. Each release's notes state which client versions work
-with it; see the
+features while keeping the same clients, as Server 0.11.0 and Server 0.12.0 do,
+or it can require a client upgrade. Each release's notes state which client
+versions work with it; see the
 [server versioning and compatibility guide](https://github.com/spatialanalyzer/briosa/blob/main/docs/versioning.md).
 
 Each product pins its own generation artifact and retains Server 0.9.2 as a
@@ -65,7 +75,7 @@ For SA 2026, replace only the target in the installation command with
 `2026.1.0529.7`. The published distribution keeps its target-qualified name.
 
 Upgrading from Client 0.4.0 to Client 0.5.0 requires application changes; use
-Briosa Server 0.10.0, 0.10.1, 0.10.2, or 0.11.0 with the new client. The
+Briosa Server 0.10.0, 0.10.1, 0.10.2, 0.11.0, or 0.12.0 with the new client. The
 breaking changes, including the request
 defaults and argument rules that changed, the removed operations, partial
 success, and the new discovery fields, are described in the
