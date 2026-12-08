@@ -127,7 +127,7 @@ observation further until
 lands.
 
 Every server that Client 0.5.x works with (Server 0.10.0, 0.10.1, 0.10.2,
-0.11.0, and 0.12.0) contains these bounds.
+0.11.0, 0.12.0, and 0.13.0) contains these bounds.
 
 #### Budget sized from published lifecycle bounds
 
