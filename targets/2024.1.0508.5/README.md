@@ -258,9 +258,11 @@ select Server 0.10.0 installations as well as Server 0.10.1, 0.10.2, 0.11.0,
 
 No client release accompanies Server 0.11.0, Server 0.12.0, or Server 0.13.0,
 and no client package changed. Server 0.13.0 (published 2026-12-08) leaves the
-public protocol unchanged from Server 0.12.0. It also includes `Briosa.Cli.exe`
-in the SpatialAnalyzer 2024.1.0508.5 Windows package, tested against fake
-servers only on that release. On both targets, Server 0.13.0 builds its
+public protocol unchanged from Server 0.12.0. Server 0.13.0 adds
+`Briosa.Cli.exe` to the SpatialAnalyzer 2024.1.0508.5 Windows package. Tests of
+the 2024 CLI used both a fake server and the packaged Briosa Server with a fake
+worker and a simulated SpatialAnalyzer application. Licensed CLI testing on that
+target is still pending. On both targets, Server 0.13.0 builds its
 protocol descriptors at start-up; this took about one second longer in an
 unsigned SA 2026.1.0529.7 before-and-after measurement on one machine (with
 signed-package start-up medians of about two seconds recorded for each target
