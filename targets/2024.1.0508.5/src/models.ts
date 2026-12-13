@@ -1,4 +1,5 @@
 /** Handwritten public lifecycle and discovery types. */
+import { win32 } from 'node:path';
 import {
   normalizeSelection,
   type BriosaServerSelection,
@@ -674,8 +675,10 @@ export function validateLaunchOptions(
   }
   if (
     options.jobFilePath !== undefined &&
-    (!/^[A-Za-z]:[\\/]/u.test(options.jobFilePath) ||
-      options.jobFilePath.trim().length === 0)
+    // A single leading separator is relative to the current drive. UNC and
+    // extended Windows paths have a complete root, just like drive paths.
+    (!win32.isAbsolute(options.jobFilePath) ||
+      win32.parse(options.jobFilePath).root.length === 1)
   ) {
     throw new TypeError('jobFilePath must be an absolute Windows path.');
   }
