@@ -1,12 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import {
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
@@ -109,7 +104,8 @@ function fixture() {
   return {
     root,
     platform,
-    cleanup: () => rmSync(root, { recursive: true, force: true }),
+    // On Windows, Node 24.0.0 can leave Unicode paths in place with rmSync.
+    cleanup: () => rm(root, { recursive: true, force: true }),
   };
 }
 function install(
@@ -171,7 +167,7 @@ void test('multiple targets and versions select only the highest compatible buil
       '0.7.0',
     );
   } finally {
-    f.cleanup();
+    await f.cleanup();
   }
 });
 void test('explicit invalid choice and opt-in legacy override never fall back', async () => {
@@ -209,7 +205,7 @@ void test('explicit invalid choice and opt-in legacy override never fall back', 
       TypeError,
     );
   } finally {
-    f.cleanup();
+    await f.cleanup();
   }
 });
 const defects: ReadonlyArray<readonly [string, readonly string[], unknown]> = [
@@ -227,7 +223,7 @@ const defects: ReadonlyArray<readonly [string, readonly string[], unknown]> = [
   ['manifest.json', ['compatibility', 'revision'], -1],
 ];
 for (const [name, keys, value] of defects)
-  void test('rejects damaged ' + name + ': ' + keys.join('.'), () => {
+  void test('rejects damaged ' + name + ': ' + keys.join('.'), async () => {
     const f = fixture();
     try {
       const exe = install(f.platform.localAppData),
@@ -244,10 +240,10 @@ for (const [name, keys, value] of defects)
       writeFileSync(path, JSON.stringify(data));
       assert.throws(() => readInstallation(exe, 'user'));
     } finally {
-      f.cleanup();
+      await f.cleanup();
     }
   });
-void test('manifest digest and required files are verified', () => {
+void test('manifest digest and required files are verified', async () => {
   const f = fixture();
   try {
     const exe = install(f.platform.localAppData),
@@ -255,7 +251,7 @@ void test('manifest digest and required files are verified', () => {
     writeFileSync(manifest, readFileSync(manifest, 'utf8') + ' ');
     assert.throws(() => readInstallation(exe, 'user'));
     install(f.platform.localAppData);
-    rmSync(join(dirname(exe), 'Briosa.Worker.exe'));
+    await rm(join(dirname(exe), 'Briosa.Worker.exe'));
     assert.throws(() => readInstallation(exe, 'user'));
     assert.throws(() => parseMetadata('{"schemaVersion":1,"schemaVersion":3}'));
     assert.deepEqual(
@@ -263,7 +259,7 @@ void test('manifest digest and required files are verified', () => {
       { x: 1 },
     );
   } finally {
-    f.cleanup();
+    await f.cleanup();
   }
 });
 void test('Registry64 hints find custom stores and cannot override receipt identity', async () => {
@@ -306,7 +302,7 @@ void test('Registry64 hints find custom stores and cannot override receipt ident
       null,
     );
   } finally {
-    f.cleanup();
+    await f.cleanup();
   }
 });
 void test('elevated automatic discovery excludes user and unprotected machine payloads', async () => {
@@ -335,7 +331,7 @@ void test('elevated automatic discovery excludes user and unprotected machine pa
       machine,
     );
   } finally {
-    f.cleanup();
+    await f.cleanup();
   }
 });
 void test('elevated discovery distinguishes an installer, a server exclusion and damage', async () => {
@@ -388,12 +384,12 @@ void test('elevated discovery distinguishes an installer, a server exclusion and
     assert.equal(mixed.diagnosticCode, null);
     writeFileSync(join(dirname(first), 'manifest.json'), '{');
     assert.equal(await code(), 'server-installation-invalid');
-    rmSync(dirname(dirname(first)), { recursive: true });
+    await rm(dirname(dirname(first)), { recursive: true });
     assert.equal(await code(), 'server-installation-unprotected');
-    rmSync(second);
+    await rm(second);
     assert.equal(await code(), 'server-installation-invalid');
   } finally {
-    f.cleanup();
+    await f.cleanup();
   }
 });
 
@@ -440,7 +436,7 @@ void test(
         );
       }
     } finally {
-      f.cleanup();
+      await f.cleanup();
     }
   },
 );
@@ -483,7 +479,7 @@ void test('a machine registration and product scan describe one protection exclu
       'server-installation-unprotected',
     );
   } finally {
-    f.cleanup();
+    await f.cleanup();
   }
 });
 
