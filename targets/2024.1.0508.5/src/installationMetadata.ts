@@ -95,6 +95,29 @@ export function installationId(directory: string): string {
   const normalized = pathKey(directory);
   return createHash('sha256').update(normalized, 'utf8').digest('hex');
 }
+// The package store holds both products. A missing server executable alone
+// cannot distinguish an installer from a damaged server.
+export function isInstallerProduct(product: string): boolean {
+  try {
+    const receipt = parseMetadata(
+      readBounded(join(product, 'receipt.json'), 8 * 1024 * 1024).toString(
+        'utf8',
+      ),
+    );
+    const pkg = object(receipt.package);
+    return (
+      receipt.schemaVersion === 1 &&
+      pkg.component === 'installer' &&
+      textField(pkg, 'id').toLowerCase() === basename(product).toLowerCase() &&
+      Object.keys(object(receipt.files)).some(
+        (name) => name.toLowerCase() === 'briosa.installer.exe',
+      )
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function readInstallation(
   path: string,
   scope: InstallationScope,

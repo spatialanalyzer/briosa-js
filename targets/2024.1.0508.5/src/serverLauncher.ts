@@ -62,32 +62,32 @@ export class LocalServerLauncher implements ServerLauncher {
     const installation = await resolveInstallation(options);
     const executable = installation.executablePath;
     const port = await reserveLoopbackPort();
+    const args = [
+      `--Briosa:Endpoint:Port=${String(port)}`,
+      ...loggingArguments(logging),
+      ...(options.spatialAnalyzerExecutablePath === undefined
+        ? []
+        : [
+            '--Briosa:SpatialAnalyzer:ExecutablePath=' +
+              options.spatialAnalyzerExecutablePath,
+          ]),
+    ];
+    let current: BriosaInstallation;
+    try {
+      current = readInstallation(executable, installation.scope);
+    } catch {
+      throw new BriosaStartupError('server-installation-changed');
+    }
+    if (JSON.stringify(current) !== JSON.stringify(installation))
+      throw new BriosaStartupError('server-installation-changed');
     let child: ChildProcess;
     try {
-      if (
-        JSON.stringify(readInstallation(executable, installation.scope)) !==
-        JSON.stringify(installation)
-      )
-        throw new BriosaStartupError('server-installation-changed');
-      child = spawn(
-        executable,
-        [
-          `--Briosa:Endpoint:Port=${String(port)}`,
-          ...loggingArguments(logging),
-          ...(options.spatialAnalyzerExecutablePath === undefined
-            ? []
-            : [
-                '--Briosa:SpatialAnalyzer:ExecutablePath=' +
-                  options.spatialAnalyzerExecutablePath,
-              ]),
-        ],
-        {
-          cwd: dirname(executable),
-          detached: false,
-          stdio: 'ignore',
-          windowsHide: true,
-        },
-      );
+      child = spawn(executable, args, {
+        cwd: dirname(executable),
+        detached: false,
+        stdio: 'ignore',
+        windowsHide: true,
+      });
     } catch (cause) {
       throw new BriosaStartupError('server-process-start-failed', { cause });
     }

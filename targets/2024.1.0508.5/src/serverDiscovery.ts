@@ -6,6 +6,7 @@ import { BriosaStartupError } from './errors.js';
 import { briosaProtocolIdentity as identity } from './generated/protocolIdentity.js';
 import {
   installationId,
+  isInstallerProduct,
   noLinks,
   object,
   parseMetadata,
@@ -137,7 +138,13 @@ export async function discoverWithPlatform(
       )
         throw new Error('Registration mismatch.');
       if (elevated && !(await platform.isProtected(path))) {
-        diagnostics.push({ path, code: 'server-installation-unprotected' });
+        const code = 'server-installation-unprotected';
+        if (
+          !diagnostics.some(
+            (d) => d.code === code && pathKey(d.path) === pathKey(path),
+          )
+        )
+          diagnostics.push({ path, code });
         return;
       }
       if (
@@ -216,12 +223,13 @@ export async function discoverWithPlatform(
       noLinks(products);
       for (const product of readdirSync(products, {
         withFileTypes: true,
-      }).slice(0, 1000))
-        if (product.isDirectory())
-          await add(
-            join(products, product.name, 'payload', 'Briosa.Server.exe'),
-            scope,
-          );
+      }).slice(0, 1000)) {
+        if (!product.isDirectory()) continue;
+        const directory = join(products, product.name);
+        const executable = join(directory, 'payload', 'Briosa.Server.exe');
+        if (!existsSync(executable) && isInstallerProduct(directory)) continue;
+        await add(executable, scope);
+      }
     } catch {
       diagnostics.push({ path: root, code: 'server-store-unavailable' });
     }
@@ -249,7 +257,11 @@ export async function discoverWithPlatform(
       });
   }
   if (!candidates.length && diagnostics.length)
-    result.diagnosticCode = 'server-installation-invalid';
+    result.diagnosticCode = diagnostics.every(
+      (item) => item.code === 'server-installation-unprotected',
+    )
+      ? 'server-installation-unprotected'
+      : 'server-installation-invalid';
   return {
     installations: Object.freeze(candidates),
     diagnostics: Object.freeze(diagnostics),

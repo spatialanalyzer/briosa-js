@@ -10,6 +10,8 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
+import { LocalServerLauncher } from '../src/serverLauncher.js';
+import { BriosaStartupError } from '../src/errors.js';
 import {
   validateBriosaCompatibility,
   validateInstallation,
@@ -317,7 +319,12 @@ void test('elevated automatic discovery excludes user and unprotected machine pa
       readRegistry: () =>
         Promise.resolve({ elevated: true, registrations: [], diagnostics: [] }),
     };
-    assert.equal((await discoverInstallations({}, elevated)).selected, null);
+    const excluded = await discoverInstallations({}, elevated);
+    assert.equal(excluded.selected, null);
+    assert.equal(excluded.diagnosticCode, 'server-installation-unprotected');
+    assert.deepEqual(excluded.diagnostics, [
+      { path: machine, code: 'server-installation-unprotected' },
+    ]);
     assert.equal(
       (
         await discoverInstallations(
@@ -331,6 +338,145 @@ void test('elevated automatic discovery excludes user and unprotected machine pa
     f.cleanup();
   }
 });
+void test('elevated discovery distinguishes an installer, a server exclusion and damage', async () => {
+  const f = fixture();
+  const platform = {
+    ...f.platform,
+    readRegistry: () =>
+      Promise.resolve({ elevated: true, registrations: [], diagnostics: [] }),
+  };
+  const code = async () =>
+    (await discoverInstallations({}, platform)).diagnosticCode;
+  try {
+    assert.equal(await code(), 'server-distribution-not-found');
+    const product = join(
+      platform.commonAppData,
+      'Briosa',
+      'Packages',
+      'products',
+      'installer',
+    );
+    mkdirSync(join(product, 'payload'), { recursive: true });
+    writeFileSync(join(product, 'payload', 'Briosa.Installer.exe'), '');
+    writeFileSync(
+      join(product, 'receipt.json'),
+      JSON.stringify({
+        schemaVersion: 1,
+        package: {
+          id: 'installer',
+          component: 'installer',
+          version: '0.4.1',
+          runtimeIdentifier: 'win-x64',
+        },
+        files: {
+          'Briosa.Installer.exe': createHash('sha256').update('').digest('hex'),
+        },
+      }),
+    );
+    assert.equal(await code(), 'server-distribution-not-found');
+    const first = install(platform.commonAppData);
+    assert.equal(await code(), 'server-installation-unprotected');
+    const second = install(platform.commonAppData, '0.13.0');
+    const mixed = await discoverInstallations(
+      {},
+      {
+        ...platform,
+        isProtected: (path: string) => Promise.resolve(path === second),
+      },
+    );
+    assert.equal(mixed.selected?.executablePath, second);
+    assert.equal(mixed.diagnosticCode, null);
+    writeFileSync(join(dirname(first), 'manifest.json'), '{');
+    assert.equal(await code(), 'server-installation-invalid');
+    rmSync(second);
+    assert.equal(await code(), 'server-installation-invalid');
+  } finally {
+    f.cleanup();
+  }
+});
+
+void test(
+  'revalidation failures are distinct from process creation failures',
+  {
+    skip: process.platform !== 'win32',
+  },
+  async () => {
+    const f = fixture();
+    try {
+      const installed = install(f.root, '0.13.0');
+      const executablePath = join(f.root, 'Briosa.Server.exe');
+      const manifestPath = join(f.root, 'manifest.json');
+      const original = readFileSync(
+        join(dirname(installed), 'manifest.json'),
+        'utf8',
+      );
+      writeFileSync(executablePath, '');
+      writeFileSync(join(f.root, 'Briosa.Worker.exe'), '');
+      const launcher = new LocalServerLauncher();
+      for (const replacement of [
+        original.replace('a'.repeat(40), 'b'.repeat(40)),
+        '{',
+      ]) {
+        writeFileSync(manifestPath, original);
+        const pending = launcher.launch(undefined, { executablePath });
+        // The explicit path has been read. Mutate it before port reservation completes.
+        await Promise.resolve();
+        writeFileSync(manifestPath, replacement);
+        await assert.rejects(
+          pending,
+          (error) =>
+            error instanceof BriosaStartupError &&
+            error.diagnosticCode === 'server-installation-changed',
+        );
+      }
+    } finally {
+      f.cleanup();
+    }
+  },
+);
+
+void test('a machine registration and product scan describe one protection exclusion', async () => {
+  const f = fixture();
+  try {
+    const executable = install(f.platform.commonAppData, '0.13.0');
+    const productDirectory = dirname(dirname(executable));
+    const id = installationId(productDirectory);
+    const registration = JSON.stringify({
+      schemaVersion: 1,
+      installationId: id,
+      productDirectory:
+        process.platform === 'win32'
+          ? productDirectory.replace(f.root, f.root.toUpperCase())
+          : productDirectory,
+      packageId:
+        'briosa-0.13.0-sa-' + identity.spatialAnalyzerTarget + '-win-x64',
+      serverVersion: '0.13.0',
+      spatialAnalyzerTarget: identity.spatialAnalyzerTarget,
+      runtimeIdentifier: 'win-x64',
+    });
+    const report = await discoverInstallations(
+      {},
+      {
+        ...f.platform,
+        readRegistry: () =>
+          Promise.resolve({
+            elevated: true,
+            diagnostics: [],
+            registrations: [{ id, scope: 'machine', registration }],
+          }),
+      },
+    );
+    assert.equal(report.diagnosticCode, 'server-installation-unprotected');
+    assert.equal(report.diagnostics.length, 1);
+    assert.equal(
+      report.diagnostics[0]?.code,
+      'server-installation-unprotected',
+    );
+  } finally {
+    f.cleanup();
+  }
+});
+
 function snapshot() {
   return [
     GetServerInfoResponse.fromPartial({

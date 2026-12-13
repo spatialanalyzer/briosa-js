@@ -937,11 +937,7 @@ export function toWireOperationValue(
 ): unknown {
   switch (schema.kind) {
     case 'scalar':
-      try {
-        return validateScalar(schema.type, value);
-      } catch (cause) {
-        throw new BriosaProtocolError('invalid-scalar-value', { cause });
-      }
+      return validateScalar(schema.type, value);
     case 'enum': {
       if (typeof value !== 'string')
         throw new TypeError('MP choice must be a string value.');
@@ -1063,7 +1059,11 @@ function fromWireOperationValue(
 ): unknown {
   switch (schema.kind) {
     case 'scalar':
-      return validateScalar(schema.type, value);
+      try {
+        return validateScalar(schema.type, value);
+      } catch (cause) {
+        throw new BriosaProtocolError('invalid-scalar-value', { cause });
+      }
     case 'enum': {
       if (!Number.isInteger(value) || typeof value !== 'number' || value <= 0) {
         throw new BriosaProtocolError('unknown-enum-value');
@@ -1169,8 +1169,10 @@ function validateScalar(
     !Number.isInteger(value)
   )
     throw new TypeError('MP integer value must be integral.');
-  if (type === 'unsignedInteger' && value < 0)
-    throw new RangeError('MP unsigned value cannot be negative.');
+  if (type === 'integer' && (value < -(2 ** 31) || value >= 2 ** 31))
+    throw new RangeError('MP integer must fit in a signed 32-bit field.');
+  if (type === 'unsignedInteger' && (value < 0 || value >= 2 ** 32))
+    throw new RangeError('MP integer must fit in an unsigned 32-bit field.');
   return value;
 }
 
