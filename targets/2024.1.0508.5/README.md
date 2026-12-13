@@ -54,8 +54,8 @@ SpatialAnalyzer.
 
 Use `createBriosaClient({ commandTimeoutMs: 30_000 })` to give each MP command
 a 30-second deadline. Omit `commandTimeoutMs` or set it to `null` for no client
-deadline. The value must be positive and at most 359,999,996,400,000 ms
-(99,999,999 hours), the largest timeout the gRPC header can represent.
+deadline. The value must be positive and at most 350,000,000,000,000 ms.
+This leaves room for clock corrections when gRPC formats the timeout.
 An out-of-range value throws `RangeError` when you create the client.
 
 `BriosaStartOptions.startupTimeoutMs` bounds the whole `start()`. A value you

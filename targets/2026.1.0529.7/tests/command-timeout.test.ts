@@ -6,8 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { createBriosaClient } from '../src/index.js';
 import { GrpcClientTransport } from '../src/transport.js';
 
-void test('command timeouts fit an eight-digit gRPC timeout in hours', () => {
-  const maximum = 99_999_999 * 3_600_000;
+void test('command timeouts leave headroom below the gRPC wire limit', () => {
+  const maximum = 3.5e14;
   for (const commandTimeoutMs of [
     maximum + 1,
     3.6e14,
@@ -16,7 +16,7 @@ void test('command timeouts fit an eight-digit gRPC timeout in hours', () => {
   ]) {
     assert.throws(() => createBriosaClient({ commandTimeoutMs }), RangeError);
   }
-  for (const commandTimeoutMs of [null, 0.5, 3.5e14, maximum]) {
+  for (const commandTimeoutMs of [null, 0.5, maximum - 1, maximum]) {
     assert.doesNotThrow(() => createBriosaClient({ commandTimeoutMs }));
   }
   assert.doesNotThrow(() => createBriosaClient());

@@ -10,7 +10,7 @@ import {
 import { defaultStartupTimeoutMs } from './startupBudget.js';
 
 export interface BriosaClientOptions {
-  /** Positive MP timeout up to 359,999,996,400,000 ms. Omit or set to null for no client deadline. */
+  /** Positive MP timeout up to 350,000,000,000,000 ms. Omit or set to null for no client deadline. */
   readonly commandTimeoutMs?: number | null;
 }
 
@@ -602,13 +602,16 @@ export function validateClientOptions(options: BriosaClientOptions): void {
     validateCommandTimeout(timeout);
 }
 
-// The largest gRPC timeout header has eight digits and uses whole hours.
-const maximumCommandTimeoutMs = 99_999_999 * 3_600_000;
+// gRPC formats the remaining time later, using a second wall-clock reading.
+// Leave room for clock corrections below the 100,000,000-hour wire limit.
+const maximumCommandTimeoutMs = 3.5e14;
 
 export function validateCommandTimeout(timeout: number): void {
   requirePositiveTimeout(timeout, 'commandTimeoutMs');
   if (timeout > maximumCommandTimeoutMs) {
-    throw new RangeError('commandTimeoutMs exceeds the maximum gRPC timeout.');
+    throw new RangeError(
+      'commandTimeoutMs must not exceed 350000000000000 ms.',
+    );
   }
 }
 
