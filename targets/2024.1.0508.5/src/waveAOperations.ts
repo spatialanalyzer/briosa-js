@@ -3768,7 +3768,7 @@ export async function fitGeometryToPointGroup(
         ),
       ),
       startingConditionGeometry:
-        input.startingConditionGeometry == null
+        input.startingConditionGeometry === undefined
           ? undefined
           : toWireOperationValue(
               getOperationValueSchema('collectionObjectName'),
@@ -3849,7 +3849,7 @@ export async function fitGeometryToPointGroupProjectedToPlane(
           ),
         ),
         startingConditionGeometry:
-          input.startingConditionGeometry == null
+          input.startingConditionGeometry === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('collectionObjectName'),
@@ -3923,7 +3923,7 @@ export async function fitGeometryToPoints(
         ),
       ),
       startingConditionGeometry:
-        input.startingConditionGeometry == null
+        input.startingConditionGeometry === undefined
           ? undefined
           : toWireOperationValue(
               getOperationValueSchema('collectionObjectName'),
@@ -15414,7 +15414,7 @@ export async function createChartFromVectorGroup(
         requireOperationInput(input.auxDataSetToChart, 'auxDataSetToChart'),
       ),
       templateChartName:
-        input.templateChartName == null
+        input.templateChartName === undefined
           ? undefined
           : toWireOperationValue(
               getOperationValueSchema('chartName'),
@@ -18975,7 +18975,7 @@ export async function setUserInterfaceProfile(
         resolveOperationDefault(input.profileName, 'Default', 'profileName'),
       ),
       profileFileName:
-        input.profileFileName == null
+        input.profileFileName === undefined
           ? undefined
           : toWireOperationValue(
               getOperationValueSchema('fileReference'),

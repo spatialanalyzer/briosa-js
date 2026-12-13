@@ -36,7 +36,10 @@ import {
   type SpatialAnalyzerSdkLifecycleState,
 } from './generated/protocol/briosa/lifecycle.js';
 import { BriosaCallAbortedError, BriosaProtocolError } from './errors.js';
-import type { SpatialAnalyzerLaunchOptions } from './models.js';
+import {
+  validateCommandTimeout,
+  type SpatialAnalyzerLaunchOptions,
+} from './models.js';
 
 export interface ClientTransport {
   getServerSnapshot(
@@ -441,9 +444,17 @@ export class GrpcClientTransport implements ClientTransport {
 }
 
 function callOptions(timeoutMs: number | null): Partial<CallOptions> {
-  return timeoutMs === null
-    ? {}
-    : { deadline: new Date(Date.now() + timeoutMs) };
+  if (timeoutMs === null) return {};
+  // The caller can mutate its options after construction. Check the actual
+  // duration before gRPC formats its timeout outside the call's promise.
+  validateCommandTimeout(timeoutMs);
+  const deadline = new Date(Date.now() + timeoutMs);
+  if (!Number.isFinite(deadline.getTime())) {
+    throw new RangeError(
+      'commandTimeoutMs cannot be represented as a deadline.',
+    );
+  }
+  return { deadline };
 }
 
 function requireState<T>(state: T | undefined, diagnosticCode: string): T {
