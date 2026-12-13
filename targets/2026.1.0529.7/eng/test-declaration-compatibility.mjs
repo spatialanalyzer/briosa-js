@@ -31,6 +31,7 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 import ts from 'typescript';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -55,16 +56,17 @@ const baselines = new Map([
     },
   ],
 ]);
-const version = option('--release') ?? '0.5.0';
+const { values: options } = parseArgs({
+  options: {
+    release: { type: 'string', default: '0.5.0' },
+    baseline: { type: 'string' },
+  },
+});
+const version = options.release;
 const baseline = baselines.get(version);
 assert.ok(baseline, 'Unknown declaration baseline.');
 const npm = process.env.npm_execpath;
 if (!npm) throw new Error('Run through npm run package:declarations.');
-
-function option(name) {
-  const index = process.argv.indexOf(name);
-  return index < 0 ? undefined : process.argv[index + 1];
-}
 
 function run(command, arguments_, cwd) {
   const result = spawnSync(command, arguments_, { cwd, encoding: 'utf8' });
@@ -82,7 +84,7 @@ try {
   // The candidate can still have the baseline version before a release bump.
   // Keep separate files so packing it cannot replace the verified baseline.
   const baselineFile = join(consumer, 'baseline.tgz');
-  const supplied = option('--baseline');
+  const supplied = options.baseline;
   if (supplied !== undefined) {
     copyFileSync(resolve(supplied), baselineFile);
   } else {
