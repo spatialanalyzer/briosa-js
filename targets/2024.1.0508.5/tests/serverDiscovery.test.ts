@@ -307,6 +307,67 @@ void test('Registry64 hints find custom stores and cannot override receipt ident
     f.cleanup();
   }
 });
+void test(
+  'the Windows discovery adapter interrupts a pending command',
+  { skip: process.platform !== 'win32' },
+  async () => {
+    const controller = new AbortController();
+    const pending = runWindowsAdapter(
+      'Start-Sleep -Seconds 2',
+      '',
+      controller.signal,
+    );
+    controller.abort();
+    await assert.rejects(
+      pending,
+      (error: unknown) =>
+        error instanceof Error &&
+        error.cause instanceof Error &&
+        error.cause.name === 'AbortError',
+    );
+  },
+);
+
+for (const stage of ['registry', 'protection'] as const) {
+  void test(`discovery preserves a budget abort during ${stage}`, async () => {
+    const f = fixture();
+    const controller = new AbortController();
+    const reason = new Error('discovery deadline');
+    let observed: AbortSignal | undefined;
+    let checks = 0;
+    try {
+      install(f.platform.commonAppData);
+      const platform: DiscoveryPlatform = {
+        ...f.platform,
+        async readRegistry(signal) {
+          await Promise.resolve();
+          if (stage === 'registry') {
+            observed = signal;
+            controller.abort(reason);
+            throw reason;
+          }
+          return { elevated: true, registrations: [], diagnostics: [] };
+        },
+        async isProtected(_path, signal) {
+          await Promise.resolve();
+          ++checks;
+          observed = signal;
+          controller.abort(reason);
+          throw reason;
+        },
+      };
+      await assert.rejects(
+        discoverInstallations({}, platform, controller.signal),
+        (error) => error === reason,
+      );
+      assert.equal(observed, controller.signal);
+      assert.equal(checks, stage === 'registry' ? 0 : 1);
+    } finally {
+      f.cleanup();
+    }
+  });
+}
+
 void test('elevated automatic discovery excludes user and unprotected machine payloads', async () => {
   const f = fixture();
   try {

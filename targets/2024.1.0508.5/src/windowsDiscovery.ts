@@ -82,8 +82,13 @@ try {
   [Console]::Write('true')
 } catch { [Console]::Write('false') }
 `;
-export function runWindowsAdapter(script: string, input = ''): Promise<string> {
+export function runWindowsAdapter(
+  script: string,
+  input = '',
+  signal?: AbortSignal,
+): Promise<string> {
   return new Promise((resolve, reject) => {
+    signal?.throwIfAborted();
     const executable = join(
       process.env.SYSTEMROOT ?? 'C:\\Windows',
       'System32',
@@ -101,6 +106,7 @@ export function runWindowsAdapter(script: string, input = ''): Promise<string> {
       ],
       {
         windowsHide: true,
+        signal,
         // Windows PowerShell's first launch can initialize system modules.
         timeout: 30000,
         maxBuffer: 8 * 1024 * 1024,
@@ -120,10 +126,12 @@ export function runWindowsAdapter(script: string, input = ''): Promise<string> {
     child.stdin?.end(input, 'utf8');
   });
 }
-export async function readWindowsRegistrations(): Promise<
-  Record<string, unknown>
-> {
-  const value: unknown = JSON.parse(await runWindowsAdapter(registryScript));
+export async function readWindowsRegistrations(
+  signal?: AbortSignal,
+): Promise<Record<string, unknown>> {
+  const value: unknown = JSON.parse(
+    await runWindowsAdapter(registryScript, '', signal),
+  );
   const result = object(value);
   if (
     typeof result.elevated !== 'boolean' ||
@@ -133,14 +141,18 @@ export async function readWindowsRegistrations(): Promise<
     throw new Error('Invalid Registry adapter result.');
   return result;
 }
-export async function isProtectedInstallation(path: string): Promise<boolean> {
+export async function isProtectedInstallation(
+  path: string,
+  signal?: AbortSignal,
+): Promise<boolean> {
   try {
     return (
       (
-        await runWindowsAdapter(protectionScript, JSON.stringify(path))
+        await runWindowsAdapter(protectionScript, JSON.stringify(path), signal)
       ).trim() === 'true'
     );
   } catch {
+    signal?.throwIfAborted();
     return false;
   }
 }

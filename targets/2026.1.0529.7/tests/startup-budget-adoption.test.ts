@@ -313,6 +313,71 @@ function isStartupTimeout(error: unknown): boolean {
   );
 }
 
+void test('the startup budget cancels pending launch and closes a late server', async () => {
+  const clock = new FakeClock();
+  let finish!: (server: OwnedServer) => void;
+  const pending = new Promise<OwnedServer>((resolve) => {
+    finish = resolve;
+  });
+  let signal: AbortSignal | undefined;
+  let closes = 0;
+  let transports = 0;
+  const client = new BriosaClientImplementation(
+    {},
+    {
+      launch(_logging, _selection, budgetSignal) {
+        signal = budgetSignal;
+        return pending;
+      },
+    },
+    () => {
+      ++transports;
+      return new BudgetTransport(clock, {});
+    },
+    clock,
+  );
+  let failure: unknown;
+  const started = client
+    .start({ startupTimeoutMs: 25 })
+    .catch((error: unknown) => {
+      failure = error;
+    });
+  await new Promise((resolve) => setImmediate(resolve));
+  clock.advanceTo(24);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(failure, undefined);
+  clock.advanceTo(25);
+  await new Promise((resolve) => setImmediate(resolve));
+  const atDeadline = failure;
+  finish({
+    target: '127.0.0.1:49152',
+    hasExited: false,
+    close: async () => {
+      ++closes;
+    },
+  });
+  await started;
+  await client[Symbol.asyncDispose]();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.ok(isStartupTimeout(atDeadline));
+  assert.equal(signal?.aborted, true);
+  assert.equal(closes, 1);
+  assert.equal(transports, 0);
+});
+
+void test('a launch completing at the deadline cannot start discovery before the timer runs', async () => {
+  const { client, transport } = harness({ at: { 'launch-server': 25 } });
+  try {
+    await assert.rejects(
+      client.start({ startupTimeoutMs: 25 }),
+      isStartupTimeout,
+    );
+    assert.deepEqual(transport.calls, []);
+  } finally {
+    await client[Symbol.asyncDispose]();
+  }
+});
+
 /** Asserts that the startup is still waiting at its hanging phase. */
 async function stillWaiting(
   started: Promise<void>,
