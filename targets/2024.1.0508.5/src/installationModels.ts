@@ -1,6 +1,12 @@
 import { isAbsolute, resolve } from 'node:path';
 
-export type InstallationScope = 'machine' | 'user' | 'portable';
+export const InstallationScope = Object.freeze({
+  machine: 'machine',
+  user: 'user',
+  portable: 'portable',
+} as const);
+export type InstallationScope =
+  (typeof InstallationScope)[keyof typeof InstallationScope];
 export function pathKey(path: string): string {
   return resolve(path)
     .replaceAll('\\', '/')

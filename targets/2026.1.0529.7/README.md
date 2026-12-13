@@ -6,8 +6,13 @@ provides idiomatic lifecycle and MP APIs while keeping generated protobuf and
 gRPC types private.
 
 The package does not include SpatialAnalyzer, the SA SDK, or a license. It
-targets SpatialAnalyzer `2026.1.0529.7` exactly and Node.js 20.19 or later. The
-complete protocol identity is pinned in [`protocol.lock.json`](protocol.lock.json).
+targets SpatialAnalyzer `2026.1.0529.7` exactly. The complete protocol identity
+is pinned in [`protocol.lock.json`](protocol.lock.json).
+
+Use Node.js 20.19 or later in 20.x, 22.13 or later in 22.x, 23.5 or later
+in 23.x, or 24.x through 26.x. ES module imports and CommonJS
+`require('briosa')` load the same build. Public enum values are available
+as frozen objects, such as `FrameAxis.x` and `BriosaLogLevel.debug`.
 
 ## Package Identity
 
@@ -75,7 +80,7 @@ Against Server 0.10.0, which publishes no allowance, an omitted budget stays at
 two minutes, as in Client 0.5.0. If you raise that server's
 `Briosa:Worker:StartupTimeout`, `Briosa:Worker:ReadinessProbeTimeout`, or
 `Briosa:SpatialAnalyzer:ApplicationStartupTimeout`, raise the client budget too;
-the [public API contract](docs/design/v1-public-api-contract.md#startup-and-lifecycle-time-budgets)
+the [public API contract](https://github.com/spatialanalyzer/briosa-js/blob/v0.5.2/docs/design/v1-public-api-contract.md#startup-and-lifecycle-time-budgets)
 shows how to size it. Lifecycle methods add no deadline of their own. If the
 budget expires while the server is starting or connecting the SDK, read the SDK
 state before retrying: the server finishes a step it has accepted
@@ -159,6 +164,8 @@ new value below reports "not available".
   denial and never changes the error's kind, disposition, or guidance.
 
   ```ts
+  import { BriosaOperationError } from 'briosa';
+
   try {
     await getWorkingDirectory(briosa);
   } catch (error) {
