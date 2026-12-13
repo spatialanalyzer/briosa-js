@@ -115,6 +115,54 @@ function sdkError(
   );
 }
 
+void test('SDK connection failures describe the application reported by the error', () => {
+  const cached = {
+    stateRevision: 42n,
+    applicationState: 'running',
+    ownership: 'serverLaunched',
+    applicationGeneration: 31,
+    diagnosticCode: null,
+  } as const;
+  const kinds = SpatialAnalyzerSdkLifecycleFailureKind;
+  for (const [kind, state, code] of [
+    [
+      kinds.SPATIAL_ANALYZER_SDK_LIFECYCLE_FAILURE_KIND_APPLICATION_NOT_FOUND,
+      'notRunning',
+      'spatial-analyzer-application-not-found',
+    ],
+    [
+      kinds.SPATIAL_ANALYZER_SDK_LIFECYCLE_FAILURE_KIND_APPLICATION_AMBIGUOUS,
+      'ambiguous',
+      'spatial-analyzer-application-ambiguous',
+    ],
+  ] as const) {
+    const mapped = mapServiceError(
+      serviceError(
+        state === 'notRunning' ? status.NOT_FOUND : status.FAILED_PRECONDITION,
+        sdkTrailer,
+        SpatialAnalyzerSdkLifecycleError.encode({
+          rpc: 'ConnectToSpatialAnalyzer',
+          kind,
+          diagnosticCode: code,
+          recoveryGuidance:
+            LifecycleRecoveryGuidance.LIFECYCLE_RECOVERY_GUIDANCE_REFRESH_STATE,
+          state: connectingSdkState(),
+        }).finish(),
+      ),
+      cached,
+    );
+    assert.ok(mapped instanceof BriosaSpatialAnalyzerError);
+    assert.equal(mapped.diagnosticCode, code);
+    assert.deepEqual(mapped.state, {
+      stateRevision: 0n,
+      applicationState: state,
+      ownership: 'none',
+      applicationGeneration: null,
+      diagnosticCode: null,
+    });
+  }
+});
+
 void test('an SDK call fault is its own kind in every proven phase', () => {
   const notStarted = operationError(status.INTERNAL, {
     kind: OperationFailureKind.OPERATION_FAILURE_KIND_SDK_CALL_FAULTED,

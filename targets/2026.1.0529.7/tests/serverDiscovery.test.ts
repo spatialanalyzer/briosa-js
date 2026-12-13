@@ -7,9 +7,9 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
-  rmSync,
   writeFileSync,
 } from 'node:fs';
+import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
@@ -113,7 +113,8 @@ function fixture() {
   return {
     root,
     platform,
-    cleanup: () => rmSync(root, { recursive: true, force: true }),
+    // On Windows, Node 24.0.0 can leave Unicode paths in place with rmSync.
+    cleanup: () => rm(root, { recursive: true, force: true }),
   };
 }
 function install(
@@ -187,7 +188,7 @@ void test(
         },
       );
     } finally {
-      f.cleanup();
+      await f.cleanup();
     }
   },
 );
@@ -208,7 +209,7 @@ void test('multiple targets and versions select only the highest compatible buil
       '0.7.0',
     );
   } finally {
-    f.cleanup();
+    await f.cleanup();
   }
 });
 void test('explicit invalid choice and opt-in legacy override never fall back', async () => {
@@ -246,7 +247,7 @@ void test('explicit invalid choice and opt-in legacy override never fall back', 
       TypeError,
     );
   } finally {
-    f.cleanup();
+    await f.cleanup();
   }
 });
 const defects: ReadonlyArray<readonly [string, readonly string[], unknown]> = [
@@ -264,7 +265,7 @@ const defects: ReadonlyArray<readonly [string, readonly string[], unknown]> = [
   ['manifest.json', ['compatibility', 'revision'], -1],
 ];
 for (const [name, keys, value] of defects)
-  void test('rejects damaged ' + name + ': ' + keys.join('.'), () => {
+  void test('rejects damaged ' + name + ': ' + keys.join('.'), async () => {
     const f = fixture();
     try {
       const exe = install(f.platform.localAppData),
@@ -281,10 +282,10 @@ for (const [name, keys, value] of defects)
       writeFileSync(path, JSON.stringify(data));
       assert.throws(() => readInstallation(exe, 'user'));
     } finally {
-      f.cleanup();
+      await f.cleanup();
     }
   });
-void test('manifest digest and required files are verified', () => {
+void test('manifest digest and required files are verified', async () => {
   const f = fixture();
   try {
     const exe = install(f.platform.localAppData),
@@ -292,7 +293,7 @@ void test('manifest digest and required files are verified', () => {
     writeFileSync(manifest, readFileSync(manifest, 'utf8') + ' ');
     assert.throws(() => readInstallation(exe, 'user'));
     install(f.platform.localAppData);
-    rmSync(join(dirname(exe), 'Briosa.Worker.exe'));
+    await rm(join(dirname(exe), 'Briosa.Worker.exe'));
     assert.throws(() => readInstallation(exe, 'user'));
     assert.throws(() => parseMetadata('{"schemaVersion":1,"schemaVersion":3}'));
     assert.deepEqual(
@@ -300,7 +301,7 @@ void test('manifest digest and required files are verified', () => {
       { x: 1 },
     );
   } finally {
-    f.cleanup();
+    await f.cleanup();
   }
 });
 void test('Registry64 hints find custom stores and cannot override receipt identity', async () => {
@@ -343,7 +344,7 @@ void test('Registry64 hints find custom stores and cannot override receipt ident
       null,
     );
   } finally {
-    f.cleanup();
+    await f.cleanup();
   }
 });
 void test('the local launcher passes its startup budget through discovery', async () => {
@@ -367,7 +368,7 @@ void test('the local launcher passes its startup budget through discovery', asyn
     );
     assert.equal(received, controller.signal);
   } finally {
-    f.cleanup();
+    await f.cleanup();
   }
 });
 
@@ -443,7 +444,7 @@ void test(
       created.unsubscribe(onChild);
       controller.abort();
       await result;
-      f.cleanup();
+      await f.cleanup();
     }
   },
 );
@@ -483,7 +484,7 @@ for (const stage of ['registry', 'protection'] as const) {
       assert.equal(observed, controller.signal);
       assert.equal(checks, stage === 'registry' ? 0 : 1);
     } finally {
-      f.cleanup();
+      await f.cleanup();
     }
   });
 }
@@ -498,7 +499,12 @@ void test('elevated automatic discovery excludes user and unprotected machine pa
       readRegistry: () =>
         Promise.resolve({ elevated: true, registrations: [], diagnostics: [] }),
     };
-    assert.equal((await discoverInstallations({}, elevated)).selected, null);
+    const excluded = await discoverInstallations({}, elevated);
+    assert.equal(excluded.selected, null);
+    assert.equal(excluded.diagnosticCode, 'server-installation-unprotected');
+    assert.deepEqual(excluded.diagnostics, [
+      { path: machine, code: 'server-installation-unprotected' },
+    ]);
     assert.equal(
       (
         await discoverInstallations(
@@ -509,9 +515,158 @@ void test('elevated automatic discovery excludes user and unprotected machine pa
       machine,
     );
   } finally {
-    f.cleanup();
+    await f.cleanup();
   }
 });
+void test('elevated discovery distinguishes an installer, a server exclusion and damage', async () => {
+  const f = fixture();
+  const platform = {
+    ...f.platform,
+    readRegistry: () =>
+      Promise.resolve({ elevated: true, registrations: [], diagnostics: [] }),
+  };
+  const code = async () =>
+    (await discoverInstallations({}, platform)).diagnosticCode;
+  try {
+    assert.equal(await code(), 'server-distribution-not-found');
+    const product = join(
+      platform.commonAppData,
+      'Briosa',
+      'Packages',
+      'products',
+      'installer',
+    );
+    mkdirSync(join(product, 'payload'), { recursive: true });
+    writeFileSync(join(product, 'payload', 'Briosa.Installer.exe'), '');
+    writeFileSync(
+      join(product, 'receipt.json'),
+      JSON.stringify({
+        schemaVersion: 1,
+        package: {
+          id: 'installer',
+          component: 'installer',
+          version: '0.4.1',
+          runtimeIdentifier: 'win-x64',
+        },
+        files: {
+          'Briosa.Installer.exe': createHash('sha256').update('').digest('hex'),
+        },
+      }),
+    );
+    assert.equal(await code(), 'server-distribution-not-found');
+    const first = install(platform.commonAppData);
+    assert.equal(await code(), 'server-installation-unprotected');
+    const second = install(platform.commonAppData, '0.13.0');
+    const mixed = await discoverInstallations(
+      {},
+      {
+        ...platform,
+        isProtected: (path: string) => Promise.resolve(path === second),
+      },
+    );
+    assert.equal(mixed.selected?.executablePath, second);
+    assert.equal(mixed.diagnosticCode, null);
+    writeFileSync(join(dirname(first), 'manifest.json'), '{');
+    assert.equal(await code(), 'server-installation-invalid');
+    await rm(dirname(dirname(first)), { recursive: true });
+    assert.equal(await code(), 'server-installation-unprotected');
+    await rm(second);
+    assert.equal(await code(), 'server-installation-invalid');
+  } finally {
+    await f.cleanup();
+  }
+});
+
+void test(
+  'revalidation failures are distinct from process creation failures',
+  {
+    skip: process.platform !== 'win32',
+  },
+  async () => {
+    const f = fixture();
+    try {
+      const installed = install(f.root, '0.13.0');
+      const executablePath = join(f.root, 'Briosa.Server.exe');
+      const manifestPath = join(f.root, 'manifest.json');
+      const original = readFileSync(
+        join(dirname(installed), 'manifest.json'),
+        'utf8',
+      );
+      writeFileSync(executablePath, '');
+      writeFileSync(join(f.root, 'Briosa.Worker.exe'), '');
+      const launcher = new LocalServerLauncher();
+      // The unchanged installation passes validation, but its empty executable cannot run.
+      writeFileSync(manifestPath, original);
+      await assert.rejects(
+        launcher.launch(undefined, { executablePath }),
+        (error) =>
+          error instanceof BriosaStartupError &&
+          error.diagnosticCode === 'server-process-start-failed',
+      );
+      for (const replacement of [
+        original.replace('a'.repeat(40), 'b'.repeat(40)),
+        '{',
+      ]) {
+        writeFileSync(manifestPath, original);
+        const pending = launcher.launch(undefined, { executablePath });
+        // The explicit path has been read. Mutate it before port reservation completes.
+        await Promise.resolve();
+        writeFileSync(manifestPath, replacement);
+        await assert.rejects(
+          pending,
+          (error) =>
+            error instanceof BriosaStartupError &&
+            error.diagnosticCode === 'server-installation-changed',
+        );
+      }
+    } finally {
+      await f.cleanup();
+    }
+  },
+);
+
+void test('a machine registration and product scan describe one protection exclusion', async () => {
+  const f = fixture();
+  try {
+    const executable = install(f.platform.commonAppData, '0.13.0');
+    const productDirectory = dirname(dirname(executable));
+    const id = installationId(productDirectory);
+    const registration = JSON.stringify({
+      schemaVersion: 1,
+      installationId: id,
+      productDirectory:
+        process.platform === 'win32'
+          ? productDirectory.replace(f.root, f.root.toUpperCase())
+          : productDirectory,
+      packageId:
+        'briosa-0.13.0-sa-' + identity.spatialAnalyzerTarget + '-win-x64',
+      serverVersion: '0.13.0',
+      spatialAnalyzerTarget: identity.spatialAnalyzerTarget,
+      runtimeIdentifier: 'win-x64',
+    });
+    const report = await discoverInstallations(
+      {},
+      {
+        ...f.platform,
+        readRegistry: () =>
+          Promise.resolve({
+            elevated: true,
+            diagnostics: [],
+            registrations: [{ id, scope: 'machine', registration }],
+          }),
+      },
+    );
+    assert.equal(report.diagnosticCode, 'server-installation-unprotected');
+    assert.equal(report.diagnostics.length, 1);
+    assert.equal(
+      report.diagnostics[0]?.code,
+      'server-installation-unprotected',
+    );
+  } finally {
+    await f.cleanup();
+  }
+});
+
 function snapshot() {
   return [
     GetServerInfoResponse.fromPartial({

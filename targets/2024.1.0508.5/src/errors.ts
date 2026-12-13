@@ -178,6 +178,9 @@ export function mapServiceError(
   error: ServiceError,
   applicationState: SpatialAnalyzerLifecycleState | null = null,
 ): BriosaError {
+  // Callers may supply the last observation. Only this failure's trailer
+  // describes the application at the time of the error.
+  void applicationState;
   const applicationDetail = decodeTrailer(
     error,
     applicationErrorTrailer,
@@ -222,7 +225,7 @@ export function mapServiceError(
         kind,
         sdkDetail.diagnosticCode ?? '',
         mapRecoveryGuidance(sdkDetail.recoveryGuidance),
-        applicationState ?? syntheticApplicationState(kind),
+        syntheticApplicationState(kind),
       );
     }
     return new BriosaSpatialAnalyzerSdkError(
