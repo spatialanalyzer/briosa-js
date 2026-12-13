@@ -16038,7 +16038,7 @@ export async function makeNewSaReport(
           ? undefined
           : toWireOperationValue(
               getOperationValueSchema('collectionObjectName'),
-              requireOperationInput(template, 'saReportTemplate'),
+              resolveOperationDefault(template, undefined, 'saReportTemplate'),
             ),
     } as never);
   const response = await invokeClientOperation(

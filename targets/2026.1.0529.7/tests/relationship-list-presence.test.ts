@@ -101,7 +101,7 @@ void test('missing, undefined, empty and null relationship lists are different i
           relationshipName,
           [key]: null,
         }),
-        TypeError,
+        { name: 'TypeError', message: `${key} cannot be null.` },
       );
     }
     assert.equal(transport.operations.length, 3);
@@ -178,7 +178,7 @@ void test('extract geometry accepts missing bounds and leaves empty bounds prese
         ...input,
         boundingPoints: null as never,
       }),
-      TypeError,
+      { name: 'TypeError', message: 'boundingPoints cannot be null.' },
     );
     assert.equal(transport.operations.length, 4);
   } finally {

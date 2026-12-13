@@ -92,7 +92,7 @@ void test('a report template may be omitted but never null', async () => {
         newSaReportName,
         saReportTemplate: null as unknown as CollectionObjectName,
       }),
-      TypeError,
+      { name: 'TypeError', message: 'saReportTemplate cannot be null.' },
     );
     await assert.rejects(
       makeNewSaReport(client, { newSaReportName: undefined as never }),

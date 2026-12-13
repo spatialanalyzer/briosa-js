@@ -316,7 +316,10 @@ try {
   let widenings = 0;
   for (const entry of exportsList) {
     if (entry.type) {
+      // Structural assignability alone permits a published optional member
+      // to disappear, breaking consumers that read it.
       lines.push(
+        `export type T_${entry.name}_retains_keys = Check<Extends<keyof Old.${entry.name}, keyof New.${entry.name}>>;`,
         `export type T_${entry.name}_accepts_baseline = Check<Extends<Old.${entry.name}, New.${entry.name}>>;`,
       );
       const optional = widened.get(entry.name);

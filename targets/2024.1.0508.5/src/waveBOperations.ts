@@ -7198,9 +7198,11 @@ export async function setPointsToPointsRelationshipAssociatedData(
   ) as void;
 }
 function optionalReferenceList(
+  name: string,
   kind: 'pointName' | 'collectionObjectName',
   values: Iterable<PointName | CollectionObjectName> | undefined,
 ): unknown {
+  if (values === null) throw new TypeError(`${name} cannot be null.`);
   return values === undefined
     ? undefined
     : toWireOperationValue(
@@ -7224,18 +7226,25 @@ export async function setRelationshipAssociatedData(
           requireOperationInput(input.relationshipName, 'relationshipName'),
         ),
         individualPoints: optionalReferenceList(
+          'individualPoints',
           'pointName',
           input.individualPoints,
         ),
         pointGroups: optionalReferenceList(
+          'pointGroups',
           'collectionObjectName',
           input.pointGroups,
         ),
         pointClouds: optionalReferenceList(
+          'pointClouds',
           'collectionObjectName',
           input.pointClouds,
         ),
-        objects: optionalReferenceList('collectionObjectName', input.objects),
+        objects: optionalReferenceList(
+          'objects',
+          'collectionObjectName',
+          input.objects,
+        ),
         ignoreEmptyArguments: toWireOperationValue(
           operationScalarSchemas.boolean,
           resolveOperationDefault(

@@ -97,7 +97,7 @@ void test('missing, undefined, empty and null relationship lists are different i
           relationshipName,
           [key]: null,
         }),
-        TypeError,
+        { name: 'TypeError', message: `${key} cannot be null.` },
       );
     }
     assert.equal(transport.operations.length, 3);

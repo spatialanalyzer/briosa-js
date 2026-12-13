@@ -126,10 +126,13 @@ const { createBriosaClient } = require('briosa');
 ```
 
 `require`, `import`, and `await import('briosa')` load the same ES module
-build, so one process holds one copy of every class and enum. In a TypeScript
-CommonJS project, set `module` to `NodeNext` or `CommonJS`. TypeScript rejects
-the static import under `Node16` and `Node18`, which describe Node.js versions
-that can't `require` an ES module.
+build, so one process holds one copy of every class and enum.
+
+In a CommonJS project, TypeScript 6.0.3 compiles a static import with
+`module` set to `NodeNext` or `CommonJS`. With `Node16` or `Node18`, it rejects
+that import. TypeScript 5.6.3 also rejects the static import under `NodeNext`
+with TS1479. In that case, keep `NodeNext` and use `await import('briosa')`
+in an async function.
 
 Client 0.5.x accepts Node.js 20.19 or later and supports ES module imports
 only. From a CommonJS application, it needs `await import('briosa')` inside an
