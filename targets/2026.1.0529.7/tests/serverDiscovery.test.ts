@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
+import { ChildProcess } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { channel } from 'node:diagnostics_channel';
 import {
   existsSync,
   mkdirSync,
@@ -363,6 +365,21 @@ void test(
     const f = fixture();
     const marker = join(f.root, 'started');
     const controller = new AbortController();
+    // Child creation is reported on the thread doing the spawn. Check the
+    // adapter's own PID without a machine-dependent startup time threshold.
+    const localChildren: ChildProcess[] = [];
+    const created = channel('child_process');
+    const onChild = (message: unknown) => {
+      if (
+        typeof message === 'object' &&
+        message !== null &&
+        'process' in message &&
+        message.process instanceof ChildProcess
+      ) {
+        localChildren.push(message.process);
+      }
+    };
+    created.subscribe(onChild);
     const result = runWindowsAdapter(
       '[Console]::InputEncoding=[Text.UTF8Encoding]::new($false);' +
         '$marker=[Console]::In.ReadToEnd();' +
@@ -382,8 +399,14 @@ void test(
       assert.equal(failure.cause.name, 'AbortError');
       const pid = Number(readFileSync(marker, 'utf8'));
       assert.ok(Number.isSafeInteger(pid) && pid > 0);
+      assert.equal(
+        localChildren.some((child) => child.pid === pid),
+        false,
+        'the caller thread must not spawn the adapter',
+      );
       assert.throws(() => process.kill(pid, 0), { code: 'ESRCH' });
     } finally {
+      created.unsubscribe(onChild);
       controller.abort();
       await result;
       f.cleanup();

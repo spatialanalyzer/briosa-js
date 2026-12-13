@@ -1009,7 +1009,28 @@ for (const action of ['stop', 'dispose']) {
   );
 }
 
-for (const route of ['direct MP', 'typed MP', 'stop SDK', 'recover SDK']) {
+const admissionCalls: Record<
+  string,
+  (client: BriosaClient, options: { signal: AbortSignal }) => Promise<unknown>
+> = {
+  'direct MP': (client, options) => getWorkingDirectory(client, options),
+  'typed MP': (client, options) => getActiveUnits(client, options),
+  snapshot: (client, options) => client.getServerSnapshot(options),
+  capabilities: (client, options) => client.listCapabilities(options),
+  'application state': (client, options) =>
+    client.getSpatialAnalyzerState(options),
+  launch: (client, options) => client.launchSpatialAnalyzer({}, options),
+  close: (client, options) => client.closeOwnedSpatialAnalyzer(options),
+  'SDK state': (client, options) => client.getSpatialAnalyzerSdkState(options),
+  'start SDK': (client, options) => client.startSpatialAnalyzerSdk(options),
+  connect: (client, options) => client.connectToSpatialAnalyzer(options),
+  reconnect: (client, options) => client.reconnectToSpatialAnalyzer(options),
+  'stop SDK': (client, options) => client.stopSpatialAnalyzerSdk(options),
+  'recover SDK': (client, options) =>
+    client.recoverSpatialAnalyzerSdk('replaceWithoutReplay', options),
+};
+
+for (const [route, call] of Object.entries(admissionCalls)) {
   void test(
     route + ' admission abort is prompt and does not unlock the next caller',
     async () => {
@@ -1019,25 +1040,16 @@ for (const route of ['direct MP', 'typed MP', 'stop SDK', 'recover SDK']) {
       const entered = gate();
       const release = gate();
       transport.getApplicationState = async () => {
+        transport.calls.push('get-sa-state');
         entered.open();
         await release.reached;
         return applicationNotRunning();
       };
       const held = client.getSpatialAnalyzerState();
       await entered.reached;
+      const priorCalls = transport.calls.length;
       const controller = new AbortController();
-      const options = { signal: controller.signal };
-      const pending =
-        route === 'direct MP'
-          ? getWorkingDirectory(client, options)
-          : route === 'typed MP'
-            ? getActiveUnits(client, options)
-            : route === 'stop SDK'
-              ? client.stopSpatialAnalyzerSdk(options)
-              : client.recoverSpatialAnalyzerSdk(
-                  'replaceWithoutReplay',
-                  options,
-                );
+      const pending = call(client, { signal: controller.signal });
       const reason = new Error('caller no longer waiting');
       let outcome: unknown;
       const recorded = pending.catch((error: unknown) => {
@@ -1054,16 +1066,13 @@ for (const route of ['direct MP', 'typed MP', 'stop SDK', 'recover SDK']) {
       const bypassed = followed;
       release.open();
       await Promise.all([held, next, recorded]);
-      const transitions = transport.calls.filter(
-        (c) => c === 'stop-sdk' || c === 'recover-sdk',
-      );
+      const delivered = transport.calls.slice(priorCalls);
       await client.stop();
       assert.ok(beforeRelease instanceof BriosaCallAbortedError);
       assert.equal(beforeRelease.reason, reason);
       assert.equal(bypassed, false);
-      assert.deepEqual(transitions, []);
-      assert.equal(transport.calls.includes('get-working-directory'), false);
-      assert.equal(transport.lastOperation, null);
+      // Only the non-aborted caller behind this waiter may reach the transport.
+      assert.deepEqual(delivered, ['get-sdk-state']);
     },
   );
 }
