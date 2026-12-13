@@ -37,6 +37,12 @@ Run all commands from this exact-target directory. `Test-Conformance.ps1` runs
 headlessly with `Briosa__Desktop__Mode=Disabled` for its child processes and restores
 the caller's prior value. The package consumer check installs the actual local
 package and validates the stable public namespace/import without launching SA.
+It installs with `engine-strict`, checks the installed entry points and
+`engines.node`, and runs a plain `require('briosa')`, CommonJS compiled by
+TypeScript under `NodeNext` and `CommonJS`, a dynamic import, and an ES module
+import. Each must run without a warning, and `require` must return the same
+exports as `import`. CI repeats the check on the lowest supported Node.js
+version of each release line.
 It also type-checks `tests/compat/structural-0.5.0.ts`, a program written
 against the Client 0.5.0 declarations, against the packed declarations, with
 and without `exactOptionalPropertyTypes`; `npm test` checks it against the

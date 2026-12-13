@@ -9,11 +9,13 @@ The package does not include SpatialAnalyzer, the SA SDK, or a license. It
 targets SpatialAnalyzer `2026.1.0529.7` exactly. The complete protocol identity
 is pinned in [`protocol.lock.json`](protocol.lock.json).
 
-Use Node.js 20.19 or later. Client 0.5.x uses ES module imports. From a
-CommonJS application, use `await import('briosa')` inside an async function.
-Synchronous `require('briosa')` is unsupported, even if TypeScript accepts
-the import. Public enum values are available as frozen objects, such as
-`FrameAxis.x` and `BriosaLogLevel.debug`.
+Client 0.6.0, the next minor release, supports Node.js
+`^20.19.0 || ^22.13.0 || >=23.5.0 <27`. ES module imports and CommonJS
+`require('briosa')` load the same build. Client 0.5.x supports Node.js 20.19
+or later with ES module imports only. Read
+[Changes in Client 0.6.0](#changes-in-client-060) before you upgrade. Public
+enum values are available as frozen objects, such as `FrameAxis.x` and
+`BriosaLogLevel.debug`.
 
 ## Package Identity
 
@@ -101,6 +103,47 @@ The client retains lifecycle generations and supplies RPC guards automatically.
 Typed lifecycle failures, compatibility failures, caller cancellation,
 ambiguous MP completion, and replay guidance remain distinct. The client never
 automatically replays an MP operation.
+
+## Changes in Client 0.6.0
+
+Client 0.6.0 is the next minor release. Client 0.5.x keeps its published
+behavior, which is described below where the two differ.
+
+### Node.js versions and CommonJS
+
+Client 0.6.0 sets `engines.node` to `^20.19.0 || ^22.13.0 || >=23.5.0 <27`:
+
+- 20.19 or later in 20.x
+- 22.13 or later in 22.x
+- 23.5 or later in 23.x
+- 24.x, 25.x, and 26.x
+
+On each of these versions, a CommonJS module can load the client
+synchronously, and Node.js prints no warning:
+
+```js
+const { createBriosaClient } = require('briosa');
+```
+
+`require`, `import`, and `await import('briosa')` load the same ES module
+build, so one process holds one copy of every class and enum. In a TypeScript
+CommonJS project, set `module` to `NodeNext` or `CommonJS`. TypeScript rejects
+the static import under `Node16` and `Node18`, which describe Node.js versions
+that can't `require` an ES module.
+
+Client 0.5.x accepts Node.js 20.19 or later and supports ES module imports
+only. From a CommonJS application, it needs `await import('briosa')` inside an
+async function. Its `require('briosa')` fails with
+`ERR_PACKAGE_PATH_NOT_EXPORTED`, even if TypeScript accepts the import.
+
+**Migrating from 0.5.x.** Code that uses `import` or `await import('briosa')`
+needs no change. Check your Node.js version first. Client 0.6.0 leaves out
+Node.js 21.x, 22.0 through 22.12, 23.0 through 23.4, and 27 or later, all of
+which Client 0.5.x accepts. On 21.x and 22.0, `require` can't load an ES
+module. On 22.12 and 23.0, it loads one with an experimental warning. npm
+warns when it installs Client 0.6.0 on a version outside the range and refuses
+when `engine-strict` is set. Stay on Client 0.5.x until you can move to a
+supported version.
 
 ## Client 0.5 and Server 0.10.x
 
