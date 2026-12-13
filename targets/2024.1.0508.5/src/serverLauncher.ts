@@ -7,7 +7,10 @@ import {
   loggingArguments,
   type BriosaLoggingOptions,
 } from './loggingOptions.js';
-import { resolveInstallation } from './serverDiscovery.js';
+import {
+  resolveInstallation,
+  type DiscoveryPlatform,
+} from './serverDiscovery.js';
 import { readInstallation } from './installationMetadata.js';
 import {
   normalizeSelection,
@@ -26,6 +29,7 @@ export interface ServerLauncher {
   launch(
     logging?: BriosaLoggingOptions,
     selection?: BriosaServerSelection,
+    signal?: AbortSignal,
   ): Promise<OwnedServer>;
 }
 
@@ -54,14 +58,24 @@ class ChildProcessServer implements OwnedServer {
 }
 
 export class LocalServerLauncher implements ServerLauncher {
+  constructor(private readonly platform?: DiscoveryPlatform) {}
+
   async launch(
     logging?: BriosaLoggingOptions,
     selection?: BriosaServerSelection,
+    signal?: AbortSignal,
   ): Promise<OwnedServer> {
+    signal?.throwIfAborted();
     const options = normalizeSelection(selection);
-    const installation = await resolveInstallation(options);
+    const installation = await resolveInstallation(
+      options,
+      signal,
+      this.platform,
+    );
+    signal?.throwIfAborted();
     const executable = installation.executablePath;
     const port = await reserveLoopbackPort();
+    signal?.throwIfAborted();
     let child: ChildProcess;
     try {
       if (
@@ -69,6 +83,7 @@ export class LocalServerLauncher implements ServerLauncher {
         JSON.stringify(installation)
       )
         throw new BriosaStartupError('server-installation-changed');
+      signal?.throwIfAborted();
       child = spawn(
         executable,
         [
@@ -89,6 +104,7 @@ export class LocalServerLauncher implements ServerLauncher {
         },
       );
     } catch (cause) {
+      signal?.throwIfAborted();
       throw new BriosaStartupError('server-process-start-failed', { cause });
     }
     await new Promise<void>((resolve, reject) => {

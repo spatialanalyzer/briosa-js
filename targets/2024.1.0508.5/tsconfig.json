@@ -1,5 +1,6 @@
 {
   "compilerOptions": {
+    "allowJs": true,
     "declaration": true,
     "declarationMap": true,
     "exactOptionalPropertyTypes": true,
@@ -19,5 +20,5 @@
     "target": "ES2022",
     "verbatimModuleSyntax": true
   },
-  "include": ["src/**/*.ts"]
+  "include": ["src/**/*.ts", "src/windowsAdapter.mjs"]
 }
