@@ -56,6 +56,7 @@ export function validVersion(value: string): boolean {
   );
 }
 export function localPath(path: string): boolean {
+  if (process.platform === 'win32') return /^[A-Za-z]:[\\/]/u.test(path);
   return isAbsolute(path) && !path.startsWith('\\\\') && !path.startsWith('//');
 }
 export function normalizeSelection(

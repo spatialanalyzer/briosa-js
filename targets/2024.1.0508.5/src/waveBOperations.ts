@@ -3319,18 +3319,18 @@ export interface SetCalibrationApplianceDataInput {
 
 export async function cloudDisplayControl(
   briosa: BriosaClient,
-  input?: CloudDisplayControlInput,
+  input: CloudDisplayControlInput = {},
   options: BriosaCallOptions = {},
 ): Promise<void> {
   const request =
     CloudAndMeshOperationsProtocol.CloudDisplayControlRequest.fromPartial({
       thin: toWireOperationValue(
         operationScalarSchemas.integer,
-        resolveOperationDefault(input?.thin, 1, 'thin'),
+        resolveOperationDefault(input.thin, 1, 'thin'),
       ),
       pointSize: toWireOperationValue(
         operationScalarSchemas.integer,
-        resolveOperationDefault(input?.pointSize, 1, 'pointSize'),
+        resolveOperationDefault(input.pointSize, 1, 'pointSize'),
       ),
     } as never);
   const response = await invokeClientOperation(
@@ -3439,7 +3439,7 @@ export async function getCloudPointCount(
 }
 export async function setCloudDefaultClippingPlane(
   briosa: BriosaClient,
-  input?: SetCloudDefaultClippingPlaneInput,
+  input: SetCloudDefaultClippingPlaneInput = {},
   options: BriosaCallOptions = {},
 ): Promise<void> {
   const request =
@@ -3448,17 +3448,17 @@ export async function setCloudDefaultClippingPlane(
         enableCloudClipping: toWireOperationValue(
           operationScalarSchemas.boolean,
           resolveOperationDefault(
-            input?.enableCloudClipping,
+            input.enableCloudClipping,
             false,
             'enableCloudClipping',
           ),
         ),
         referenceObject:
-          input?.referenceObject == null
+          input.referenceObject === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('collectionObjectName'),
-                input?.referenceObject,
+                input.referenceObject,
               ),
       } as never,
     );
@@ -3607,7 +3607,7 @@ export async function newRasterScanEdgeInspection(
           ),
         ),
         intermediateCalculationResultsFile:
-          input.intermediateCalculationResultsFile == null
+          input.intermediateCalculationResultsFile === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('fileReference'),
@@ -4379,7 +4379,7 @@ export async function generateGeneralMesh(
         ),
       ),
       jsonFile:
-        input.jsonFile == null
+        input.jsonFile === undefined
           ? undefined
           : toWireOperationValue(
               getOperationValueSchema('fileReference'),
@@ -4495,7 +4495,7 @@ export async function copyObjectsPointToPointDelta(
           requireOperationInput(input.secondDeltaPoint, 'secondDeltaPoint'),
         ),
         destinationCollectionName:
-          input.destinationCollectionName == null
+          input.destinationCollectionName === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('collectionName'),
@@ -4969,7 +4969,7 @@ export async function autoFilterCloudsToNominalGeometry2D(
           requireOperationInput(input.clouds, 'clouds'),
         ),
         cloudThinningSettings:
-          input.cloudThinningSettings == null
+          input.cloudThinningSettings === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('cloudThinningOptions'),
@@ -5030,7 +5030,7 @@ export async function autoFilterCloudsToNominalGeometry3D(
           requireOperationInput(input.clouds, 'clouds'),
         ),
         cloudThinningSettings:
-          input.cloudThinningSettings == null
+          input.cloudThinningSettings === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('cloudThinningOptions'),
@@ -5120,7 +5120,7 @@ export async function autoFilterPointsGroupsCloudsToSurfaceFaces(
           requireOperationInput(input.surfaces, 'surfaces'),
         ),
         cloudThinningSettings:
-          input.cloudThinningSettings == null
+          input.cloudThinningSettings === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('cloudThinningOptions'),
@@ -5758,14 +5758,14 @@ export async function makeAveragePointRelationship(
           ),
         ),
         averagePointName:
-          input.averagePointName == null
+          input.averagePointName === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('pointName'),
                 input.averagePointName,
               ),
         nominalPointName:
-          input.nominalPointName == null
+          input.nominalPointName === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('pointName'),
@@ -6154,14 +6154,14 @@ export async function makeGeometryFitAndCompareToNominalRelationship(
           requireOperationInput(input.pointGroupsToFit, 'pointGroupsToFit'),
         ),
         resultingObjectName:
-          input.resultingObjectName == null
+          input.resultingObjectName === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('collectionObjectName'),
                 input.resultingObjectName,
               ),
         fitProfileName:
-          input.fitProfileName == null
+          input.fitProfileName === undefined
             ? undefined
             : toWireOperationValue(
                 operationScalarSchemas.string,
@@ -6208,14 +6208,14 @@ export async function makeGeometryFitOnlyRelationship(
           requireOperationInput(input.geometryType, 'geometryType'),
         ),
         resultingObjectName:
-          input.resultingObjectName == null
+          input.resultingObjectName === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('collectionObjectName'),
                 input.resultingObjectName,
               ),
         fitProfileName:
-          input.fitProfileName == null
+          input.fitProfileName === undefined
             ? undefined
             : toWireOperationValue(
                 operationScalarSchemas.string,
@@ -6870,28 +6870,28 @@ export async function relationshipWatchWindowTemplate(
           ),
         ),
         font:
-          input.options.font == null
+          input.options.font === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('font'),
                 input.options.font,
               ),
         textColor:
-          input.options.textColor == null
+          input.options.textColor === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('color'),
                 input.options.textColor,
               ),
         backgroundColor:
-          input.options.backgroundColor == null
+          input.options.backgroundColor === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('color'),
                 input.options.backgroundColor,
               ),
         highlightColor:
-          input.options.highlightColor == null
+          input.options.highlightColor === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('color'),
@@ -7076,7 +7076,7 @@ export async function setObjectToObjectDirectionRelationshipTolerances(
 }
 export async function setOptimizationPerturbationParameters(
   briosa: BriosaClient,
-  input?: SetOptimizationPerturbationParametersInput,
+  input: SetOptimizationPerturbationParametersInput = {},
   options: BriosaCallOptions = {},
 ): Promise<void> {
   const request =
@@ -7085,7 +7085,7 @@ export async function setOptimizationPerturbationParameters(
         lengthPerturbation: toWireOperationValue(
           operationScalarSchemas.number,
           resolveOperationDefault(
-            input?.lengthPerturbation,
+            input.lengthPerturbation,
             0.0001,
             'lengthPerturbation',
           ),
@@ -7093,14 +7093,14 @@ export async function setOptimizationPerturbationParameters(
         angularPerturbation: toWireOperationValue(
           operationScalarSchemas.number,
           resolveOperationDefault(
-            input?.angularPerturbation,
+            input.angularPerturbation,
             0.0001,
             'angularPerturbation',
           ),
         ),
         damping: toWireOperationValue(
           operationScalarSchemas.number,
-          resolveOperationDefault(input?.damping, 1, 'damping'),
+          resolveOperationDefault(input.damping, 1, 'damping'),
         ),
       } as never,
     );
@@ -7120,7 +7120,7 @@ export async function setOptimizationPerturbationParameters(
 }
 export async function setOptimizationSearchOptions(
   briosa: BriosaClient,
-  input?: SetOptimizationSearchOptionsInput,
+  input: SetOptimizationSearchOptionsInput = {},
   options: BriosaCallOptions = {},
 ): Promise<void> {
   const request =
@@ -7129,7 +7129,7 @@ export async function setOptimizationSearchOptions(
         maxNumberOfStepSizeReduction: toWireOperationValue(
           operationScalarSchemas.integer,
           resolveOperationDefault(
-            input?.maxNumberOfStepSizeReduction,
+            input.maxNumberOfStepSizeReduction,
             5,
             'maxNumberOfStepSizeReduction',
           ),
@@ -8529,7 +8529,7 @@ async function constructBSplineFromPointSetOperation(
           ),
         ),
         bSplineFitOptions:
-          input.bSplineFitOptions == null
+          input.bSplineFitOptions === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('bSplineFitOptions'),
@@ -8573,7 +8573,7 @@ async function constructBSplineFromPointsOperation(
           ),
         ),
         bSplineFitOptions:
-          input.bSplineFitOptions == null
+          input.bSplineFitOptions === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('bSplineFitOptions'),
@@ -8724,7 +8724,7 @@ async function constructBSplinesFromLinesOperation(
     ConstructionOperationsProtocol.ConstructBSplinesFromLinesRequest.fromPartial(
       {
         resultingBSplineNamePrefix:
-          input.resultingBSplineNamePrefix == null
+          input.resultingBSplineNamePrefix === undefined
             ? undefined
             : toWireOperationValue(
                 operationScalarSchemas.string,
@@ -8765,7 +8765,7 @@ async function constructBSplinesFromSurfacesOperation(
     ConstructionOperationsProtocol.ConstructBSplinesFromSurfacesRequest.fromPartial(
       {
         resultingBSplineNamePrefix:
-          input.resultingBSplineNamePrefix == null
+          input.resultingBSplineNamePrefix === undefined
             ? undefined
             : toWireOperationValue(
                 operationScalarSchemas.string,
@@ -9092,7 +9092,7 @@ async function constructCrossSectionCloudOperation(
           requireOperationInput(input.inputClouds, 'inputClouds'),
         ),
         cloudThinningSettings:
-          input.cloudThinningSettings == null
+          input.cloudThinningSettings === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('cloudThinningOptions'),
@@ -9180,7 +9180,7 @@ async function constructCrossSectionCloudUserSelectOperation(
           requireOperationInput(input.inputClouds, 'inputClouds'),
         ),
         cloudThinningSettings:
-          input.cloudThinningSettings == null
+          input.cloudThinningSettings === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('cloudThinningOptions'),
@@ -9367,7 +9367,7 @@ async function constructEllipsoidOperation(
         ),
       ),
       ellipseColor:
-        input.ellipseColor == null
+        input.ellipseColor === undefined
           ? undefined
           : toWireOperationValue(
               getOperationValueSchema('color'),
@@ -9474,7 +9474,7 @@ async function constructFrameAtPointWithWorkingZAndClockedAxisOperation(
           requireOperationInput(input.clockingPoint, 'clockingPoint'),
         ),
         frameName:
-          input.frameName == null
+          input.frameName === undefined
             ? undefined
             : toWireOperationValue(
                 operationScalarSchemas.string,
@@ -9551,7 +9551,7 @@ async function constructFrameAverageOfOtherObjectFramesOperation(
           requireOperationInput(input.objects, 'objects'),
         ),
         frameName:
-          input.frameName == null
+          input.frameName === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('collectionObjectName'),
@@ -9588,7 +9588,7 @@ async function constructFrameCopyAndMakeLeftHandedOperation(
           requireOperationInput(input.referenceFrame, 'referenceFrame'),
         ),
         frameName:
-          input.frameName == null
+          input.frameName === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('collectionObjectName'),
@@ -9732,7 +9732,7 @@ async function constructFrameKnownOriginObjectDirectionObjectDirectionOperation(
           ),
         ),
         frameName:
-          input.frameName == null
+          input.frameName === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('collectionObjectName'),
@@ -9769,7 +9769,7 @@ async function constructFrameOnInstrumentBaseOperation(
           requireOperationInput(input.instrumentId, 'instrumentId'),
         ),
         frameName:
-          input.frameName == null
+          input.frameName === undefined
             ? undefined
             : toWireOperationValue(
                 operationScalarSchemas.string,
@@ -9805,7 +9805,7 @@ async function constructFrameOnObjectOperation(
         requireOperationInput(input.referenceObject, 'referenceObject'),
       ),
       frameName:
-        input.frameName == null
+        input.frameName === undefined
           ? undefined
           : toWireOperationValue(
               getOperationValueSchema('collectionObjectName'),
@@ -9845,7 +9845,7 @@ async function constructFramePickOriginAndPointOnXAxisClockZAlongWorkingZOperati
           requireOperationInput(input.pointOnXAxis, 'pointOnXAxis'),
         ),
         frameName:
-          input.frameName == null
+          input.frameName === undefined
             ? undefined
             : toWireOperationValue(
                 operationScalarSchemas.string,
@@ -9902,7 +9902,7 @@ async function constructFrameThreePlanesOperation(
           resolveOperationDefault(input.zValueOnPlane, 0, 'zValueOnPlane'),
         ),
         frameName:
-          input.frameName == null
+          input.frameName === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('collectionObjectName'),
@@ -9951,7 +9951,7 @@ async function constructFrameThreePointsOperation(
           requireOperationInput(input.secondaryAxisPoint, 'secondaryAxisPoint'),
         ),
         frameName:
-          input.frameName == null
+          input.frameName === undefined
             ? undefined
             : toWireOperationValue(
                 operationScalarSchemas.string,
@@ -10693,14 +10693,14 @@ async function constructPlanesBoundingPointGroupOperation(
           requireOperationInput(input.groupToBound, 'groupToBound'),
         ),
         resultingHighPlaneName:
-          input.resultingHighPlaneName == null
+          input.resultingHighPlaneName === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('collectionObjectName'),
                 input.resultingHighPlaneName,
               ),
         resultingLowPlaneName:
-          input.resultingLowPlaneName == null
+          input.resultingLowPlaneName === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('collectionObjectName'),
@@ -11090,7 +11090,7 @@ async function constructPointCloudFromExistingCloudsOperation(
           requireOperationInput(input.newCloudName, 'newCloudName'),
         ),
         cloudThinningSettings:
-          input.cloudThinningSettings == null
+          input.cloudThinningSettings === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('cloudThinningOptions'),
@@ -11594,7 +11594,7 @@ async function constructPointGroupsFromVectorGroupsOperation(
           requireOperationInput(input.vectorGroups, 'vectorGroups'),
         ),
         optionalGroupNameSuffix:
-          input.optionalGroupNameSuffix == null
+          input.optionalGroupNameSuffix === undefined
             ? undefined
             : toWireOperationValue(
                 operationScalarSchemas.string,
@@ -11732,7 +11732,7 @@ async function constructPointsAtIntersectionOfPrincipalObjectAxesAndSurfacesOper
           requireOperationInput(input.surfaceList, 'surfaceList'),
         ),
         pointSuffix:
-          input.pointSuffix == null
+          input.pointSuffix === undefined
             ? undefined
             : toWireOperationValue(
                 operationScalarSchemas.string,
@@ -13157,7 +13157,7 @@ async function constructSurfaceFromPointGroupsOperation(
           requireOperationInput(input.groupNameList, 'groupNameList'),
         ),
         bSplineFitOptions:
-          input.bSplineFitOptions == null
+          input.bSplineFitOptions === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('bSplineFitOptions'),
@@ -13961,14 +13961,14 @@ async function createPictureCalloutOperation(
         resolveOperationDefault(input.viewYPosition, 0.6, 'viewYPosition'),
       ),
       scaleImagePercent:
-        input.scaleImagePercent == null
+        input.scaleImagePercent === undefined
           ? undefined
           : toWireOperationValue(
               operationScalarSchemas.integer,
               input.scaleImagePercent,
             ),
       objectForCalloutAnchorPoint:
-        input.objectForCalloutAnchorPoint == null
+        input.objectForCalloutAnchorPoint === undefined
           ? undefined
           : toWireOperationValue(
               getOperationValueSchema('collectionItemName'),
@@ -14330,7 +14330,7 @@ async function createTextCalloutOperation(
         ),
       ),
       text:
-        input.text == null
+        input.text === undefined
           ? undefined
           : toWireOperationValue(
               repeatedOperationValue(operationScalarSchemas.string),
@@ -14345,7 +14345,7 @@ async function createTextCalloutOperation(
         resolveOperationDefault(input.viewYPosition, 0.6, 'viewYPosition'),
       ),
       calloutAnchorPoint:
-        input.calloutAnchorPoint == null
+        input.calloutAnchorPoint === undefined
           ? undefined
           : toWireOperationValue(
               getOperationValueSchema('pointName'),
@@ -14941,7 +14941,7 @@ async function deleteFoldersByWildcardOperation(
 }
 async function deleteHiddenPointRodOperation(
   briosa: BriosaClient,
-  input?: DeleteHiddenPointRodInput,
+  input: DeleteHiddenPointRodInput = {},
   callOptions: BriosaCallOptions = {},
 ): Promise<void> {
   const request =
@@ -14949,7 +14949,7 @@ async function deleteHiddenPointRodOperation(
       hiddenPointRodIndex: toWireOperationValue(
         operationScalarSchemas.integer,
         resolveOperationDefault(
-          input?.hiddenPointRodIndex,
+          input.hiddenPointRodIndex,
           0,
           'hiddenPointRodIndex',
         ),
@@ -15224,7 +15224,7 @@ async function invertTransformOperation(
 }
 async function makeCollectionInstrumentIdRuntimeSelectOperation(
   briosa: BriosaClient,
-  input?: MakeCollectionInstrumentIdRuntimeSelectInput,
+  input: MakeCollectionInstrumentIdRuntimeSelectInput = {},
   callOptions: BriosaCallOptions = {},
 ): Promise<CollectionInstrumentId> {
   const request =
@@ -15232,7 +15232,7 @@ async function makeCollectionInstrumentIdRuntimeSelectOperation(
       {
         userPrompt: toWireOperationValue(
           operationScalarSchemas.string,
-          resolveOperationDefault(input?.userPrompt, '', 'userPrompt'),
+          resolveOperationDefault(input.userPrompt, '', 'userPrompt'),
         ),
       } as never,
     );
@@ -15251,7 +15251,7 @@ async function makeCollectionInstrumentIdRuntimeSelectOperation(
 }
 async function makeCollectionInstrumentRefListRuntimeSelectOperation(
   briosa: BriosaClient,
-  input?: MakeCollectionInstrumentRefListRuntimeSelectInput,
+  input: MakeCollectionInstrumentRefListRuntimeSelectInput = {},
   callOptions: BriosaCallOptions = {},
 ): Promise<readonly CollectionInstrumentId[]> {
   const request =
@@ -15259,7 +15259,7 @@ async function makeCollectionInstrumentRefListRuntimeSelectOperation(
       {
         userPrompt: toWireOperationValue(
           operationScalarSchemas.string,
-          resolveOperationDefault(input?.userPrompt, '', 'userPrompt'),
+          resolveOperationDefault(input.userPrompt, '', 'userPrompt'),
         ),
       } as never,
     );
@@ -15329,7 +15329,7 @@ async function makeCollectionItemNameRefListWildcardSelectionOperation(
 }
 async function makeCollectionNameRuntimeSelectOperation(
   briosa: BriosaClient,
-  input?: MakeCollectionNameRuntimeSelectInput,
+  input: MakeCollectionNameRuntimeSelectInput = {},
   callOptions: BriosaCallOptions = {},
 ): Promise<CollectionName> {
   const request =
@@ -15337,7 +15337,7 @@ async function makeCollectionNameRuntimeSelectOperation(
       {
         userPrompt: toWireOperationValue(
           operationScalarSchemas.string,
-          resolveOperationDefault(input?.userPrompt, '', 'userPrompt'),
+          resolveOperationDefault(input.userPrompt, '', 'userPrompt'),
         ),
       } as never,
     );
@@ -15409,7 +15409,7 @@ async function makeCollectionObjectNameRefListByTypeAndColorOperation(
           requireOperationInput(input.objectType, 'objectType'),
         ),
         objectColor:
-          input.objectColor == null
+          input.objectColor === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('color'),
@@ -15585,7 +15585,7 @@ async function makeCollectionObjectNameRuntimeSelectOperation(
 }
 async function makeEventRefListWildcardSelectionOperation(
   briosa: BriosaClient,
-  input?: MakeEventRefListWildcardSelectionInput,
+  input: MakeEventRefListWildcardSelectionInput = {},
   callOptions: BriosaCallOptions = {},
 ): Promise<readonly CollectionItemName[]> {
   const request =
@@ -15594,7 +15594,7 @@ async function makeEventRefListWildcardSelectionOperation(
         collectionWildcardCriteria: toWireOperationValue(
           operationScalarSchemas.string,
           resolveOperationDefault(
-            input?.collectionWildcardCriteria,
+            input.collectionWildcardCriteria,
             '*',
             'collectionWildcardCriteria',
           ),
@@ -15602,7 +15602,7 @@ async function makeEventRefListWildcardSelectionOperation(
         eventWildcardCriteria: toWireOperationValue(
           operationScalarSchemas.string,
           resolveOperationDefault(
-            input?.eventWildcardCriteria,
+            input.eventWildcardCriteria,
             '*',
             'eventWildcardCriteria',
           ),
@@ -15627,7 +15627,7 @@ async function makeEventRefListWildcardSelectionOperation(
 }
 async function makePictureNameRefListRuntimeSelectOperation(
   briosa: BriosaClient,
-  input?: MakePictureNameRefListRuntimeSelectInput,
+  input: MakePictureNameRefListRuntimeSelectInput = {},
   callOptions: BriosaCallOptions = {},
 ): Promise<readonly CollectionItemName[]> {
   const request =
@@ -15635,7 +15635,7 @@ async function makePictureNameRefListRuntimeSelectOperation(
       {
         userPrompt: toWireOperationValue(
           operationScalarSchemas.string,
-          resolveOperationDefault(input?.userPrompt, '', 'userPrompt'),
+          resolveOperationDefault(input.userPrompt, '', 'userPrompt'),
         ),
       } as never,
     );
@@ -15689,7 +15689,7 @@ async function makePointNameRefListFromGroupOperation(
 }
 async function makePointNameRefListRuntimeSelectOperation(
   briosa: BriosaClient,
-  input?: MakePointNameRefListRuntimeSelectInput,
+  input: MakePointNameRefListRuntimeSelectInput = {},
   callOptions: BriosaCallOptions = {},
 ): Promise<readonly PointName[]> {
   const request =
@@ -15697,7 +15697,7 @@ async function makePointNameRefListRuntimeSelectOperation(
       {
         userPrompt: toWireOperationValue(
           operationScalarSchemas.string,
-          resolveOperationDefault(input?.userPrompt, '', 'userPrompt'),
+          resolveOperationDefault(input.userPrompt, '', 'userPrompt'),
         ),
       } as never,
     );
@@ -15719,7 +15719,7 @@ async function makePointNameRefListRuntimeSelectOperation(
 }
 async function makePointNameRefListWildcardSelectOperation(
   briosa: BriosaClient,
-  input?: MakePointNameRefListWildcardSelectInput,
+  input: MakePointNameRefListWildcardSelectInput = {},
   callOptions: BriosaCallOptions = {},
 ): Promise<readonly PointName[]> {
   const request =
@@ -15728,7 +15728,7 @@ async function makePointNameRefListWildcardSelectOperation(
         collectionWildcardCriteria: toWireOperationValue(
           operationScalarSchemas.string,
           resolveOperationDefault(
-            input?.collectionWildcardCriteria,
+            input.collectionWildcardCriteria,
             '*',
             'collectionWildcardCriteria',
           ),
@@ -15736,7 +15736,7 @@ async function makePointNameRefListWildcardSelectOperation(
         groupNameWildcardCriteria: toWireOperationValue(
           operationScalarSchemas.string,
           resolveOperationDefault(
-            input?.groupNameWildcardCriteria,
+            input.groupNameWildcardCriteria,
             '*',
             'groupNameWildcardCriteria',
           ),
@@ -15744,7 +15744,7 @@ async function makePointNameRefListWildcardSelectOperation(
         pointNameWildcardCriteria: toWireOperationValue(
           operationScalarSchemas.string,
           resolveOperationDefault(
-            input?.pointNameWildcardCriteria,
+            input.pointNameWildcardCriteria,
             '*',
             'pointNameWildcardCriteria',
           ),
@@ -15769,7 +15769,7 @@ async function makePointNameRefListWildcardSelectOperation(
 }
 async function makePointNameRuntimeSelectOperation(
   briosa: BriosaClient,
-  input?: MakePointNameRuntimeSelectInput,
+  input: MakePointNameRuntimeSelectInput = {},
   callOptions: BriosaCallOptions = {},
 ): Promise<PointName> {
   const request =
@@ -15777,7 +15777,7 @@ async function makePointNameRuntimeSelectOperation(
       {
         userPrompt: toWireOperationValue(
           operationScalarSchemas.string,
-          resolveOperationDefault(input?.userPrompt, '', 'userPrompt'),
+          resolveOperationDefault(input.userPrompt, '', 'userPrompt'),
         ),
       } as never,
     );
@@ -15826,7 +15826,7 @@ async function makeReportRefListFromCollectionOperation(
 }
 async function makeReportRefListRuntimeSelectOperation(
   briosa: BriosaClient,
-  input?: MakeReportRefListRuntimeSelectInput,
+  input: MakeReportRefListRuntimeSelectInput = {},
   callOptions: BriosaCallOptions = {},
 ): Promise<readonly CollectionItemName[]> {
   const request =
@@ -15834,7 +15834,7 @@ async function makeReportRefListRuntimeSelectOperation(
       {
         userPrompt: toWireOperationValue(
           operationScalarSchemas.string,
-          resolveOperationDefault(input?.userPrompt, '', 'userPrompt'),
+          resolveOperationDefault(input.userPrompt, '', 'userPrompt'),
         ),
       } as never,
     );
@@ -15868,7 +15868,7 @@ async function makeSystemStringOperation(
         requireOperationInput(input.stringContent, 'stringContent'),
       ),
       formatString:
-        input.formatString == null
+        input.formatString === undefined
           ? undefined
           : toWireOperationValue(
               operationScalarSchemas.string,
@@ -15890,7 +15890,7 @@ async function makeSystemStringOperation(
 }
 async function makeTransformFromDoublesEulerParametersOperation(
   briosa: BriosaClient,
-  input?: MakeTransformFromDoublesEulerParametersInput,
+  input: MakeTransformFromDoublesEulerParametersInput = {},
   callOptions: BriosaCallOptions = {},
 ): Promise<Transform> {
   const request =
@@ -15898,31 +15898,31 @@ async function makeTransformFromDoublesEulerParametersOperation(
       {
         x: toWireOperationValue(
           operationScalarSchemas.number,
-          resolveOperationDefault(input?.x, 0, 'x'),
+          resolveOperationDefault(input.x, 0, 'x'),
         ),
         y: toWireOperationValue(
           operationScalarSchemas.number,
-          resolveOperationDefault(input?.y, 0, 'y'),
+          resolveOperationDefault(input.y, 0, 'y'),
         ),
         z: toWireOperationValue(
           operationScalarSchemas.number,
-          resolveOperationDefault(input?.z, 0, 'z'),
+          resolveOperationDefault(input.z, 0, 'z'),
         ),
         e1: toWireOperationValue(
           operationScalarSchemas.number,
-          resolveOperationDefault(input?.e1, 0, 'e1'),
+          resolveOperationDefault(input.e1, 0, 'e1'),
         ),
         e2: toWireOperationValue(
           operationScalarSchemas.number,
-          resolveOperationDefault(input?.e2, 0, 'e2'),
+          resolveOperationDefault(input.e2, 0, 'e2'),
         ),
         e3: toWireOperationValue(
           operationScalarSchemas.number,
-          resolveOperationDefault(input?.e3, 0, 'e3'),
+          resolveOperationDefault(input.e3, 0, 'e3'),
         ),
         e4: toWireOperationValue(
           operationScalarSchemas.number,
-          resolveOperationDefault(input?.e4, 0, 'e4'),
+          resolveOperationDefault(input.e4, 0, 'e4'),
         ),
       } as never,
     );
@@ -15941,7 +15941,7 @@ async function makeTransformFromDoublesEulerParametersOperation(
 }
 async function makeTransformFromDoublesFixedXyzOperation(
   briosa: BriosaClient,
-  input?: MakeTransformFromDoublesFixedXyzInput,
+  input: MakeTransformFromDoublesFixedXyzInput = {},
   callOptions: BriosaCallOptions = {},
 ): Promise<Transform> {
   const request =
@@ -15949,27 +15949,27 @@ async function makeTransformFromDoublesFixedXyzOperation(
       {
         x: toWireOperationValue(
           operationScalarSchemas.number,
-          resolveOperationDefault(input?.x, 0, 'x'),
+          resolveOperationDefault(input.x, 0, 'x'),
         ),
         y: toWireOperationValue(
           operationScalarSchemas.number,
-          resolveOperationDefault(input?.y, 0, 'y'),
+          resolveOperationDefault(input.y, 0, 'y'),
         ),
         z: toWireOperationValue(
           operationScalarSchemas.number,
-          resolveOperationDefault(input?.z, 0, 'z'),
+          resolveOperationDefault(input.z, 0, 'z'),
         ),
         rx: toWireOperationValue(
           operationScalarSchemas.number,
-          resolveOperationDefault(input?.rx, 0, 'rx'),
+          resolveOperationDefault(input.rx, 0, 'rx'),
         ),
         ry: toWireOperationValue(
           operationScalarSchemas.number,
-          resolveOperationDefault(input?.ry, 0, 'ry'),
+          resolveOperationDefault(input.ry, 0, 'ry'),
         ),
         rz: toWireOperationValue(
           operationScalarSchemas.number,
-          resolveOperationDefault(input?.rz, 0, 'rz'),
+          resolveOperationDefault(input.rz, 0, 'rz'),
         ),
       } as never,
     );
@@ -16396,14 +16396,14 @@ async function constructGeometryFromSurfacesOperation(
           resolveOperationDefault(input.maximumDiameter, 0, 'maximumDiameter'),
         ),
         referenceFrame:
-          input.referenceFrame == null
+          input.referenceFrame === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('collectionObjectName'),
                 input.referenceFrame,
               ),
         destinationCollectionName:
-          input.destinationCollectionName == null
+          input.destinationCollectionName === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('collectionName'),
@@ -16660,7 +16660,7 @@ async function makePointNameEnsureUniqueOperation(
 }
 async function makeRelationshipRefListRuntimeSelectOperation(
   briosa: BriosaClient,
-  input?: MakeRelationshipRefListRuntimeSelectInput,
+  input: MakeRelationshipRefListRuntimeSelectInput = {},
   callOptions: BriosaCallOptions = {},
 ): Promise<readonly CollectionItemName[]> {
   const request =
@@ -16668,7 +16668,7 @@ async function makeRelationshipRefListRuntimeSelectOperation(
       {
         userPrompt: toWireOperationValue(
           operationScalarSchemas.string,
-          resolveOperationDefault(input?.userPrompt, '', 'userPrompt'),
+          resolveOperationDefault(input.userPrompt, '', 'userPrompt'),
         ),
       } as never,
     );
@@ -16690,7 +16690,7 @@ async function makeRelationshipRefListRuntimeSelectOperation(
 }
 async function makeRelationshipRefListWildcardSelectionOperation(
   briosa: BriosaClient,
-  input?: MakeRelationshipRefListWildcardSelectionInput,
+  input: MakeRelationshipRefListWildcardSelectionInput = {},
   callOptions: BriosaCallOptions = {},
 ): Promise<readonly CollectionItemName[]> {
   const request =
@@ -16699,7 +16699,7 @@ async function makeRelationshipRefListWildcardSelectionOperation(
         collectionWildcardCriteria: toWireOperationValue(
           operationScalarSchemas.string,
           resolveOperationDefault(
-            input?.collectionWildcardCriteria,
+            input.collectionWildcardCriteria,
             '*',
             'collectionWildcardCriteria',
           ),
@@ -16707,7 +16707,7 @@ async function makeRelationshipRefListWildcardSelectionOperation(
         relationshipWildcardCriteria: toWireOperationValue(
           operationScalarSchemas.string,
           resolveOperationDefault(
-            input?.relationshipWildcardCriteria,
+            input.relationshipWildcardCriteria,
             '*',
             'relationshipWildcardCriteria',
           ),
@@ -16732,7 +16732,7 @@ async function makeRelationshipRefListWildcardSelectionOperation(
 }
 async function setDefaultCalloutViewPropertiesOperation(
   briosa: BriosaClient,
-  input?: SetDefaultCalloutViewPropertiesInput,
+  input: SetDefaultCalloutViewPropertiesInput = {},
   callOptions: BriosaCallOptions = {},
 ): Promise<void> {
   const request =
@@ -16741,17 +16741,17 @@ async function setDefaultCalloutViewPropertiesOperation(
         defaultCalloutViewName: toWireOperationValue(
           operationScalarSchemas.string,
           resolveOperationDefault(
-            input?.defaultCalloutViewName,
+            input.defaultCalloutViewName,
             'Callout 1',
             'defaultCalloutViewName',
           ),
         ),
         properties:
-          input?.properties == null
+          input.properties === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('calloutViewProperties'),
-                input?.properties,
+                input.properties,
               ),
       } as never,
     );
@@ -18246,10 +18246,10 @@ async function makeAnnotationRefListFromCollectionOperation(
 }
 async function makeAnnotationRefListWildcardSelectionOperation(
   briosa: BriosaClient,
-  options?: {
+  options: {
     collectionWildcardCriteria?: string;
     annotationWildcardCriteria?: string;
-  },
+  } = {},
   callOptions: BriosaCallOptions = {},
 ): Promise<readonly CollectionItemName[]> {
   const request =
@@ -18258,7 +18258,7 @@ async function makeAnnotationRefListWildcardSelectionOperation(
         collectionWildcardCriteria: toWireOperationValue(
           operationScalarSchemas.string,
           resolveOperationDefault(
-            options?.collectionWildcardCriteria,
+            options.collectionWildcardCriteria,
             '*',
             'collectionWildcardCriteria',
           ),
@@ -18266,7 +18266,7 @@ async function makeAnnotationRefListWildcardSelectionOperation(
         annotationWildcardCriteria: toWireOperationValue(
           operationScalarSchemas.string,
           resolveOperationDefault(
-            options?.annotationWildcardCriteria,
+            options.annotationWildcardCriteria,
             '*',
             'annotationWildcardCriteria',
           ),
@@ -18349,10 +18349,10 @@ async function makeFeatureCheckRefListFromCollectionOperation(
 }
 async function makeFeatureCheckReferenceListWildcardSelectionOperation(
   briosa: BriosaClient,
-  options?: {
+  options: {
     collectionWildcardCriteria?: string;
     featureCheckWildcardCriteria?: string;
-  },
+  } = {},
   callOptions: BriosaCallOptions = {},
 ): Promise<readonly CollectionItemName[]> {
   const request =
@@ -18361,7 +18361,7 @@ async function makeFeatureCheckReferenceListWildcardSelectionOperation(
         collectionWildcardCriteria: toWireOperationValue(
           operationScalarSchemas.string,
           resolveOperationDefault(
-            options?.collectionWildcardCriteria,
+            options.collectionWildcardCriteria,
             '*',
             'collectionWildcardCriteria',
           ),
@@ -18369,7 +18369,7 @@ async function makeFeatureCheckReferenceListWildcardSelectionOperation(
         featureCheckWildcardCriteria: toWireOperationValue(
           operationScalarSchemas.string,
           resolveOperationDefault(
-            options?.featureCheckWildcardCriteria,
+            options.featureCheckWildcardCriteria,
             '*',
             'featureCheckWildcardCriteria',
           ),
@@ -18442,7 +18442,7 @@ async function makeGdtDatumAnnotationOperation(
         ),
       ),
       surfaceFaces:
-        options.surfaceFaces == null
+        options.surfaceFaces === undefined
           ? undefined
           : toWireOperationValue(
               getOperationValueSchema('surfaceFaceList'),
@@ -18523,7 +18523,7 @@ async function makeGdtFeatureCheckAnnotationOperation(
         ),
       ),
       surfaceFaces:
-        options.surfaceFaces == null
+        options.surfaceFaces === undefined
           ? undefined
           : toWireOperationValue(
               getOperationValueSchema('surfaceFaceList'),
@@ -19051,7 +19051,7 @@ async function setGdtOptionsOperation(
 }
 async function setGlobalForceSimultaneousEvaluationOperation(
   briosa: BriosaClient,
-  input?: SetGlobalForceSimultaneousEvaluationInput,
+  input: SetGlobalForceSimultaneousEvaluationInput = {},
   callOptions: BriosaCallOptions = {},
 ): Promise<void> {
   const request =
@@ -19060,7 +19060,7 @@ async function setGlobalForceSimultaneousEvaluationOperation(
         globalSimultaneousEvaluation: toWireOperationValue(
           operationScalarSchemas.boolean,
           resolveOperationDefault(
-            input?.globalSimultaneousEvaluation,
+            input.globalSimultaneousEvaluation,
             false,
             'globalSimultaneousEvaluation',
           ),
@@ -20194,7 +20194,7 @@ async function alignTwoTargetsWithAxisWcfXOperation(
           ),
         ),
         rotationalTolerance:
-          input.rotationalTolerance == null
+          input.rotationalTolerance === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('toleranceVectorOptions'),
@@ -20670,7 +20670,7 @@ async function buildTargetOperation(
       requireOperationInput(input.tolerance, 'tolerance'),
     ),
     htmlPromptFile:
-      input.htmlPromptFile == null
+      input.htmlPromptFile === undefined
         ? undefined
         : toWireOperationValue(
             getOperationValueSchema('fileReference'),
@@ -20897,26 +20897,26 @@ async function combinePointGroupsOperation(
 }
 async function computeCteScaleFactorOperation(
   briosa: BriosaClient,
-  input?: ComputeCteScaleFactorInput,
+  input: ComputeCteScaleFactorInput = {},
   callOptions: BriosaCallOptions = {},
 ): Promise<number> {
   const request =
     InstrumentOperationsProtocol.ComputeCteScaleFactorRequest.fromPartial({
       materialCte: toWireOperationValue(
         operationScalarSchemas.number,
-        resolveOperationDefault(input?.materialCte, 0, 'materialCte'),
+        resolveOperationDefault(input.materialCte, 0, 'materialCte'),
       ),
       initialTemperature: toWireOperationValue(
         operationScalarSchemas.number,
         resolveOperationDefault(
-          input?.initialTemperature,
+          input.initialTemperature,
           0,
           'initialTemperature',
         ),
       ),
       finalTemperature: toWireOperationValue(
         operationScalarSchemas.number,
-        resolveOperationDefault(input?.finalTemperature, 0, 'finalTemperature'),
+        resolveOperationDefault(input.finalTemperature, 0, 'finalTemperature'),
       ),
     } as never);
   const response = await invokeClientOperation(
@@ -21667,7 +21667,7 @@ async function edgeScanMeasurementOperation(
 }
 async function enableDisableFrameSetScanModeAllInstrumentsOperation(
   briosa: BriosaClient,
-  input?: EnableDisableFrameSetScanModeAllInstrumentsInput,
+  input: EnableDisableFrameSetScanModeAllInstrumentsInput = {},
   callOptions: BriosaCallOptions = {},
 ): Promise<void> {
   const request =
@@ -21676,7 +21676,7 @@ async function enableDisableFrameSetScanModeAllInstrumentsOperation(
         enableFrameSetScanMode: toWireOperationValue(
           operationScalarSchemas.boolean,
           resolveOperationDefault(
-            input?.enableFrameSetScanMode,
+            input.enableFrameSetScanMode,
             true,
             'enableFrameSetScanMode',
           ),
@@ -21788,7 +21788,7 @@ async function exportInstrumentHistoryToXmlFileOperation(
           requireOperationInput(input.instrument, 'instrument'),
         ),
         filePath:
-          input.filePath == null
+          input.filePath === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('fileReference'),
@@ -22634,21 +22634,21 @@ async function guideObjectsIn6dBasedOnPointMeasurementsOperation(
           requireOperationInput(input.objectsToMove, 'objectsToMove'),
         ),
         initialSurveyGroup:
-          input.initialSurveyGroup == null
+          input.initialSurveyGroup === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('collectionObjectName'),
                 input.initialSurveyGroup,
               ),
         positionalTolerance:
-          input.positionalTolerance == null
+          input.positionalTolerance === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('toleranceVectorOptions'),
                 input.positionalTolerance,
               ),
         rotationalTolerance:
-          input.rotationalTolerance == null
+          input.rotationalTolerance === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('toleranceVectorOptions'),
@@ -22833,7 +22833,7 @@ async function loadCloudViewerPointCloudFileOperation(
           requireOperationInput(input.instrument, 'instrument'),
         ),
         filePath:
-          input.filePath == null
+          input.filePath === undefined
             ? undefined
             : toWireOperationValue(
                 operationScalarSchemas.string,
@@ -22870,7 +22870,7 @@ async function loadInstrumentConfigurationOperation(
           requireOperationInput(input.instrument, 'instrument'),
         ),
         configurationFile:
-          input.configurationFile == null
+          input.configurationFile === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('fileReference'),
@@ -22967,7 +22967,7 @@ async function locateInstrumentBestFitGroupToGroupOperation(
           resolveOperationDefault(input.generateEvent, false, 'generateEvent'),
         ),
         csvReport:
-          input.csvReport == null
+          input.csvReport === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('fileReference'),
@@ -23074,7 +23074,7 @@ async function locateInstrumentBestFitNominalGeometryOperation(
           resolveOperationDefault(input.generateEvent, false, 'generateEvent'),
         ),
         csvReport:
-          input.csvReport == null
+          input.csvReport === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('fileReference'),
@@ -23224,7 +23224,7 @@ async function locateInstrumentsUsmnOperation(
         requireOperationInput(input.instruments, 'instruments'),
       ),
       nominalsGroup:
-        input.nominalsGroup == null
+        input.nominalsGroup === undefined
           ? undefined
           : toWireOperationValue(
               getOperationValueSchema('collectionObjectName'),
@@ -23271,7 +23271,7 @@ async function locateInstrumentsUsmnOperation(
         ),
       ),
       excludedGroups:
-        input.excludedGroups == null
+        input.excludedGroups === undefined
           ? undefined
           : toWireOperationValue(
               repeatedOperationValue(
@@ -23337,14 +23337,14 @@ async function lrApdisActivateMcmCalibrationOperation(
           requireOperationInput(input.instrument, 'instrument'),
         ),
         calibrationName:
-          input.calibrationName == null
+          input.calibrationName === undefined
             ? undefined
             : toWireOperationValue(
                 operationScalarSchemas.string,
                 input.calibrationName,
               ),
         calibrationId:
-          input.calibrationId == null
+          input.calibrationId === undefined
             ? undefined
             : toWireOperationValue(
                 operationScalarSchemas.integer,
@@ -23841,7 +23841,7 @@ async function measureExistingSinglePointOperation(
         ),
       ),
       htmlPromptFile:
-        input.htmlPromptFile == null
+        input.htmlPromptFile === undefined
           ? undefined
           : toWireOperationValue(
               getOperationValueSchema('fileReference'),
@@ -23895,7 +23895,7 @@ async function measureExistingSinglePointAndCompareOperation(
           ),
         ),
         htmlPromptFile:
-          input.htmlPromptFile == null
+          input.htmlPromptFile === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('fileReference'),
@@ -23957,7 +23957,7 @@ async function measureExistingSinglePointManualGuideOperation(
           ),
         ),
         htmlPromptFile:
-          input.htmlPromptFile == null
+          input.htmlPromptFile === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('fileReference'),
@@ -24040,7 +24040,7 @@ async function measureSinglePointHereOperation(
         ),
       ),
       htmlPromptFile:
-        input.htmlPromptFile == null
+        input.htmlPromptFile === undefined
           ? undefined
           : toWireOperationValue(
               getOperationValueSchema('fileReference'),
@@ -24280,7 +24280,7 @@ async function pointAtTargetOperation(
         requireOperationInput(input.targetId, 'targetId'),
       ),
       htmlPromptFile:
-        input.htmlPromptFile == null
+        input.htmlPromptFile === undefined
           ? undefined
           : toWireOperationValue(
               getOperationValueSchema('fileReference'),
@@ -24319,14 +24319,14 @@ async function quickAlignOperation(
       requireOperationInput(input.objects, 'objects'),
     ),
     nominalPoints:
-      input.nominalPoints == null
+      input.nominalPoints === undefined
         ? undefined
         : toWireOperationValue(
             repeatedOperationValue(getOperationValueSchema('pointName')),
             input.nominalPoints,
           ),
     nominalPointOfViewNames:
-      input.nominalPointOfViewNames == null
+      input.nominalPointOfViewNames === undefined
         ? undefined
         : toWireOperationValue(
             repeatedOperationValue(operationScalarSchemas.string),
@@ -24402,7 +24402,7 @@ async function saveCloudViewerPointCloudFileOperation(
           requireOperationInput(input.instrument, 'instrument'),
         ),
         filePath:
-          input.filePath == null
+          input.filePath === undefined
             ? undefined
             : toWireOperationValue(
                 operationScalarSchemas.string,
@@ -24443,7 +24443,7 @@ async function saveInstrumentConfigurationOperation(
           requireOperationInput(input.instrument, 'instrument'),
         ),
         configurationFile:
-          input.configurationFile == null
+          input.configurationFile === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('fileReference'),
@@ -24891,21 +24891,21 @@ async function setInstrumentWeatherSettingOperation(
           requireOperationInput(input.instrument, 'instrument'),
         ),
         temperature:
-          input.temperature == null
+          input.temperature === undefined
             ? undefined
             : toWireOperationValue(
                 operationScalarSchemas.number,
                 input.temperature,
               ),
         pressure:
-          input.pressure == null
+          input.pressure === undefined
             ? undefined
             : toWireOperationValue(
                 operationScalarSchemas.number,
                 input.pressure,
               ),
         relativeHumidity:
-          input.relativeHumidity == null
+          input.relativeHumidity === undefined
             ? undefined
             : toWireOperationValue(
                 operationScalarSchemas.number,
@@ -25603,7 +25603,7 @@ async function startInstrumentInterfaceOperation(
         ),
       ),
       deviceIpAddress:
-        input.deviceIpAddress == null
+        input.deviceIpAddress === undefined
           ? undefined
           : toWireOperationValue(
               operationScalarSchemas.string,
@@ -25666,7 +25666,7 @@ async function startTheodoliteInterfaceOperation(
         resolveOperationDefault(input.commPort, 0, 'commPort'),
       ),
       deviceIpAddress:
-        input.deviceIpAddress == null
+        input.deviceIpAddress === undefined
           ? undefined
           : toWireOperationValue(
               operationScalarSchemas.string,
@@ -28167,7 +28167,7 @@ async function addRobotMachineManipKinOperation(
   const request =
     RobotOperationsProtocol.AddRobotMachineManipKinRequest.fromPartial({
       manipKinFile:
-        input.manipKinFile == null
+        input.manipKinFile === undefined
           ? undefined
           : toWireOperationValue(
               getOperationValueSchema('fileReference'),
@@ -28198,7 +28198,7 @@ async function addRobotMachineSaMachineOperation(
   const request =
     RobotOperationsProtocol.AddRobotMachineSaMachineRequest.fromPartial({
       saMachineFile:
-        input.saMachineFile == null
+        input.saMachineFile === undefined
           ? undefined
           : toWireOperationValue(
               getOperationValueSchema('fileReference'),
@@ -28388,7 +28388,7 @@ async function getCalibrationApplianceDataOperation(
 }
 async function getCalibrationApplianceIntegerValueOperation(
   briosa: BriosaClient,
-  input?: GetCalibrationApplianceIntegerValueInput,
+  input: GetCalibrationApplianceIntegerValueInput = {},
   callOptions: BriosaCallOptions = {},
 ): Promise<number> {
   const request =
@@ -28396,7 +28396,7 @@ async function getCalibrationApplianceIntegerValueOperation(
       {
         indexOffset: toWireOperationValue(
           operationScalarSchemas.integer,
-          resolveOperationDefault(input?.indexOffset, 0, 'indexOffset'),
+          resolveOperationDefault(input.indexOffset, 0, 'indexOffset'),
         ),
       } as never,
     );
@@ -28415,7 +28415,7 @@ async function getCalibrationApplianceIntegerValueOperation(
 }
 async function getCalibrationApplianceRealValueOperation(
   briosa: BriosaClient,
-  input?: GetCalibrationApplianceRealValueInput,
+  input: GetCalibrationApplianceRealValueInput = {},
   callOptions: BriosaCallOptions = {},
 ): Promise<number> {
   const request =
@@ -28423,7 +28423,7 @@ async function getCalibrationApplianceRealValueOperation(
       {
         indexOffset: toWireOperationValue(
           operationScalarSchemas.integer,
-          resolveOperationDefault(input?.indexOffset, 0, 'indexOffset'),
+          resolveOperationDefault(input.indexOffset, 0, 'indexOffset'),
         ),
       } as never,
     );
@@ -28651,7 +28651,7 @@ async function importPosesMatchToFramesOperation(
         requireOperationInput(input.frameNames, 'frameNames'),
       ),
       csvJointSetFile:
-        input.csvJointSetFile == null
+        input.csvJointSetFile === undefined
           ? undefined
           : toWireOperationValue(
               getOperationValueSchema('fileReference'),
@@ -28694,7 +28694,7 @@ async function importPosesMatchToMeasurementsOperation(
         requireOperationInput(input.pointNames, 'pointNames'),
       ),
       csvJointSetFile:
-        input.csvJointSetFile == null
+        input.csvJointSetFile === undefined
           ? undefined
           : toWireOperationValue(
               getOperationValueSchema('fileReference'),
@@ -29032,7 +29032,7 @@ async function setActiveRobotCalibrationOperation(
 }
 async function setCalibrationApplianceIntegerValueOperation(
   briosa: BriosaClient,
-  input?: SetCalibrationApplianceIntegerValueInput,
+  input: SetCalibrationApplianceIntegerValueInput = {},
   callOptions: BriosaCallOptions = {},
 ): Promise<void> {
   const request =
@@ -29040,11 +29040,11 @@ async function setCalibrationApplianceIntegerValueOperation(
       {
         indexOffset: toWireOperationValue(
           operationScalarSchemas.integer,
-          resolveOperationDefault(input?.indexOffset, 0, 'indexOffset'),
+          resolveOperationDefault(input.indexOffset, 0, 'indexOffset'),
         ),
         integerValue: toWireOperationValue(
           operationScalarSchemas.integer,
-          resolveOperationDefault(input?.integerValue, 0, 'integerValue'),
+          resolveOperationDefault(input.integerValue, 0, 'integerValue'),
         ),
       } as never,
     );
@@ -29064,7 +29064,7 @@ async function setCalibrationApplianceIntegerValueOperation(
 }
 async function setCalibrationApplianceRealValueOperation(
   briosa: BriosaClient,
-  input?: SetCalibrationApplianceRealValueInput,
+  input: SetCalibrationApplianceRealValueInput = {},
   callOptions: BriosaCallOptions = {},
 ): Promise<void> {
   const request =
@@ -29072,11 +29072,11 @@ async function setCalibrationApplianceRealValueOperation(
       {
         indexOffset: toWireOperationValue(
           operationScalarSchemas.integer,
-          resolveOperationDefault(input?.indexOffset, 0, 'indexOffset'),
+          resolveOperationDefault(input.indexOffset, 0, 'indexOffset'),
         ),
         realValue: toWireOperationValue(
           operationScalarSchemas.number,
-          resolveOperationDefault(input?.realValue, 0, 'realValue'),
+          resolveOperationDefault(input.realValue, 0, 'realValue'),
         ),
       } as never,
     );
@@ -29475,7 +29475,7 @@ async function simulateRobotMachinePathOutputCsvFileOperation(
           requireOperationInput(input.pathFrames, 'pathFrames'),
         ),
         outputCsvFile:
-          input.outputCsvFile == null
+          input.outputCsvFile === undefined
             ? undefined
             : toWireOperationValue(
                 getOperationValueSchema('fileReference'),
@@ -29715,14 +29715,14 @@ async function performRobotCalibrationOperation(
 }
 async function setCalibrationApplianceDataOperation(
   briosa: BriosaClient,
-  input?: SetCalibrationApplianceDataInput,
+  input: SetCalibrationApplianceDataInput = {},
   callOptions: BriosaCallOptions = {},
 ): Promise<void> {
   const request =
     RobotOperationsProtocol.SetCalibrationApplianceDataRequest.fromPartial({
       realValues: toWireOperationValue(
         repeatedOperationValue(operationScalarSchemas.number),
-        resolveOperationDefault(input?.realValues, [], 'realValues'),
+        resolveOperationDefault(input.realValues, [], 'realValues'),
       ),
     } as never);
   const response = await invokeClientOperation(

@@ -1,4 +1,5 @@
 /** Handwritten public lifecycle and discovery types. */
+import { win32 } from 'node:path';
 import {
   normalizeSelection,
   type BriosaServerSelection,
@@ -10,6 +11,7 @@ import {
 import { defaultStartupTimeoutMs } from './startupBudget.js';
 
 export interface BriosaClientOptions {
+  /** Positive MP timeout up to 350,000,000,000,000 ms. Omit or set to null for no client deadline. */
   readonly commandTimeoutMs?: number | null;
 }
 
@@ -709,11 +711,21 @@ export function validateCallOptions(options: BriosaCallOptions): void {
 }
 
 export function validateClientOptions(options: BriosaClientOptions): void {
-  if (
-    options.commandTimeoutMs !== undefined &&
-    options.commandTimeoutMs !== null
-  ) {
-    requirePositiveTimeout(options.commandTimeoutMs, 'commandTimeoutMs');
+  const timeout = options.commandTimeoutMs;
+  if (timeout !== undefined && timeout !== null)
+    validateCommandTimeout(timeout);
+}
+
+// gRPC formats the remaining time later, using a second wall-clock reading.
+// Leave room for clock corrections below the 100,000,000-hour wire limit.
+const maximumCommandTimeoutMs = 3.5e14;
+
+export function validateCommandTimeout(timeout: number): void {
+  requirePositiveTimeout(timeout, 'commandTimeoutMs');
+  if (timeout > maximumCommandTimeoutMs) {
+    throw new RangeError(
+      'commandTimeoutMs must not exceed 350000000000000 ms.',
+    );
   }
 }
 
@@ -776,8 +788,10 @@ export function validateLaunchOptions(
   }
   if (
     options.jobFilePath !== undefined &&
-    (!/^[A-Za-z]:[\\/]/u.test(options.jobFilePath) ||
-      options.jobFilePath.trim().length === 0)
+    // A single leading separator is relative to the current drive. UNC and
+    // extended Windows paths have a complete root, just like drive paths.
+    (!win32.isAbsolute(options.jobFilePath) ||
+      win32.parse(options.jobFilePath).root.length === 1)
   ) {
     throw new TypeError('jobFilePath must be an absolute Windows path.');
   }
