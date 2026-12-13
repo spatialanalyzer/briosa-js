@@ -9,10 +9,11 @@ The package does not include SpatialAnalyzer, the SA SDK, or a license. It
 targets SpatialAnalyzer `2024.1.0508.5` exactly. The complete protocol identity
 is pinned in [`protocol.lock.json`](protocol.lock.json).
 
-Use Node.js 20.19 or later in 20.x, 22.13 or later in 22.x, 23.5 or later
-in 23.x, or 24.x through 26.x. ES module imports and CommonJS
-`require('briosa')` load the same build. Public enum values are available
-as frozen objects, such as `FrameAxis.x` and `BriosaLogLevel.debug`.
+Use Node.js 20.19 or later. Client 0.5.x uses ES module imports. From a
+CommonJS application, use `await import('briosa')` inside an async function.
+Synchronous `require('briosa')` is unsupported, even if TypeScript accepts
+the import. Public enum values are available as frozen objects, such as
+`FrameAxis.x` and `BriosaLogLevel.debug`.
 
 ## Package Identity
 

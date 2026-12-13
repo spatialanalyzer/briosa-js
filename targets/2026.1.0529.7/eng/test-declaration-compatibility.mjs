@@ -13,7 +13,7 @@
 //   parameters bivariantly inside the type checks above;
 // - a name the candidate no longer exports fails to resolve.
 //
-// Usage: npm run package:declarations [-- --baseline <published tarball>]
+// Usage: npm run package:declarations [-- --release <version> --baseline <published tarball>]
 // Without --baseline the tarball is downloaded from the npm registry. Either
 // way its SHA-256 must match the pinned release.
 
@@ -24,31 +24,49 @@ import {
   copyFileSync,
   mkdtempSync,
   readFileSync,
+  renameSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 import ts from 'typescript';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const metadata = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-// The published release this package must stay compatible with.
-const baseline = {
-  version: '0.5.0',
-  // The names its entry point exports; a different count means the baseline
-  // was not read.
-  exports: 1814,
-  sha256: '7d0583ed9b6ec489d3f93af74df877a01856138913952e7e0ca098a3344105cd',
-};
+// Keep the original 0.5.0 checks and cover public names added since then.
+// Count exports as a check that TypeScript resolved the intended package.
+const baselines = new Map([
+  [
+    '0.5.0',
+    {
+      exports: 1814,
+      sha256:
+        '7d0583ed9b6ec489d3f93af74df877a01856138913952e7e0ca098a3344105cd',
+    },
+  ],
+  [
+    '0.5.2',
+    {
+      exports: 1823,
+      sha256:
+        '263e5c541aa8b55903cbde81368d6001ee3dc08df367c71632db917ad704b8e9',
+    },
+  ],
+]);
+const { values: options } = parseArgs({
+  options: {
+    release: { type: 'string', default: '0.5.0' },
+    baseline: { type: 'string' },
+  },
+});
+const version = options.release;
+const baseline = baselines.get(version);
+assert.ok(baseline, 'Unknown declaration baseline.');
 const npm = process.env.npm_execpath;
 if (!npm) throw new Error('Run through npm run package:declarations.');
-
-function option(name) {
-  const index = process.argv.indexOf(name);
-  return index < 0 ? undefined : process.argv[index + 1];
-}
 
 function run(command, arguments_, cwd) {
   const result = spawnSync(command, arguments_, { cwd, encoding: 'utf8' });
@@ -63,8 +81,10 @@ function run(command, arguments_, cwd) {
 const consumer = mkdtempSync(join(tmpdir(), 'briosa-js-declarations-'));
 try {
   const unscoped = metadata.name.slice(1).replace('/', '-');
-  const baselineFile = join(consumer, `${unscoped}-${baseline.version}.tgz`);
-  const supplied = option('--baseline');
+  // The candidate can still have the baseline version before a release bump.
+  // Keep separate files so packing it cannot replace the verified baseline.
+  const baselineFile = join(consumer, 'baseline.tgz');
+  const supplied = options.baseline;
   if (supplied !== undefined) {
     copyFileSync(resolve(supplied), baselineFile);
   } else {
@@ -75,7 +95,7 @@ try {
         [
           npm,
           'pack',
-          `${metadata.name}@${baseline.version}`,
+          `${metadata.name}@${version}`,
           '--json',
           '--pack-destination',
           consumer,
@@ -84,10 +104,11 @@ try {
       ),
     );
     assert.equal(
-      join(consumer, downloaded.filename),
-      baselineFile,
+      downloaded.filename,
+      `${unscoped}-${version}.tgz`,
       'npm downloaded an unexpected baseline file.',
     );
+    renameSync(join(consumer, downloaded.filename), baselineFile);
   }
   assert.equal(
     createHash('sha256').update(readFileSync(baselineFile)).digest('hex'),
@@ -109,7 +130,7 @@ try {
       private: true,
       type: 'module',
       dependencies: {
-        'briosa-baseline': `file:./${baselineFile.split(/[\\/]/).at(-1)}`,
+        'briosa-baseline': 'file:./baseline.tgz',
         'briosa-candidate': `file:./${packed.filename}`,
       },
     }),
@@ -126,6 +147,18 @@ try {
     ],
     consumer,
   );
+
+  // TypeScript treats copies with the same package name and version as
+  // identical, even if their declarations differ. Give the installed test
+  // copy a distinct version before compiling a candidate awaiting its bump.
+  if (metadata.version === version) {
+    const file = join(consumer, 'node_modules/briosa-candidate/package.json');
+    const installed = JSON.parse(readFileSync(file, 'utf8'));
+    assert.equal(installed.name, metadata.name);
+    assert.equal(installed.version, version);
+    installed.version += '-candidate';
+    writeFileSync(file, JSON.stringify(installed));
+  }
 
   const compilerOptions = {
     module: ts.ModuleKind.NodeNext,
@@ -308,12 +341,12 @@ try {
         return `${check}: ${message}`;
       });
       throw new Error(
-        `${diagnostics.length} declaration incompatibilities with ${metadata.name}@${baseline.version} (exactOptionalPropertyTypes: ${exactOptionalPropertyTypes}):\n${failures.join('\n')}`,
+        `${diagnostics.length} declaration incompatibilities with ${metadata.name}@${version} (exactOptionalPropertyTypes: ${exactOptionalPropertyTypes}):\n${failures.join('\n')}`,
       );
     }
   }
   console.log(
-    `Verified ${metadata.name}@${metadata.version} against the published ${baseline.version} declarations: ${exportsList.length} exports (${types} types, ${values} values) and ${methods} method parameter lists, with and without exactOptionalPropertyTypes.`,
+    `Verified ${metadata.name}@${metadata.version} against the published ${version} declarations: ${exportsList.length} exports (${types} types, ${values} values) and ${methods} method parameter lists, with and without exactOptionalPropertyTypes.`,
   );
 } finally {
   if (dirname(consumer) === resolve(tmpdir())) {

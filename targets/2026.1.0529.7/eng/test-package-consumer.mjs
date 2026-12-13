@@ -121,44 +121,21 @@ function writeExamples(packageRoot) {
   );
 }
 
-function verifyCommonJs() {
-  const call = 'const client = createBriosaClient();\nvoid client.stop();\n';
+function verifyDynamicImport() {
   writeFileSync(
-    join(consumer, 'plain.cjs'),
-    "const { createBriosaClient } = require('briosa');\n" + call,
+    join(consumer, 'dynamic.cjs'),
+    `async function main() {
+  const { createBriosaClient } = await import('briosa');
+  const client = createBriosaClient();
+  await client.stop();
+}
+main().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
+`,
   );
-  run(process.execPath, ['plain.cjs'], consumer, true);
-  writeFileSync(
-    join(consumer, 'compiled.cts'),
-    "import { createBriosaClient } from 'briosa';\n" + call,
-  );
-  for (const mode of ['NodeNext', 'CommonJS']) {
-    run(
-      process.execPath,
-      [
-        join(root, 'node_modules/typescript/bin/tsc'),
-        '--target',
-        'ES2022',
-        '--module',
-        mode,
-        '--strict',
-        '--skipLibCheck',
-        '--outDir',
-        mode,
-        'compiled.cts',
-      ],
-      consumer,
-    );
-    const output = join(mode, 'compiled.cjs');
-    assert.match(
-      readFileSync(join(consumer, output), 'utf8'),
-      /require\(["']briosa["']\)/,
-    );
-    run(process.execPath, [output], consumer, true);
-  }
-  console.log(
-    'Verified plain and compiled CommonJS on ' + process.version + '.',
-  );
+  run(process.execPath, ['dynamic.cjs'], consumer, true);
 }
 
 try {
@@ -186,6 +163,7 @@ try {
     [
       npm,
       'install',
+      '--engine-strict',
       '--prefer-offline',
       '--ignore-scripts',
       '--no-audit',
@@ -198,7 +176,15 @@ try {
   );
   assert.equal(installed.name, metadata.name);
   const packageRoot = join(consumer, 'node_modules/briosa');
-  verifyCommonJs();
+  // Keep the published 0.5.x entry points on every supported Node version.
+  assert.equal(installed.engines.node, '>=20.19.0');
+  assert.equal(installed.type, 'module');
+  assert.equal(installed.main, './dist/index.js');
+  assert.equal(installed.types, './dist/index.d.ts');
+  assert.deepEqual(installed.exports, {
+    '.': { types: './dist/index.d.ts', import: './dist/index.js' },
+  });
+  verifyDynamicImport();
   await verifyEnums(packageRoot, installed);
   verifyReadme(packageRoot);
   writeExamples(packageRoot);
@@ -216,7 +202,7 @@ await client.stop();
 console.log('Verified short briosa import');
 `;
   writeFileSync(join(consumer, 'consumer.mjs'), program);
-  run(process.execPath, ['consumer.mjs'], consumer);
+  run(process.execPath, ['consumer.mjs'], consumer, true);
   writeFileSync(join(consumer, 'consumer.ts'), program);
   // A program written against the Client 0.5.0 declarations must still
   // type-check against these: no new required member, nothing removed or
