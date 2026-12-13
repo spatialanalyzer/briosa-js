@@ -167,8 +167,8 @@ export class BriosaClientImplementation implements BriosaClient {
       new GrpcClientTransport(target),
     startupClock: StartupClock = systemStartupClock,
   ) {
-    validateClientOptions(options);
-    this.#options = options;
+    this.#options = { commandTimeoutMs: options.commandTimeoutMs ?? null };
+    validateClientOptions(this.#options);
     this.#serverLauncher = serverLauncher;
     this.#transportFactory = transportFactory;
     this.#startupClock = startupClock;
