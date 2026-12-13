@@ -128,16 +128,19 @@ const { createBriosaClient } = require('briosa');
 `require`, `import`, and `await import('briosa')` load the same ES module
 build, so one process holds one copy of every class and enum.
 
-In a CommonJS file, TypeScript 6.0.3 can compile a static value import to
-`require` with `module` set to `NodeNext` or `CommonJS` and
-`verbatimModuleSyntax` off. With `verbatimModuleSyntax` on, that import
-fails with TS1286. The `Node16` and `Node18` modes also reject a static
-value import from this ES module.
+In a CommonJS file, TypeScript 6.0.3 supports synchronous, typed loading
+with `module` set to `NodeNext` or `CommonJS`, even with
+`verbatimModuleSyntax` on. Use `import briosa = require('briosa');` and
+call `briosa.createBriosaClient()`. With `verbatimModuleSyntax` off, the
+same compiler can also turn a static value import such as
+`import { createBriosaClient } from 'briosa';` into `require`. With it on,
+that ES import fails in CommonJS files. The `Node16` and `Node18` modes
+also reject a static value import from this ES module.
 
-To keep `verbatimModuleSyntax` on, use `NodeNext` and
-`await import('briosa')` inside an async function. This also avoids TS1479
-with TypeScript 5.6.3 and `NodeNext`. For type-only imports on that compiler,
-use `import type { BriosaClient } from 'briosa' with { 'resolution-mode': 'import' };`.
+With TypeScript 5.6.3 and `NodeNext`, use `await import('briosa')` inside
+an async function. This compiler rejects the synchronous import above in
+`NodeNext`. For a type-only import, use
+`import type { BriosaClient } from 'briosa' with { 'resolution-mode': 'import' };`.
 Our 5.6.3 check used `skipLibCheck` because the protobuf dependency uses
 generic typed arrays. TypeScript 6.0.3 checked those declarations directly.
 
