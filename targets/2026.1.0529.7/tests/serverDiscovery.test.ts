@@ -388,6 +388,8 @@ void test('elevated discovery distinguishes an installer, a server exclusion and
     assert.equal(mixed.diagnosticCode, null);
     writeFileSync(join(dirname(first), 'manifest.json'), '{');
     assert.equal(await code(), 'server-installation-invalid');
+    rmSync(dirname(dirname(first)), { recursive: true });
+    assert.equal(await code(), 'server-installation-unprotected');
     rmSync(second);
     assert.equal(await code(), 'server-installation-invalid');
   } finally {
@@ -413,6 +415,14 @@ void test(
       writeFileSync(executablePath, '');
       writeFileSync(join(f.root, 'Briosa.Worker.exe'), '');
       const launcher = new LocalServerLauncher();
+      // The unchanged installation passes validation, but its empty executable cannot run.
+      writeFileSync(manifestPath, original);
+      await assert.rejects(
+        launcher.launch(undefined, { executablePath }),
+        (error) =>
+          error instanceof BriosaStartupError &&
+          error.diagnosticCode === 'server-process-start-failed',
+      );
       for (const replacement of [
         original.replace('a'.repeat(40), 'b'.repeat(40)),
         '{',
