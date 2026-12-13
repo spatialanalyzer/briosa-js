@@ -100,6 +100,7 @@ for (const required of [
   'README.md',
   'dist/index.d.ts',
   'dist/index.js',
+  'dist/windowsAdapter.mjs',
   'package.json',
   'protocol.lock.json',
 ]) {

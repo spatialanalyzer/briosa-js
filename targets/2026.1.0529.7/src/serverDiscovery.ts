@@ -35,8 +35,8 @@ export interface DiscoveryPlatform {
   readonly localAppData: string;
   readonly commonAppData: string;
   readonly environmentOverride: string | undefined;
-  readRegistry(): Promise<Record<string, unknown>>;
-  isProtected(path: string): Promise<boolean>;
+  readRegistry(signal?: AbortSignal): Promise<Record<string, unknown>>;
+  isProtected(path: string, signal?: AbortSignal): Promise<boolean>;
 }
 const defaultPlatform: DiscoveryPlatform = {
   platform: process.platform,
@@ -57,7 +57,9 @@ const defaultPlatform: DiscoveryPlatform = {
 export async function discoverWithPlatform(
   selection: BriosaServerSelection = {},
   platform: DiscoveryPlatform = defaultPlatform,
+  signal?: AbortSignal,
 ): Promise<BriosaDiscoveryReport> {
+  signal?.throwIfAborted();
   const options = normalizeSelection(selection);
   if (platform.platform !== 'win32')
     return {
@@ -97,8 +99,9 @@ export async function discoverWithPlatform(
     diagnostics: BriosaDiscoveryDiagnostic[] = [];
   let registry: Record<string, unknown>;
   try {
-    registry = await platform.readRegistry();
+    registry = await platform.readRegistry(signal);
   } catch {
+    signal?.throwIfAborted();
     return {
       installations: [],
       diagnostics: [
@@ -108,12 +111,14 @@ export async function discoverWithPlatform(
       diagnosticCode: 'server-registration-unavailable',
     };
   }
+  signal?.throwIfAborted();
   const elevated = registry.elevated === true;
   async function add(
     path: string,
     scope: InstallationScope,
     hint?: Record<string, unknown>,
   ): Promise<void> {
+    signal?.throwIfAborted();
     if (
       !(options.allowedScopes ?? []).includes(scope) ||
       (elevated && scope !== 'machine')
@@ -136,9 +141,13 @@ export async function discoverWithPlatform(
               candidate.runtimeIdentifier)
       )
         throw new Error('Registration mismatch.');
-      if (elevated && !(await platform.isProtected(path))) {
-        diagnostics.push({ path, code: 'server-installation-unprotected' });
-        return;
+      if (elevated) {
+        const protectedPath = await platform.isProtected(path, signal);
+        signal?.throwIfAborted();
+        if (!protectedPath) {
+          diagnostics.push({ path, code: 'server-installation-unprotected' });
+          return;
+        }
       }
       if (
         !candidates.some(
@@ -148,6 +157,7 @@ export async function discoverWithPlatform(
       )
         candidates.push(candidate);
     } catch {
+      signal?.throwIfAborted();
       diagnostics.push({ path, code: 'server-installation-invalid' });
     }
   }
@@ -182,6 +192,7 @@ export async function discoverWithPlatform(
         throw new Error('Registration mismatch.');
       await add(join(directory, 'payload', 'Briosa.Server.exe'), scope, hint);
     } catch {
+      signal?.throwIfAborted();
       diagnostics.push({
         path: 'Registry64',
         code: 'server-registration-invalid',
@@ -223,6 +234,7 @@ export async function discoverWithPlatform(
             scope,
           );
     } catch {
+      signal?.throwIfAborted();
       diagnostics.push({ path: root, code: 'server-store-unavailable' });
     }
   }
@@ -258,8 +270,11 @@ export async function discoverWithPlatform(
 }
 export async function resolveInstallation(
   selection: BriosaServerSelection = {},
+  signal?: AbortSignal,
+  platform: DiscoveryPlatform = defaultPlatform,
 ): Promise<BriosaInstallation> {
-  const report = await discoverInstallations(selection);
+  const report = await discoverWithPlatform(selection, platform, signal);
+  signal?.throwIfAborted();
   if (
     report.diagnosticCode === 'server-installation-incompatible' &&
     selection.executablePath !== undefined &&

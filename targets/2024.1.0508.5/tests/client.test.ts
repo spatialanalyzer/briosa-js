@@ -9,6 +9,8 @@ import { fileURLToPath } from 'node:url';
 import { Metadata, status, type ServiceError } from '@grpc/grpc-js';
 
 import {
+  BriosaCallAbortedError,
+  BriosaCompatibilityError,
   BriosaLifecycleError,
   BriosaOperationError,
   BriosaProtocolError,
@@ -53,6 +55,8 @@ import {
   SpatialAnalyzerLifecycleError,
   SpatialAnalyzerLifecycleFailureKind,
   SpatialAnalyzerOwnership,
+  SpatialAnalyzerSdkLifecycleError,
+  SpatialAnalyzerSdkLifecycleFailureKind,
   SpatialAnalyzerSdkRecoveryState,
   SpatialAnalyzerSdkState,
   type SpatialAnalyzerLifecycleState,
@@ -261,7 +265,9 @@ class FakeServer implements OwnedServer {
   readonly target = '127.0.0.1:49152';
   readonly hasExited = false;
   closed = false;
+  closeCount = 0;
   async close(): Promise<void> {
+    this.closeCount += 1;
     this.closed = true;
   }
 }
@@ -912,6 +918,224 @@ void test('construction is dormant and options fail closed', async () => {
     TypeError,
   );
 });
+
+function gate() {
+  let open!: () => void;
+  const reached = new Promise<void>((resolve) => {
+    open = resolve;
+  });
+  return { reached, open };
+}
+
+function nextTurn(): Promise<void> {
+  return new Promise((resolve) => setImmediate(resolve));
+}
+
+void test('disposal while awaiting discovery closes unpublished resources exactly once', async () => {
+  const launcher = new FakeLauncher();
+  const transport = new FakeTransport();
+  const entered = gate();
+  const discovery = gate();
+  transport.getServerSnapshot = async () => {
+    entered.open();
+    await discovery.reached;
+    return matchingSnapshot(false);
+  };
+  const client = createTestClient(launcher, transport);
+  const start = assert.rejects(client.start(), {
+    diagnosticCode: 'client-finally-disposed',
+  });
+  await entered.reached;
+  const dispose = client[Symbol.asyncDispose]();
+  let joined = false;
+  const second = client[Symbol.asyncDispose]().then(() => {
+    joined = true;
+  });
+  await nextTurn();
+  const early = joined;
+  discovery.open();
+  await Promise.all([start, dispose, second]);
+  assert.deepEqual(transport.calls, ['close-transport']);
+  assert.equal(launcher.server.closeCount, 1);
+  assert.equal(early, false);
+});
+
+for (const action of ['stop', 'dispose']) {
+  void test(
+    action +
+      ' overlapping a startup identity mismatch releases the owned session',
+    async () => {
+      const launcher = new FakeLauncher();
+      const transport = new FakeTransport();
+      const entered = gate();
+      const fail = gate();
+      transport.connectSdk = async () => {
+        entered.open();
+        await fail.reached;
+        throw serviceError(
+          status.FAILED_PRECONDITION,
+          'briosa-spatial-analyzer-sdk-lifecycle-error-bin',
+          SpatialAnalyzerSdkLifecycleError.encode({
+            rpc: 'ConnectToSpatialAnalyzer',
+            kind: SpatialAnalyzerSdkLifecycleFailureKind.SPATIAL_ANALYZER_SDK_LIFECYCLE_FAILURE_KIND_IDENTITY_MISMATCH,
+            diagnosticCode: 'runtime-identity-not-ready',
+            recoveryGuidance:
+              LifecycleRecoveryGuidance.LIFECYCLE_RECOVERY_GUIDANCE_CORRECT_ENVIRONMENT,
+            state: await transport.getSdkState(),
+          }).finish(),
+        );
+      };
+      const client = createTestClient(launcher, transport);
+      const start = assert.rejects(
+        client.start(),
+        (error: unknown) =>
+          error instanceof BriosaCompatibilityError &&
+          error.diagnosticCode === 'runtime-identity-not-ready',
+      );
+      await entered.reached;
+      const cleanup =
+        action === 'stop' ? client.stop() : client[Symbol.asyncDispose]();
+      await nextTurn();
+      fail.open();
+      await Promise.all([start, cleanup]);
+      await client[Symbol.asyncDispose]();
+      assert.deepEqual(transport.stopGenerations, [1]);
+      assert.equal(
+        transport.calls.filter((c) => c === 'close-transport').length,
+        1,
+      );
+      assert.equal(launcher.server.closeCount, 1);
+    },
+  );
+}
+
+const admissionCalls: Record<
+  string,
+  (client: BriosaClient, options: { signal: AbortSignal }) => Promise<unknown>
+> = {
+  'direct MP': (client, options) => getWorkingDirectory(client, options),
+  'typed MP': (client, options) => getActiveUnits(client, options),
+  snapshot: (client, options) => client.getServerSnapshot(options),
+  capabilities: (client, options) => client.listCapabilities(options),
+  'application state': (client, options) =>
+    client.getSpatialAnalyzerState(options),
+  launch: (client, options) => client.launchSpatialAnalyzer({}, options),
+  close: (client, options) => client.closeOwnedSpatialAnalyzer(options),
+  'SDK state': (client, options) => client.getSpatialAnalyzerSdkState(options),
+  'start SDK': (client, options) => client.startSpatialAnalyzerSdk(options),
+  connect: (client, options) => client.connectToSpatialAnalyzer(options),
+  reconnect: (client, options) => client.reconnectToSpatialAnalyzer(options),
+  'stop SDK': (client, options) => client.stopSpatialAnalyzerSdk(options),
+  'recover SDK': (client, options) =>
+    client.recoverSpatialAnalyzerSdk('replaceWithoutReplay', options),
+};
+
+for (const [route, call] of Object.entries(admissionCalls)) {
+  void test(
+    route + ' admission abort is prompt and does not unlock the next caller',
+    async () => {
+      const transport = new FakeTransport();
+      const client = createTestClient(new FakeLauncher(), transport);
+      await client.start();
+      const entered = gate();
+      const release = gate();
+      transport.getApplicationState = async () => {
+        transport.calls.push('get-sa-state');
+        entered.open();
+        await release.reached;
+        return applicationNotRunning();
+      };
+      const held = client.getSpatialAnalyzerState();
+      await entered.reached;
+      const priorCalls = transport.calls.length;
+      const controller = new AbortController();
+      const pending = call(client, { signal: controller.signal });
+      const reason = new Error('caller no longer waiting');
+      let outcome: unknown;
+      const recorded = pending.catch((error: unknown) => {
+        outcome = error;
+      });
+      await nextTurn();
+      controller.abort(reason);
+      let followed = false;
+      const next = client.getSpatialAnalyzerSdkState().then(() => {
+        followed = true;
+      });
+      await nextTurn();
+      const beforeRelease = outcome;
+      const bypassed = followed;
+      release.open();
+      await Promise.all([held, next, recorded]);
+      const delivered = transport.calls.slice(priorCalls);
+      await client.stop();
+      assert.ok(beforeRelease instanceof BriosaCallAbortedError);
+      assert.equal(beforeRelease.reason, reason);
+      assert.equal(bypassed, false);
+      // Only the non-aborted caller behind this waiter may reach the transport.
+      assert.deepEqual(delivered, ['get-sdk-state']);
+    },
+  );
+}
+
+for (const action of ['stop', 'recover']) {
+  void test(
+    action + ' SDK forwards the caller signal to an uncached state read',
+    async () => {
+      const transport = new FakeTransport();
+      const client = createTestClient(new FakeLauncher(), transport);
+      await client.start({
+        startSpatialAnalyzerSdk: false,
+        launchSpatialAnalyzer: false,
+        connectToSpatialAnalyzer: false,
+      });
+      transport.sdkGeneration = 5;
+      const entered = gate();
+      const release = gate();
+      const original = transport.getSdkState.bind(transport);
+      let received: AbortSignal | undefined;
+      transport.getSdkState = async (signal?: AbortSignal) => {
+        received = signal;
+        entered.open();
+        await Promise.race([
+          release.reached,
+          new Promise<never>((_, reject) => {
+            signal?.addEventListener(
+              'abort',
+              () => reject(new BriosaCallAbortedError(signal.reason)),
+              { once: true },
+            );
+          }),
+        ]);
+        return original();
+      };
+      const controller = new AbortController();
+      const options = { signal: controller.signal };
+      const pending =
+        action === 'stop'
+          ? client.stopSpatialAnalyzerSdk(options)
+          : client.recoverSpatialAnalyzerSdk('replaceWithoutReplay', options);
+      let outcome: unknown;
+      const recorded = pending.catch((error: unknown) => {
+        outcome = error;
+      });
+      await entered.reached;
+      controller.abort('leave the SDK alone');
+      await nextTurn();
+      const beforeRelease = outcome;
+      release.open();
+      await recorded;
+      const transitioned = transport.calls.some(
+        (c) => c === 'stop-sdk' || c === 'recover-sdk',
+      );
+      transport.getSdkState = original;
+      await client.stop();
+      assert.equal(received, controller.signal);
+      assert.ok(beforeRelease instanceof BriosaCallAbortedError);
+      assert.equal(beforeRelease.reason, controller.signal.reason);
+      assert.equal(transitioned, false);
+    },
+  );
+}
 
 void test('default startup is ordered and stop leaves SA running', async () => {
   const launcher = new FakeLauncher();

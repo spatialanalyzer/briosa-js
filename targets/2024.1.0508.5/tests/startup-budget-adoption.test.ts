@@ -313,6 +313,71 @@ function isStartupTimeout(error: unknown): boolean {
   );
 }
 
+void test('the startup budget cancels pending launch and closes a late server', async () => {
+  const clock = new FakeClock();
+  let finish!: (server: OwnedServer) => void;
+  const pending = new Promise<OwnedServer>((resolve) => {
+    finish = resolve;
+  });
+  let signal: AbortSignal | undefined;
+  let closes = 0;
+  let transports = 0;
+  const client = new BriosaClientImplementation(
+    {},
+    {
+      launch(_logging, _selection, budgetSignal) {
+        signal = budgetSignal;
+        return pending;
+      },
+    },
+    () => {
+      ++transports;
+      return new BudgetTransport(clock, {});
+    },
+    clock,
+  );
+  let failure: unknown;
+  const started = client
+    .start({ startupTimeoutMs: 25 })
+    .catch((error: unknown) => {
+      failure = error;
+    });
+  await new Promise((resolve) => setImmediate(resolve));
+  clock.advanceTo(24);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(failure, undefined);
+  clock.advanceTo(25);
+  await new Promise((resolve) => setImmediate(resolve));
+  const atDeadline = failure;
+  finish({
+    target: '127.0.0.1:49152',
+    hasExited: false,
+    close: async () => {
+      ++closes;
+    },
+  });
+  await started;
+  await client[Symbol.asyncDispose]();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.ok(isStartupTimeout(atDeadline));
+  assert.equal(signal?.aborted, true);
+  assert.equal(closes, 1);
+  assert.equal(transports, 0);
+});
+
+void test('a launch completing at the deadline cannot start discovery before the timer runs', async () => {
+  const { client, transport } = harness({ at: { 'launch-server': 25 } });
+  try {
+    await assert.rejects(
+      client.start({ startupTimeoutMs: 25 }),
+      isStartupTimeout,
+    );
+    assert.deepEqual(transport.calls, []);
+  } finally {
+    await client[Symbol.asyncDispose]();
+  }
+});
+
 /** Asserts that the startup is still waiting at its hanging phase. */
 async function stillWaiting(
   started: Promise<void>,
@@ -708,11 +773,13 @@ void test('adoption never revives a finished or expired budget', () => {
 // even when the deadline's timer has not run yet. Without published bounds
 // (Server 0.10.0) the startup keeps Client 0.5.0's timing, checks included.
 
+// Allow normal launch scheduling on a busy host. The synchronous snapshot
+// must span the deadline, so expiry is observed specifically during discovery.
 void test('real clock: an explicit budget that expired during discovery submits no phase', async () => {
   const clock = new FakeClock();
   const transport = new BudgetTransport(clock, {
     bounds: withLaunch300,
-    blockMs: { snapshot: 80 },
+    blockMs: { snapshot: 250 },
     hangAt: 'start-sdk',
   });
   const client = new BriosaClientImplementation(
@@ -721,7 +788,7 @@ void test('real clock: an explicit budget that expired during discovery submits 
     () => transport,
   );
   await assert.rejects(
-    client.start({ startupTimeoutMs: 10 }),
+    client.start({ startupTimeoutMs: 100 }),
     isStartupTimeout,
   );
   assert.deepEqual(transport.calls, ['snapshot']);
@@ -733,7 +800,7 @@ void test('real clock, Server 0.10.0: the same expiry keeps Client 0.5.0 timing'
   // the timer then ends it.
   const clock = new FakeClock();
   const transport = new BudgetTransport(clock, {
-    blockMs: { snapshot: 80 },
+    blockMs: { snapshot: 250 },
     hangAt: 'start-sdk',
   });
   const client = new BriosaClientImplementation(
@@ -742,13 +809,12 @@ void test('real clock, Server 0.10.0: the same expiry keeps Client 0.5.0 timing'
     () => transport,
   );
   await assert.rejects(
-    client.start({ startupTimeoutMs: 10 }),
+    client.start({ startupTimeoutMs: 100 }),
     isStartupTimeout,
   );
   assert.deepEqual(transport.calls, ['snapshot', 'start-sdk']);
   await client.stop();
 });
-
 void test('an omitted budget with a partial allowance expires at 121 s without another phase', async () => {
   const { clock, transport, client } = harness({
     // Start SDK, Launch, and Connect need startupWithLaunchMs, which is absent.

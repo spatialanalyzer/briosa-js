@@ -42,10 +42,11 @@ export default tseslint.config(
     },
   },
   {
-    files: ['eng/**/*.mjs', 'eslint.config.mjs'],
+    files: ['eng/**/*.mjs', 'eslint.config.mjs', 'src/windowsAdapter.mjs'],
     extends: [tseslint.configs.disableTypeChecked],
     languageOptions: {
       globals: {
+        AbortController: 'readonly',
         console: 'readonly',
         process: 'readonly',
       },
