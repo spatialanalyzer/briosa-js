@@ -4,6 +4,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { Metadata, status } from '@grpc/grpc-js';
 
 import {
   BriosaProtocolError,
@@ -23,6 +24,42 @@ import {
 } from './support/fakes.js';
 
 const units = { length: 'mm', angular: 'deg', temperature: 'C' };
+
+for (const execution of [succeeded(), partialSuccess()]) {
+  for (const failure of [
+    Object.assign(new Error('observer service'), {
+      code: status.UNAVAILABLE,
+      details: 'observer service',
+      metadata: new Metadata(),
+    }),
+    Symbol('observer failure'),
+  ]) {
+    void test(`observer failure (${typeof failure}) propagates unchanged for MP ${String(execution.mpResultCode)}`, async () => {
+      const { client, transport } = await startedClient();
+      transport.respond = () => ({ ...units, execution });
+      transport.workingDirectoryResults.push({ directory: 'ready', execution });
+      let calls = 0;
+      const onMpCompletion = (): never => {
+        calls++;
+        // eslint-disable-next-line @typescript-eslint/only-throw-error -- Callers can throw any JavaScript value.
+        throw failure;
+      };
+      try {
+        for (const read of [getActiveUnits, getWorkingDirectory]) {
+          await assert.rejects(
+            read(client, { onMpCompletion }),
+            (error: unknown) => error === failure,
+          );
+        }
+        assert.equal(calls, 2);
+        assert.equal(transport.operations.length, 1);
+        assert.equal(transport.workingDirectoryCalls, 1);
+      } finally {
+        await client.stop();
+      }
+    });
+  }
+}
 
 void test('a partial success returns its outputs and reports the completion', async () => {
   const { client, transport } = await startedClient();

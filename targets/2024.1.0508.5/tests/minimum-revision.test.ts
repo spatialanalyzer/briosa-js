@@ -4,6 +4,7 @@
 // while live coordinates must still match the selected installation.
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 /* eslint-disable @typescript-eslint/require-await -- Async test doubles implement the launcher contract. */
@@ -56,6 +57,21 @@ void test('the pinned checkpoint declares 3.1 and the client requires only 3.0',
   assert.equal(compatible(3, 2, '0.10.2', 'source'), true);
   assert.equal(compatible(2, 0, '0.9.2', 'source'), false);
   assert.equal(compatible(4, 0, '1.0.0', 'source'), false);
+});
+
+void test('the README selector chooses a published compatible server', () => {
+  const sample = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+  const pin = /^const selection = \{ version: '([^']+)' \};/m.exec(sample)?.[1];
+  assert.ok(pin, 'expected a version-only pin, without prerelease opt-in');
+  // Published Server 0.13.0 manifest coordinates for this product.
+  const release = installation(
+    '0.13.0',
+    3,
+    '68c989637d67d1380ccfd9dfb9f2f20db96216d6',
+  );
+  const selected = selectInstallation([release], { version: pin });
+  assert.equal(selected.diagnosticCode, null);
+  assert.equal(selected.selected?.version, release.version);
 });
 
 void test('installation selection accepts Server 0.10.0 (3.0) and Server 0.10.1 (3.1)', () => {

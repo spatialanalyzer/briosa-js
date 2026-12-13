@@ -93,6 +93,16 @@ The handle supports overlapping asynchronous calls within one JavaScript realm.
 It promises neither implicit call ordering nor SpatialAnalyzer parallelism.
 Callers that depend on order await commands sequentially.
 
+An explicit `executablePath` pin always has `portable` scope, even inside a
+store. Include `portable` in `allowedScopes` for a path pin. To select a store
+installation with its registered scope, pin its `installationId`.
+
+If the owned server exits during startup, code 2 reports
+`server-configuration-invalid` and code 3 reports `server-endpoint-bind-failed`.
+Other early exits report `server-process-exited`. Older servers may use this
+fallback for bind failures. A single logging size override is checked by the
+server against its other effective limit.
+
 ### Startup and lifecycle time budgets
 
 `BriosaStartOptions.startupTimeoutMs` is one overall budget for the whole
@@ -335,8 +345,10 @@ retrieves all of them. Otherwise the call rejects with `BriosaOperationError`,
 and the callback isn't called. The kind is `outputRetrievalFailure` when a
 getter returned no usable value or the worker couldn't deliver the outputs, and
 `sdkCallFaulted` when a getter threw; either way, `mpExecution` keeps
-`partialSuccess` and MP code 4. An exception thrown by the callback rejects the
-call although the operation completed.
+`partialSuccess` and MP code 4. If `onMpCompletion` throws, the call rejects
+with the exact value it threw, including a service error or a non-Error value.
+The MP command has already completed. The client never retries it and the
+caller receives no mapped outputs.
 
 The primary command surface does not expose gRPC metadata, channel
 credentials, channel options, call handles, generated call options, or other

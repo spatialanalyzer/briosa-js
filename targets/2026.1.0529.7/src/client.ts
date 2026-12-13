@@ -395,17 +395,20 @@ export class BriosaClientImplementation implements BriosaClient {
       return current;
     }, options.signal);
     try {
-      const response = await session.transport.getWorkingDirectory(
-        this.#options.commandTimeoutMs ?? null,
-        options.signal,
-      );
+      let response;
+      try {
+        response = await session.transport.getWorkingDirectory(
+          this.#options.commandTimeoutMs ?? null,
+          options.signal,
+        );
+      } catch (error) {
+        throw mapTransportFailure(error, session.applicationState);
+      }
       reportMpCompletion(response, options.onMpCompletion);
       if (response.directory === undefined) {
         throw new BriosaProtocolError('working-directory-missing');
       }
       return response.directory;
-    } catch (error) {
-      throw mapTransportFailure(error, session.applicationState);
     } finally {
       await this.#withLock(() => {
         session.activeCommands -= 1;
@@ -444,19 +447,22 @@ export class BriosaClientImplementation implements BriosaClient {
       return current;
     }, options.signal);
     try {
-      const response = await session.transport.invokeOperation(
-        service,
-        rpc,
-        request,
-        requestCodec,
-        responseCodec,
-        this.#options.commandTimeoutMs ?? null,
-        options.signal,
-      );
+      let response: TResponse;
+      try {
+        response = await session.transport.invokeOperation(
+          service,
+          rpc,
+          request,
+          requestCodec,
+          responseCodec,
+          this.#options.commandTimeoutMs ?? null,
+          options.signal,
+        );
+      } catch (error) {
+        throw mapTransportFailure(error, session.applicationState);
+      }
       reportMpCompletion(response, options.onMpCompletion);
       return response;
-    } catch (error) {
-      throw mapTransportFailure(error, session.applicationState);
     } finally {
       await this.#withLock(() => {
         session.activeCommands -= 1;
@@ -606,12 +612,18 @@ export class BriosaClientImplementation implements BriosaClient {
     readonly snapshot: BriosaServerSnapshot;
     readonly lifecycleBoundsPublished: boolean;
   }> {
-    while (true) {
-      if (server.hasExited) {
-        throw new BriosaStartupError('server-process-exited');
-      }
+    // A competing listener can hold discovery open even after the child exits.
+    // Cancel both discovery RPCs and the retry delay on either completion.
+    const discoverySignal =
+      server.exitSignal === undefined
+        ? signal
+        : AbortSignal.any([signal, server.exitSignal]);
+    let retry = false;
+    while (!server.hasExited) {
       try {
-        const snapshot = await transport.getServerSnapshot(signal);
+        if (retry) await abortableDelay(50, discoverySignal);
+        const snapshot = await transport.getServerSnapshot(discoverySignal);
+        if (server.hasExited) break;
         validateInstallation(snapshot[0], server.installation);
         return {
           snapshot: mapSnapshot(...snapshot),
@@ -620,11 +632,20 @@ export class BriosaClientImplementation implements BriosaClient {
           lifecycleBoundsPublished: snapshot[0].lifecycleBounds !== undefined,
         };
       } catch (error) {
+        if (server.hasExited) break;
         if (!isServiceError(error) || error.code !== status.UNAVAILABLE) {
           throw error;
         }
-        await abortableDelay(50, signal);
+        retry = true;
       }
+    }
+    switch (server.exitCode) {
+      case 2:
+        throw new BriosaStartupError('server-configuration-invalid');
+      case 3:
+        throw new BriosaStartupError('server-endpoint-bind-failed');
+      default:
+        throw new BriosaStartupError('server-process-exited');
     }
   }
 

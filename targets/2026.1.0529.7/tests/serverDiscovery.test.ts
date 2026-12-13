@@ -14,7 +14,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
-import { BriosaStartupError } from '../src/errors.js';
+import { BriosaStartupError, resolveInstallation } from '../src/index.js';
 import {
   validateBriosaCompatibility,
   validateInstallation,
@@ -160,6 +160,39 @@ function install(
   );
   return join(payload, 'Briosa.Server.exe');
 }
+void test(
+  'a path pin excluded by scope gives value-free store selection guidance',
+  { skip: process.platform !== 'win32' },
+  async () => {
+    const f = fixture();
+    try {
+      const executablePath = install(f.platform.commonAppData, '0.13.0');
+      const pinned = await resolveInstallation({
+        executablePath,
+        allowedScopes: ['portable'],
+      });
+      assert.equal(pinned.scope, 'portable');
+      await assert.rejects(
+        resolveInstallation({ executablePath, allowedScopes: ['machine'] }),
+        (error: unknown) => {
+          assert.ok(error instanceof BriosaStartupError);
+          assert.equal(
+            error.diagnosticCode,
+            'server-installation-incompatible',
+          );
+          assert.match(error.message, /portable/);
+          assert.match(error.message, /allowedScopes/);
+          assert.match(error.message, /installationId/);
+          assert.ok(!error.message.includes(f.root));
+          return true;
+        },
+      );
+    } finally {
+      await f.cleanup();
+    }
+  },
+);
+
 void test('multiple targets and versions select only the highest compatible build', async () => {
   const f = fixture();
   try {

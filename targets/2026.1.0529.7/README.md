@@ -125,6 +125,10 @@ the server applies.
   });
   ```
 
+  If `onMpCompletion` throws, the call rejects with the same thrown value.
+  SpatialAnalyzer has already completed the command. The client never retries
+  it and the caller receives no return value.
+
   If an output can't be retrieved after code 4, the call rejects with
   `BriosaOperationError` instead, and `onMpCompletion` isn't called. The error's
   kind is `outputRetrievalFailure` when a getter returned no usable value or the
@@ -352,7 +356,7 @@ distinguishes tested pairs from declared forward compatibility.
 ```ts
 import { discoverInstallations } from 'briosa';
 
-const selection = { version: '0.10.1-dev.1', allowPrerelease: true };
+const selection = { version: '0.13.0' };
 const report = await discoverInstallations(selection); // no process launch
 await briosa.start({ serverSelection: selection });
 ```
@@ -360,6 +364,9 @@ await briosa.start({ serverSelection: selection });
 Use `executablePath`, `installationId`, `minimumVersion`, `maximumVersionExclusive`,
 `excludedVersions`, `searchRoots`, `allowedScopes`, `allowPrerelease`,
 `spatialAnalyzerExecutablePath`, and `useLegacyEnvironmentOverride` as needed.
+Pin a store installation by `installationId`. An explicit `executablePath`
+always has `portable` scope, even in a store directory. If you restrict
+`allowedScopes`, include `portable` to allow an executable path pin.
 The Node Registry adapter uses a bounded hidden PowerShell subprocess with
 profiles disabled. Paths are passed as data, not shell expressions.
 
@@ -417,8 +424,15 @@ await briosa.start({
 
 `BriosaLoggingOptions` also exposes `categoryLevels`, `fileEnabled`,
 `fileDirectory`, `maxAgeDays`, and `maxTotalSizeMiB`. Omitted settings preserve
-server configuration. Values are validated before launch; custom directories
-must be absolute Windows paths. Hidden launches retain server-owned JSONL logs.
+server configuration. The total size must be at least the per-file size.
+When you specify only one size, the server compares it with the other
+effective limit at startup. Custom directories must be absolute Windows paths.
+Hidden launches retain server-owned JSONL logs.
+
+An early server exit with code 2 reports `server-configuration-invalid`.
+Code 3 reports `server-endpoint-bind-failed`. Other early exits report
+`server-process-exited`. Server 0.13.0 uses code 2 for invalid log settings
+and predates the code 3 convention for bind failures.
 See the [shared startup contract](https://github.com/spatialanalyzer/briosa/blob/main/docs/architecture/client-library-behavioral-contract.md#server-logging-startup-controls)
 and [server observability guide](https://github.com/spatialanalyzer/briosa/blob/main/targets/2026.1.0529.7/docs/operations/server-observability.md).
 
