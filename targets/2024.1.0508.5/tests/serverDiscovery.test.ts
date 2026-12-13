@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -10,6 +11,7 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 import {
   validateBriosaCompatibility,
   validateInstallation,
@@ -32,6 +34,7 @@ import {
   type InstallationScope,
 } from '../src/installationModels.js';
 import { legacySource, selectInstallation } from '../src/installationPolicy.js';
+import { LocalServerLauncher } from '../src/serverLauncher.js';
 import {
   discoverWithPlatform as discoverInstallations,
   type DiscoveryPlatform,
@@ -307,6 +310,31 @@ void test('Registry64 hints find custom stores and cannot override receipt ident
     f.cleanup();
   }
 });
+void test('the local launcher passes its startup budget through discovery', async () => {
+  const f = fixture();
+  const controller = new AbortController();
+  const reason = new Error('discovery deadline');
+  let received: AbortSignal | undefined;
+  const launcher = new LocalServerLauncher({
+    ...f.platform,
+    async readRegistry(signal) {
+      await Promise.resolve();
+      received = signal;
+      controller.abort(reason);
+      throw reason;
+    },
+  });
+  try {
+    await assert.rejects(
+      launcher.launch(undefined, {}, controller.signal),
+      (error) => error === reason,
+    );
+    assert.equal(received, controller.signal);
+  } finally {
+    f.cleanup();
+  }
+});
+
 void test(
   'the Windows discovery adapter interrupts a pending command',
   { skip: process.platform !== 'win32' },
@@ -325,6 +353,41 @@ void test(
         error.cause instanceof Error &&
         error.cause.name === 'AbortError',
     );
+  },
+);
+
+void test(
+  'the Windows discovery adapter stops a running child on budget expiry',
+  { skip: process.platform !== 'win32' },
+  async () => {
+    const f = fixture();
+    const marker = join(f.root, 'started');
+    const controller = new AbortController();
+    const result = runWindowsAdapter(
+      '[Console]::InputEncoding=[Text.UTF8Encoding]::new($false);' +
+        '$marker=[Console]::In.ReadToEnd();' +
+        '[IO.File]::WriteAllText($marker + ".tmp", [string]$PID);' +
+        '[IO.File]::Move($marker + ".tmp", $marker);' +
+        'Start-Sleep -Seconds 15; [IO.File]::WriteAllText($marker, "late")',
+      marker,
+      controller.signal,
+    ).catch((error: unknown) => error);
+    try {
+      const deadline = Date.now() + 15000;
+      while (!existsSync(marker) && Date.now() < deadline) await delay(20);
+      assert.ok(existsSync(marker), 'the adapter must reach its running state');
+      controller.abort();
+      const failure = await result;
+      assert.ok(failure instanceof Error && failure.cause instanceof Error);
+      assert.equal(failure.cause.name, 'AbortError');
+      const pid = Number(readFileSync(marker, 'utf8'));
+      assert.ok(Number.isSafeInteger(pid) && pid > 0);
+      assert.throws(() => process.kill(pid, 0), { code: 'ESRCH' });
+    } finally {
+      controller.abort();
+      await result;
+      f.cleanup();
+    }
   },
 );
 

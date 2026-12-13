@@ -7,7 +7,10 @@ import {
   loggingArguments,
   type BriosaLoggingOptions,
 } from './loggingOptions.js';
-import { resolveInstallation } from './serverDiscovery.js';
+import {
+  resolveInstallation,
+  type DiscoveryPlatform,
+} from './serverDiscovery.js';
 import { readInstallation } from './installationMetadata.js';
 import {
   normalizeSelection,
@@ -55,6 +58,8 @@ class ChildProcessServer implements OwnedServer {
 }
 
 export class LocalServerLauncher implements ServerLauncher {
+  constructor(private readonly platform?: DiscoveryPlatform) {}
+
   async launch(
     logging?: BriosaLoggingOptions,
     selection?: BriosaServerSelection,
@@ -62,7 +67,11 @@ export class LocalServerLauncher implements ServerLauncher {
   ): Promise<OwnedServer> {
     signal?.throwIfAborted();
     const options = normalizeSelection(selection);
-    const installation = await resolveInstallation(options, signal);
+    const installation = await resolveInstallation(
+      options,
+      signal,
+      this.platform,
+    );
     signal?.throwIfAborted();
     const executable = installation.executablePath;
     const port = await reserveLoopbackPort();

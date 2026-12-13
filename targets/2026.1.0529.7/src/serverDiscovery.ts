@@ -271,8 +271,9 @@ export async function discoverWithPlatform(
 export async function resolveInstallation(
   selection: BriosaServerSelection = {},
   signal?: AbortSignal,
+  platform: DiscoveryPlatform = defaultPlatform,
 ): Promise<BriosaInstallation> {
-  const report = await discoverWithPlatform(selection, defaultPlatform, signal);
+  const report = await discoverWithPlatform(selection, platform, signal);
   signal?.throwIfAborted();
   if (report.selected === null)
     throw new BriosaStartupError(

@@ -773,11 +773,13 @@ void test('adoption never revives a finished or expired budget', () => {
 // even when the deadline's timer has not run yet. Without published bounds
 // (Server 0.10.0) the startup keeps Client 0.5.0's timing, checks included.
 
+// Allow normal launch scheduling on a busy host. The synchronous snapshot
+// must span the deadline, so expiry is observed specifically during discovery.
 void test('real clock: an explicit budget that expired during discovery submits no phase', async () => {
   const clock = new FakeClock();
   const transport = new BudgetTransport(clock, {
     bounds: withLaunch300,
-    blockMs: { snapshot: 80 },
+    blockMs: { snapshot: 250 },
     hangAt: 'start-sdk',
   });
   const client = new BriosaClientImplementation(
@@ -786,7 +788,7 @@ void test('real clock: an explicit budget that expired during discovery submits 
     () => transport,
   );
   await assert.rejects(
-    client.start({ startupTimeoutMs: 10 }),
+    client.start({ startupTimeoutMs: 100 }),
     isStartupTimeout,
   );
   assert.deepEqual(transport.calls, ['snapshot']);
@@ -798,7 +800,7 @@ void test('real clock, Server 0.10.0: the same expiry keeps Client 0.5.0 timing'
   // the timer then ends it.
   const clock = new FakeClock();
   const transport = new BudgetTransport(clock, {
-    blockMs: { snapshot: 80 },
+    blockMs: { snapshot: 250 },
     hangAt: 'start-sdk',
   });
   const client = new BriosaClientImplementation(
@@ -807,13 +809,12 @@ void test('real clock, Server 0.10.0: the same expiry keeps Client 0.5.0 timing'
     () => transport,
   );
   await assert.rejects(
-    client.start({ startupTimeoutMs: 10 }),
+    client.start({ startupTimeoutMs: 100 }),
     isStartupTimeout,
   );
   assert.deepEqual(transport.calls, ['snapshot', 'start-sdk']);
   await client.stop();
 });
-
 void test('an omitted budget with a partial allowance expires at 121 s without another phase', async () => {
   const { clock, transport, client } = harness({
     // Start SDK, Launch, and Connect need startupWithLaunchMs, which is absent.

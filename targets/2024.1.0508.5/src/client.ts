@@ -209,7 +209,7 @@ export class BriosaClientImplementation implements BriosaClient {
   getServerSnapshot(
     options: BriosaLifecycleCallOptions = {},
   ): Promise<BriosaServerSnapshot> {
-    return this.#runLifecycle(async (session) => {
+    return this.#runLifecycle(options.signal, async (session) => {
       try {
         const snapshot = mapSnapshot(
           ...(await session.transport.getServerSnapshot(options.signal)),
@@ -231,7 +231,7 @@ export class BriosaClientImplementation implements BriosaClient {
     ) {
       return Promise.reject(new TypeError('includeDenied must be a boolean.'));
     }
-    return this.#runLifecycle(async (session) => {
+    return this.#runLifecycle(options.signal, async (session) => {
       try {
         return mapCapabilityListing(
           await session.transport.listCapabilities(
@@ -248,7 +248,7 @@ export class BriosaClientImplementation implements BriosaClient {
   getSpatialAnalyzerState(
     options: BriosaLifecycleCallOptions = {},
   ): Promise<SpatialAnalyzerLifecycleState> {
-    return this.#runLifecycle((session) =>
+    return this.#runLifecycle(options.signal, (session) =>
       this.#refreshApplicationState(session, options.signal),
     );
   }
@@ -258,7 +258,7 @@ export class BriosaClientImplementation implements BriosaClient {
     options: BriosaLifecycleCallOptions = {},
   ): Promise<SpatialAnalyzerLifecycleState> {
     validateLaunchOptions(launchOptions);
-    return this.#runLifecycle(async (session) => {
+    return this.#runLifecycle(options.signal, async (session) => {
       try {
         const state = mapApplicationState(
           await session.transport.launchApplication(
@@ -277,7 +277,7 @@ export class BriosaClientImplementation implements BriosaClient {
   closeOwnedSpatialAnalyzer(
     options: BriosaLifecycleCallOptions = {},
   ): Promise<SpatialAnalyzerLifecycleState> {
-    return this.#runLifecycle(async (session) => {
+    return this.#runLifecycle(options.signal, async (session) => {
       const current = await this.#ensureApplicationState(
         session,
         options.signal,
@@ -301,7 +301,7 @@ export class BriosaClientImplementation implements BriosaClient {
   getSpatialAnalyzerSdkState(
     options: BriosaLifecycleCallOptions = {},
   ): Promise<SpatialAnalyzerSdkLifecycleState> {
-    return this.#runLifecycle((session) =>
+    return this.#runLifecycle(options.signal, (session) =>
       this.#refreshSdkState(session, options.signal),
     );
   }
@@ -309,7 +309,7 @@ export class BriosaClientImplementation implements BriosaClient {
   startSpatialAnalyzerSdk(
     options: BriosaLifecycleCallOptions = {},
   ): Promise<SpatialAnalyzerSdkLifecycleState> {
-    return this.#runLifecycle(async (session) => {
+    return this.#runLifecycle(options.signal, async (session) => {
       try {
         const state = mapSdkState(
           await session.transport.startSdk(options.signal),
@@ -321,7 +321,6 @@ export class BriosaClientImplementation implements BriosaClient {
       }
     });
   }
-
   connectToSpatialAnalyzer(
     options: BriosaLifecycleCallOptions = {},
   ): Promise<SpatialAnalyzerSdkLifecycleState> {
@@ -633,7 +632,7 @@ export class BriosaClientImplementation implements BriosaClient {
     reconnect: boolean,
     signal: AbortSignal | undefined,
   ): Promise<SpatialAnalyzerSdkLifecycleState> {
-    return this.#runLifecycle(async (session) => {
+    return this.#runLifecycle(signal, async (session) => {
       const current = await this.#ensureSdkState(session, signal);
       const generation = requireGeneration(
         current.sdkGeneration,
@@ -658,7 +657,7 @@ export class BriosaClientImplementation implements BriosaClient {
       generation: number,
     ) => Promise<unknown>,
   ): Promise<SpatialAnalyzerSdkLifecycleState> {
-    return this.#runLifecycle(async (session) => {
+    return this.#runLifecycle(signal, async (session) => {
       const current = await this.#ensureSdkState(session, signal);
       if (signal?.aborted) throw new BriosaCallAbortedError(signal.reason);
       const generation = requireGeneration(
@@ -679,7 +678,10 @@ export class BriosaClientImplementation implements BriosaClient {
     });
   }
 
-  #runLifecycle<T>(operation: (session: Session) => Promise<T>): Promise<T> {
+  #runLifecycle<T>(
+    signal: AbortSignal | undefined,
+    operation: (session: Session) => Promise<T>,
+  ): Promise<T> {
     return this.#withLock(async () => {
       this.#ensureOpen();
       if (this.#startTask !== null) {
@@ -689,9 +691,8 @@ export class BriosaClientImplementation implements BriosaClient {
         throw new BriosaLifecycleError('client-stop-in-progress');
       }
       return await operation(this.#requireSession());
-    });
+    }, signal);
   }
-
   async #refreshApplicationState(
     session: Session,
     signal?: AbortSignal,

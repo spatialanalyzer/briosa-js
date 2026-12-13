@@ -1009,9 +1009,9 @@ for (const action of ['stop', 'dispose']) {
   );
 }
 
-for (const route of ['direct', 'typed']) {
+for (const route of ['direct MP', 'typed MP', 'stop SDK', 'recover SDK']) {
   void test(
-    route + ' MP admission abort is prompt and does not unlock the next caller',
+    route + ' admission abort is prompt and does not unlock the next caller',
     async () => {
       const transport = new FakeTransport();
       const client = createTestClient(new FakeLauncher(), transport);
@@ -1028,9 +1028,16 @@ for (const route of ['direct', 'typed']) {
       const controller = new AbortController();
       const options = { signal: controller.signal };
       const pending =
-        route === 'direct'
+        route === 'direct MP'
           ? getWorkingDirectory(client, options)
-          : getActiveUnits(client, options);
+          : route === 'typed MP'
+            ? getActiveUnits(client, options)
+            : route === 'stop SDK'
+              ? client.stopSpatialAnalyzerSdk(options)
+              : client.recoverSpatialAnalyzerSdk(
+                  'replaceWithoutReplay',
+                  options,
+                );
       const reason = new Error('caller no longer waiting');
       let outcome: unknown;
       const recorded = pending.catch((error: unknown) => {
@@ -1047,10 +1054,14 @@ for (const route of ['direct', 'typed']) {
       const bypassed = followed;
       release.open();
       await Promise.all([held, next, recorded]);
+      const transitions = transport.calls.filter(
+        (c) => c === 'stop-sdk' || c === 'recover-sdk',
+      );
       await client.stop();
       assert.ok(beforeRelease instanceof BriosaCallAbortedError);
       assert.equal(beforeRelease.reason, reason);
       assert.equal(bypassed, false);
+      assert.deepEqual(transitions, []);
       assert.equal(transport.calls.includes('get-working-directory'), false);
       assert.equal(transport.lastOperation, null);
     },
