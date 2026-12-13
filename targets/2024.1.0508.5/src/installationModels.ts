@@ -1,6 +1,12 @@
 import { isAbsolute, resolve } from 'node:path';
 
-export type InstallationScope = 'machine' | 'user' | 'portable';
+export const InstallationScope = Object.freeze({
+  machine: 'machine',
+  user: 'user',
+  portable: 'portable',
+} as const);
+export type InstallationScope =
+  (typeof InstallationScope)[keyof typeof InstallationScope];
 export function pathKey(path: string): string {
   return resolve(path)
     .replaceAll('\\', '/')
@@ -50,6 +56,7 @@ export function validVersion(value: string): boolean {
   );
 }
 export function localPath(path: string): boolean {
+  if (process.platform === 'win32') return /^[A-Za-z]:[\\/]/u.test(path);
   return isAbsolute(path) && !path.startsWith('\\\\') && !path.startsWith('//');
 }
 export function normalizeSelection(

@@ -11,214 +11,378 @@ import type {
   WorldTransform,
 } from './operationValues.js';
 
+export const AxisIdentifier = Object.freeze({
+  positiveX: 'positive-x',
+  negativeX: 'negative-x',
+  positiveY: 'positive-y',
+  negativeY: 'negative-y',
+  positiveZ: 'positive-z',
+  negativeZ: 'negative-z',
+} as const);
 export type AxisIdentifier =
-  | 'positive-x'
-  | 'negative-x'
-  | 'positive-y'
-  | 'negative-y'
-  | 'positive-z'
-  | 'negative-z';
+  (typeof AxisIdentifier)[keyof typeof AxisIdentifier];
 
+export const BSplinePointSortMode = Object.freeze({
+  useSelectionOrder: 'use_selection_order',
+  closestNeighborsFromFirstSelection: 'closest_neighbors_from_first_selection',
+  closestNeighborsInCurveDirection: 'closest_neighbors_in_curve_direction',
+} as const);
 export type BSplinePointSortMode =
-  | 'use_selection_order'
-  | 'closest_neighbors_from_first_selection'
-  | 'closest_neighbors_in_curve_direction';
+  (typeof BSplinePointSortMode)[keyof typeof BSplinePointSortMode];
 
-export type CloudBoxType =
-  | 'worldAxisAlignedBox'
-  | 'workAxisAlignedBox'
-  | 'minimumOrientedBoxUnconditional'
-  | 'minimumOrientedBoxVerifyVolume';
+export const CloudBoxType = Object.freeze({
+  worldAxisAlignedBox: 'worldAxisAlignedBox',
+  workAxisAlignedBox: 'workAxisAlignedBox',
+  minimumOrientedBoxUnconditional: 'minimumOrientedBoxUnconditional',
+  minimumOrientedBoxVerifyVolume: 'minimumOrientedBoxVerifyVolume',
+} as const);
+export type CloudBoxType = (typeof CloudBoxType)[keyof typeof CloudBoxType];
 
-export type CloudThinningMode = 'None' | 'Random' | 'Nth Point';
+export const CloudThinningMode = Object.freeze({
+  none: 'None',
+  random: 'Random',
+  nthPoint: 'Nth Point',
+} as const);
+export type CloudThinningMode =
+  (typeof CloudThinningMode)[keyof typeof CloudThinningMode];
 
+export const CollimationBaselineMethod = Object.freeze({
+  determinedByValue: 'Determined By Value',
+  determinedFromScale: 'Determined From Scale',
+  determinedFromKnownPoint: 'Determined From Known Point',
+} as const);
 export type CollimationBaselineMethod =
-  | 'Determined By Value'
-  | 'Determined From Scale'
-  | 'Determined From Known Point';
+  (typeof CollimationBaselineMethod)[keyof typeof CollimationBaselineMethod];
 
-export type CollimationTiltMode = 'Full Collimation' | 'No-Tilt Collimation';
+export const CollimationTiltMode = Object.freeze({
+  fullCollimation: 'Full Collimation',
+  noTiltCollimation: 'No-Tilt Collimation',
+} as const);
+export type CollimationTiltMode =
+  (typeof CollimationTiltMode)[keyof typeof CollimationTiltMode];
 
+export const ConstructObjectType = Object.freeze({
+  any: 'any',
+  circles: 'circles',
+  cones: 'cones',
+  cylinders: 'cylinders',
+  lines: 'lines',
+  planes: 'planes',
+  slots: 'slots',
+  spheres: 'spheres',
+  centerPoints: 'center_points',
+  surfacePoints: 'surface_points',
+  vertexPoints: 'vertex_points',
+} as const);
 export type ConstructObjectType =
-  | 'any'
-  | 'circles'
-  | 'cones'
-  | 'cylinders'
-  | 'lines'
-  | 'planes'
-  | 'slots'
-  | 'spheres'
-  | 'center_points'
-  | 'surface_points'
-  | 'vertex_points';
+  (typeof ConstructObjectType)[keyof typeof ConstructObjectType];
 
+export const DynamicCircleMode = Object.freeze({
+  cylinderAndPlaneIntersectionHoldPlaneNormal:
+    'Cylinder and Plane Intersection - Hold Plane Normal',
+  cylinderAndPlaneIntersectionHoldCylinderAxis:
+    'Cylinder and Plane Intersection - Hold Cylinder Axis',
+  coneAndPlaneIntersectionHoldPlaneNormal:
+    'Cone and Plane Intersection - Hold Plane Normal',
+  coneAndPlaneIntersectionHoldConeAxis:
+    'Cone and Plane Intersection - Hold Cone Axis',
+  sphereAndPlaneIntersection: 'Sphere and Plane Intersection',
+  twoConesIntersection: 'Two Cones Intersection',
+  coneAndCylinderIntersection: 'Cone and Cylinder Intersection',
+} as const);
 export type DynamicCircleMode =
-  | 'Cylinder and Plane Intersection - Hold Plane Normal'
-  | 'Cylinder and Plane Intersection - Hold Cylinder Axis'
-  | 'Cone and Plane Intersection - Hold Plane Normal'
-  | 'Cone and Plane Intersection - Hold Cone Axis'
-  | 'Sphere and Plane Intersection'
-  | 'Two Cones Intersection'
-  | 'Cone and Cylinder Intersection';
+  (typeof DynamicCircleMode)[keyof typeof DynamicCircleMode];
 
+export const DynamicEllipseMode = Object.freeze({
+  cylinderAndPlaneIntersection: 'Cylinder and Plane Intersection',
+  coneAndPlaneIntersection: 'Cone and Plane Intersection',
+} as const);
 export type DynamicEllipseMode =
-  'Cylinder and Plane Intersection' | 'Cone and Plane Intersection';
+  (typeof DynamicEllipseMode)[keyof typeof DynamicEllipseMode];
 
+export const DynamicLineMode = Object.freeze({
+  coneAxis: 'Cone Axis',
+  cylinderAxis: 'Cylinder Axis',
+  intersectionOfTwoPlanes: 'Intersection of Two Planes',
+  bisectTwoLines: 'Bisect Two Lines',
+  slotCenterlineAlongLength: 'Slot Centerline Along Length',
+} as const);
 export type DynamicLineMode =
-  | 'Cone Axis'
-  | 'Cylinder Axis'
-  | 'Intersection of Two Planes'
-  | 'Bisect Two Lines'
-  | 'Slot Centerline Along Length';
+  (typeof DynamicLineMode)[keyof typeof DynamicLineMode];
 
+export const DynamicPlaneMode = Object.freeze({
+  bisectTwoPlanes: 'Bisect Two Planes',
+  twoConesIntersectionHoldNormalToBestFitPlane:
+    'Two Cones Intersection - Hold Normal to Best-Fit Plane',
+  twoConesIntersectionHoldNormalToFirstConeAxis:
+    'Two Cones Intersection - Hold Normal to First Cone Axis',
+  twoConesIntersectionHoldNormalToSecondConeAxis:
+    'Two Cones Intersection - Hold Normal to Second Cone Axis',
+  coneAndCylinderIntersectionHoldNormalToBestFitPlane:
+    'Cone and Cylinder Intersection - Hold Normal to Best-Fit Plane',
+  coneAndCylinderIntersectionHoldNormalToConeAxis:
+    'Cone and Cylinder Intersection - Hold Normal to Cone Axis',
+  coneAndCylinderIntersectionHoldNormalToCylinderAxis:
+    'Cone and Cylinder Intersection - Hold Normal to Cylinder Axis',
+  offsetPlaneFromPlane: 'Offset Plane From Plane',
+} as const);
 export type DynamicPlaneMode =
-  | 'Bisect Two Planes'
-  | 'Two Cones Intersection - Hold Normal to Best-Fit Plane'
-  | 'Two Cones Intersection - Hold Normal to First Cone Axis'
-  | 'Two Cones Intersection - Hold Normal to Second Cone Axis'
-  | 'Cone and Cylinder Intersection - Hold Normal to Best-Fit Plane'
-  | 'Cone and Cylinder Intersection - Hold Normal to Cone Axis'
-  | 'Cone and Cylinder Intersection - Hold Normal to Cylinder Axis'
-  | 'Offset Plane From Plane';
+  (typeof DynamicPlaneMode)[keyof typeof DynamicPlaneMode];
 
+export const DynamicPointMode = Object.freeze({
+  intersectionOfLineAndPlane: 'Intersection of Line and Plane',
+  intersectionOfCylinderAndPlane: 'Intersection of Cylinder and Plane',
+  intersectionOfConeAndPlane: 'Intersection of Cone and Plane',
+  intersectionOfThreePlanes: 'Intersection of Three Planes',
+  midPointOfPerpendicularToTwoLines: 'Mid-Point of Perpendicular to Two Lines',
+} as const);
 export type DynamicPointMode =
-  | 'Intersection of Line and Plane'
-  | 'Intersection of Cylinder and Plane'
-  | 'Intersection of Cone and Plane'
-  | 'Intersection of Three Planes'
-  | 'Mid-Point of Perpendicular to Two Lines';
+  (typeof DynamicPointMode)[keyof typeof DynamicPointMode];
 
-export type EdgePointMode = 'Include Edges' | 'Exclude Edges' | 'Edges Only';
+export const EdgePointMode = Object.freeze({
+  includeEdges: 'Include Edges',
+  excludeEdges: 'Exclude Edges',
+  edgesOnly: 'Edges Only',
+} as const);
+export type EdgePointMode = (typeof EdgePointMode)[keyof typeof EdgePointMode];
 
-export type FrameAxis = 'x' | 'y' | 'z';
+export const FrameAxis = Object.freeze({
+  x: 'x',
+  y: 'y',
+  z: 'z',
+} as const);
+export type FrameAxis = (typeof FrameAxis)[keyof typeof FrameAxis];
 
+export const FrameConstructionMethod = Object.freeze({
+  originXXy: 'origin-x-xy',
+  originXXz: 'origin-x-xz',
+  originYYx: 'origin-y-yx',
+  originYYz: 'origin-y-yz',
+  originZZx: 'origin-z-zx',
+  originXZy: 'origin-x-zy',
+} as const);
 export type FrameConstructionMethod =
-  | 'origin-x-xy'
-  | 'origin-x-xz'
-  | 'origin-y-yx'
-  | 'origin-y-yz'
-  | 'origin-z-zx'
-  | 'origin-x-zy';
+  (typeof FrameConstructionMethod)[keyof typeof FrameConstructionMethod];
 
-export type GdtDistanceBetweenMode = 'centroid' | 'minMax';
+export const GdtDistanceBetweenMode = Object.freeze({
+  centroid: 'centroid',
+  minMax: 'minMax',
+} as const);
+export type GdtDistanceBetweenMode =
+  (typeof GdtDistanceBetweenMode)[keyof typeof GdtDistanceBetweenMode];
 
+export const GdtEvaluationMethod = Object.freeze({
+  none: 'none',
+  asme1994: 'asme1994',
+  asme2009: 'asme2009',
+  asme2018: 'asme2018',
+  iso1983: 'iso1983',
+  iso2004: 'iso2004',
+  iso2017: 'iso2017',
+} as const);
 export type GdtEvaluationMethod =
-  | 'none'
-  | 'asme1994'
-  | 'asme2009'
-  | 'asme2018'
-  | 'iso1983'
-  | 'iso2004'
-  | 'iso2017';
+  (typeof GdtEvaluationMethod)[keyof typeof GdtEvaluationMethod];
 
+export const GdtExtendedEvaluationMethod = Object.freeze({
+  leastSquares: 'leastSquares',
+  highPoint: 'highPoint',
+  minimumSeparation: 'minimumSeparation',
+  leastSquaresHighPoint: 'leastSquaresHighPoint',
+  leastSquares3d: 'leastSquares3d',
+  leastSquaresHighPoint1StdDev: 'leastSquaresHighPoint1StdDev',
+  leastSquaresHighPoint2StdDev: 'leastSquaresHighPoint2StdDev',
+  leastSquaresHighPointHalfway: 'leastSquaresHighPointHalfway',
+  minimumSeparationHighPoint: 'minimumSeparationHighPoint',
+  equalizedHighPoint: 'equalizedHighPoint',
+  equalizedLsqHighPoint: 'equalizedLsqHighPoint',
+} as const);
 export type GdtExtendedEvaluationMethod =
-  | 'leastSquares'
-  | 'highPoint'
-  | 'minimumSeparation'
-  | 'leastSquaresHighPoint'
-  | 'leastSquares3d'
-  | 'leastSquaresHighPoint1StdDev'
-  | 'leastSquaresHighPoint2StdDev'
-  | 'leastSquaresHighPointHalfway'
-  | 'minimumSeparationHighPoint'
-  | 'equalizedHighPoint'
-  | 'equalizedLsqHighPoint';
+  (typeof GdtExtendedEvaluationMethod)[keyof typeof GdtExtendedEvaluationMethod];
 
+export const GdtFeatureType = Object.freeze({
+  diameter: 'diameter',
+  radius: 'radius',
+  distanceBetween: 'distanceBetween',
+  width: 'width',
+  length: 'length',
+  angleBetween: 'angleBetween',
+  angularity: 'angularity',
+  perpendicularity: 'perpendicularity',
+  parallelism: 'parallelism',
+  circularity: 'circularity',
+  concentricity: 'concentricity',
+  cylindricity: 'cylindricity',
+  straightness: 'straightness',
+  surfaceProfile: 'surfaceProfile',
+  lineProfile: 'lineProfile',
+  compositeSurfaceProfile: 'compositeSurfaceProfile',
+  flatness: 'flatness',
+  truePosition: 'truePosition',
+  compositeTruePosition: 'compositeTruePosition',
+  circularRunout: 'circularRunout',
+  totalRunout: 'totalRunout',
+} as const);
 export type GdtFeatureType =
-  | 'diameter'
-  | 'radius'
-  | 'distanceBetween'
-  | 'width'
-  | 'length'
-  | 'angleBetween'
-  | 'angularity'
-  | 'perpendicularity'
-  | 'parallelism'
-  | 'circularity'
-  | 'concentricity'
-  | 'cylindricity'
-  | 'straightness'
-  | 'surfaceProfile'
-  | 'lineProfile'
-  | 'compositeSurfaceProfile'
-  | 'flatness'
-  | 'truePosition'
-  | 'compositeTruePosition'
-  | 'circularRunout'
-  | 'totalRunout';
+  (typeof GdtFeatureType)[keyof typeof GdtFeatureType];
 
+export const GdtToleranceZoneType = Object.freeze({
+  none: 'none',
+  cylindrical: 'cylindrical',
+  planar: 'planar',
+  spherical: 'spherical',
+  radialArc: 'radialArc',
+  radialPlanar: 'radialPlanar',
+  boundary: 'boundary',
+  planarMedian: 'planarMedian',
+  surface: 'surface',
+} as const);
 export type GdtToleranceZoneType =
-  | 'none'
-  | 'cylindrical'
-  | 'planar'
-  | 'spherical'
-  | 'radialArc'
-  | 'radialPlanar'
-  | 'boundary'
-  | 'planarMedian'
-  | 'surface';
+  (typeof GdtToleranceZoneType)[keyof typeof GdtToleranceZoneType];
 
+export const GeometryRelationshipPointEditMode = Object.freeze({
+  pointList: 'Point List',
+  pointGraph: 'Point Graph',
+  subSamplerSettings: 'Sub-Sampler Settings',
+} as const);
 export type GeometryRelationshipPointEditMode =
-  'Point List' | 'Point Graph' | 'Sub-Sampler Settings';
+  (typeof GeometryRelationshipPointEditMode)[keyof typeof GeometryRelationshipPointEditMode];
 
-export type InspectionFilter = 'ALL' | 'CHECKS' | 'DATUMS';
+export const InspectionFilter = Object.freeze({
+  all: 'ALL',
+  checks: 'CHECKS',
+  datums: 'DATUMS',
+} as const);
+export type InspectionFilter =
+  (typeof InspectionFilter)[keyof typeof InspectionFilter];
 
+export const InstrumentPositionReportingFrame = Object.freeze({
+  instrumentBase: 'Instrument Base',
+  world: 'World',
+  working: 'Working',
+} as const);
 export type InstrumentPositionReportingFrame =
-  'Instrument Base' | 'World' | 'Working';
+  (typeof InstrumentPositionReportingFrame)[keyof typeof InstrumentPositionReportingFrame];
 
-export type OffsetDirectionType = 'both' | 'positiveOnly' | 'negativeOnly';
+export const OffsetDirectionType = Object.freeze({
+  both: 'both',
+  positiveOnly: 'positiveOnly',
+  negativeOnly: 'negativeOnly',
+} as const);
+export type OffsetDirectionType =
+  (typeof OffsetDirectionType)[keyof typeof OffsetDirectionType];
 
-export type PointOutputType = 'points' | 'cloudPoints';
+export const PointOutputType = Object.freeze({
+  points: 'points',
+  cloudPoints: 'cloudPoints',
+} as const);
+export type PointOutputType =
+  (typeof PointOutputType)[keyof typeof PointOutputType];
 
-export type RGBColorChannel = 'red' | 'green' | 'blue' | 'intensity';
+export const RGBColorChannel = Object.freeze({
+  red: 'red',
+  green: 'green',
+  blue: 'blue',
+  intensity: 'intensity',
+} as const);
+export type RGBColorChannel =
+  (typeof RGBColorChannel)[keyof typeof RGBColorChannel];
 
+export const RGBFilterOperation = Object.freeze({
+  incrementallyApplyFilter: 'incrementallyApplyFilter',
+  resetAndApplyFilter: 'resetAndApplyFilter',
+  resetAllCloudPointsVisible: 'resetAllCloudPointsVisible',
+} as const);
 export type RGBFilterOperation =
-  | 'incrementallyApplyFilter'
-  | 'resetAndApplyFilter'
-  | 'resetAllCloudPointsVisible';
+  (typeof RGBFilterOperation)[keyof typeof RGBFilterOperation];
 
+export const RobotActiveJointComponent = Object.freeze({
+  none: 'NONE',
+  x: 'X',
+  y: 'Y',
+  z: 'Z',
+  rx: 'Rx',
+  ry: 'Ry',
+  rz: 'Rz',
+  alpha: 'Alpha',
+  a: 'A',
+  d: 'D',
+  theta: 'THETA',
+} as const);
 export type RobotActiveJointComponent =
-  'NONE' | 'X' | 'Y' | 'Z' | 'Rx' | 'Ry' | 'Rz' | 'Alpha' | 'A' | 'D' | 'THETA';
+  (typeof RobotActiveJointComponent)[keyof typeof RobotActiveJointComponent];
 
-export type RobotModelLinkType = 'DH' | '6DOF';
+export const RobotModelLinkType = Object.freeze({
+  dh: 'DH',
+  sixDof: '6DOF',
+} as const);
+export type RobotModelLinkType =
+  (typeof RobotModelLinkType)[keyof typeof RobotModelLinkType];
 
-export type ShowUsmnDialog = 'No' | 'Yes' | 'On Tolerance Violation';
+export const ShowUsmnDialog = Object.freeze({
+  no: 'No',
+  yes: 'Yes',
+  onToleranceViolation: 'On Tolerance Violation',
+} as const);
+export type ShowUsmnDialog =
+  (typeof ShowUsmnDialog)[keyof typeof ShowUsmnDialog];
 
-export type SolverMode =
-  | 'Gauss-Newton'
-  | 'Levenberg-Marquardt'
-  | 'Gauss-Newton /w Gradient Search'
-  | 'Direct Search';
+export const SolverMode = Object.freeze({
+  gaussNewton: 'Gauss-Newton',
+  levenbergMarquardt: 'Levenberg-Marquardt',
+  gaussNewtonWithGradientSearch: 'Gauss-Newton /w Gradient Search',
+  directSearch: 'Direct Search',
+} as const);
+export type SolverMode = (typeof SolverMode)[keyof typeof SolverMode];
 
-export type SurfaceDissectionMode = 'entireSolid' | 'selectFaces';
+export const SurfaceDissectionMode = Object.freeze({
+  entireSolid: 'entireSolid',
+  selectFaces: 'selectFaces',
+} as const);
+export type SurfaceDissectionMode =
+  (typeof SurfaceDissectionMode)[keyof typeof SurfaceDissectionMode];
 
-export type SurveyTargetType = 'Triangle' | 'Circle';
+export const SurveyTargetType = Object.freeze({
+  triangle: 'Triangle',
+  circle: 'Circle',
+} as const);
+export type SurveyTargetType =
+  (typeof SurveyTargetType)[keyof typeof SurveyTargetType];
 
-export type SystemString =
-  | 'SA Version'
-  | 'XIT Filename'
-  | 'MP Filename'
-  | 'MP Filename (Full Path)'
-  | 'Date & Time'
-  | 'Date'
-  | 'Date (Short)'
-  | 'Time'
-  | 'Key Serial Number'
-  | 'Company Name'
-  | 'User Name'
-  | 'License User Name'
-  | 'Windows User Name'
-  | 'Computer Name';
+export const SystemString = Object.freeze({
+  saVersion: 'SA Version',
+  xitFilename: 'XIT Filename',
+  mpFilename: 'MP Filename',
+  mpFilenameFullPath: 'MP Filename (Full Path)',
+  dateAndTime: 'Date & Time',
+  date: 'Date',
+  dateShort: 'Date (Short)',
+  time: 'Time',
+  keySerialNumber: 'Key Serial Number',
+  companyName: 'Company Name',
+  userName: 'User Name',
+  licenseUserName: 'License User Name',
+  windowsUserName: 'Windows User Name',
+  computerName: 'Computer Name',
+} as const);
+export type SystemString = (typeof SystemString)[keyof typeof SystemString];
 
+export const TargetComputationMethod = Object.freeze({
+  useMostRecentShotFromEachFace: 'Use most recent shot from each face',
+  useOnlyMostRecentShot: 'Use only most recent shot',
+  doNotChangePriorMeasurementsAtAll: 'Do not change prior measurements at all',
+  forceANewPointForEachMeasurement: 'Force a new point for each measurement',
+  removeAllPriorShots: 'Remove all prior shots',
+  deactivateAllPriorShots: 'Deactivate all prior shots',
+} as const);
 export type TargetComputationMethod =
-  | 'Use most recent shot from each face'
-  | 'Use only most recent shot'
-  | 'Do not change prior measurements at all'
-  | 'Force a new point for each measurement'
-  | 'Remove all prior shots'
-  | 'Deactivate all prior shots';
+  (typeof TargetComputationMethod)[keyof typeof TargetComputationMethod];
 
-export type WcfAxis = 'X Axis' | 'Y Axis' | 'Z Axis';
+export const WcfAxis = Object.freeze({
+  xAxis: 'X Axis',
+  yAxis: 'Y Axis',
+  zAxis: 'Z Axis',
+} as const);
+export type WcfAxis = (typeof WcfAxis)[keyof typeof WcfAxis];
 
 export interface BSplineFitOptions {
   readonly openCurve?: boolean;

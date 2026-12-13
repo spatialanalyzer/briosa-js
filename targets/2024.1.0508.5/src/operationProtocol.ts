@@ -935,6 +935,7 @@ export function toWireOperationValue(
   schema: OperationValueSchema,
   value: unknown,
 ): unknown {
+  if (value === null) throw new TypeError('An MP input cannot be null.');
   switch (schema.kind) {
     case 'scalar':
       try {
@@ -1128,8 +1129,9 @@ function toWireDoubleVector6(value: unknown): unknown {
   if (value.length !== 6)
     throw new RangeError('DoubleVector6 must contain exactly 6 values.');
   return {
-    values: value.map((item: unknown) =>
-      toWireOperationValue(operationScalarSchemas.number, item),
+    // Array.map skips holes. The encoder reads all six positions.
+    values: Array.from({ length: 6 }, (_, i) =>
+      validateScalar('number', value[i]),
     ),
   };
 }

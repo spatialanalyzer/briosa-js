@@ -1,7 +1,16 @@
 import { win32 } from 'node:path';
 
+export const BriosaLogLevel = Object.freeze({
+  trace: 'Trace',
+  debug: 'Debug',
+  information: 'Information',
+  warning: 'Warning',
+  error: 'Error',
+  critical: 'Critical',
+  none: 'None',
+} as const);
 export type BriosaLogLevel =
-  'Trace' | 'Debug' | 'Information' | 'Warning' | 'Error' | 'Critical' | 'None';
+  (typeof BriosaLogLevel)[keyof typeof BriosaLogLevel];
 
 /**
  * Startup-only server overrides. Omitted fields preserve server configuration.
