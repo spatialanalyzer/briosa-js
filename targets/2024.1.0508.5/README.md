@@ -52,6 +52,12 @@ have distinct state, launch, connect, stop, and recovery methods. `stop()` and
 `Symbol.asyncDispose` stop the owned server and SDK but never close
 SpatialAnalyzer.
 
+Use `createBriosaClient({ commandTimeoutMs: 30_000 })` to give each MP command
+a 30-second deadline. Omit `commandTimeoutMs` or set it to `null` for no client
+deadline. The value must be positive and at most 350,000,000,000,000 ms.
+This leaves room for clock corrections when gRPC formats the timeout.
+An out-of-range value throws `RangeError` when you create the client.
+
 `BriosaStartOptions.startupTimeoutMs` bounds the whole `start()`. A value you
 set is always the budget, including 120000. When you omit it, the budget is
 120000 (two minutes), which covers the server's default worst case of about 100
