@@ -18246,10 +18246,10 @@ async function makeAnnotationRefListFromCollectionOperation(
 }
 async function makeAnnotationRefListWildcardSelectionOperation(
   briosa: BriosaClient,
-  options?: {
+  options: {
     collectionWildcardCriteria?: string;
     annotationWildcardCriteria?: string;
-  },
+  } = {},
   callOptions: BriosaCallOptions = {},
 ): Promise<readonly CollectionItemName[]> {
   const request =
@@ -18258,7 +18258,7 @@ async function makeAnnotationRefListWildcardSelectionOperation(
         collectionWildcardCriteria: toWireOperationValue(
           operationScalarSchemas.string,
           resolveOperationDefault(
-            options?.collectionWildcardCriteria,
+            options.collectionWildcardCriteria,
             '*',
             'collectionWildcardCriteria',
           ),
@@ -18266,7 +18266,7 @@ async function makeAnnotationRefListWildcardSelectionOperation(
         annotationWildcardCriteria: toWireOperationValue(
           operationScalarSchemas.string,
           resolveOperationDefault(
-            options?.annotationWildcardCriteria,
+            options.annotationWildcardCriteria,
             '*',
             'annotationWildcardCriteria',
           ),
@@ -18349,10 +18349,10 @@ async function makeFeatureCheckRefListFromCollectionOperation(
 }
 async function makeFeatureCheckReferenceListWildcardSelectionOperation(
   briosa: BriosaClient,
-  options?: {
+  options: {
     collectionWildcardCriteria?: string;
     featureCheckWildcardCriteria?: string;
-  },
+  } = {},
   callOptions: BriosaCallOptions = {},
 ): Promise<readonly CollectionItemName[]> {
   const request =
@@ -18361,7 +18361,7 @@ async function makeFeatureCheckReferenceListWildcardSelectionOperation(
         collectionWildcardCriteria: toWireOperationValue(
           operationScalarSchemas.string,
           resolveOperationDefault(
-            options?.collectionWildcardCriteria,
+            options.collectionWildcardCriteria,
             '*',
             'collectionWildcardCriteria',
           ),
@@ -18369,7 +18369,7 @@ async function makeFeatureCheckReferenceListWildcardSelectionOperation(
         featureCheckWildcardCriteria: toWireOperationValue(
           operationScalarSchemas.string,
           resolveOperationDefault(
-            options?.featureCheckWildcardCriteria,
+            options.featureCheckWildcardCriteria,
             '*',
             'featureCheckWildcardCriteria',
           ),

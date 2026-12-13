@@ -14,6 +14,7 @@ import {
   FakeLauncher,
   ScriptedTransport,
   startedClient,
+  succeeded,
 } from './support/fakes.js';
 
 void test('startup and standalone launch forward fully qualified Windows job paths', async () => {
@@ -177,6 +178,37 @@ void test('neither covariance setter dispatches a row with a missing entry', asy
     await client.stop();
   }
 });
+
+for (const [method, field] of [
+  ['makeAnnotationRefListWildcardSelection', 'annotationWildcardCriteria'],
+  [
+    'makeFeatureCheckReferenceListWildcardSelection',
+    'featureCheckWildcardCriteria',
+  ],
+] as const) {
+  void test(`${method} rejects null and preserves omitted wildcard defaults`, async () => {
+    const { client, transport } = await startedClient();
+    transport.respond = () => ({
+      execution: succeeded(),
+      annotations: [],
+      featureChecks: [],
+    });
+    try {
+      await assert.rejects(
+        client.gdtOperations[method](null as never),
+        TypeError,
+      );
+      assert.equal(transport.operations.length, 0);
+      await client.gdtOperations[method]();
+      assert.deepEqual(
+        transport.operations.map(({ request }) => request),
+        [{ collectionWildcardCriteria: '*', [field]: '*' }],
+      );
+    } finally {
+      await client.stop();
+    }
+  });
+}
 
 void test('outer and optional MP inputs reject null but still accept omission', async () => {
   const { client, transport } = await startedClient();
