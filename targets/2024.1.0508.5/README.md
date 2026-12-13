@@ -128,11 +128,18 @@ const { createBriosaClient } = require('briosa');
 `require`, `import`, and `await import('briosa')` load the same ES module
 build, so one process holds one copy of every class and enum.
 
-In a CommonJS project, TypeScript 6.0.3 compiles a static import with
-`module` set to `NodeNext` or `CommonJS`. With `Node16` or `Node18`, it rejects
-that import. TypeScript 5.6.3 also rejects the static import under `NodeNext`
-with TS1479. In that case, keep `NodeNext` and use `await import('briosa')`
-in an async function.
+In a CommonJS file, TypeScript 6.0.3 can compile a static value import to
+`require` with `module` set to `NodeNext` or `CommonJS` and
+`verbatimModuleSyntax` off. With `verbatimModuleSyntax` on, that import
+fails with TS1286. The `Node16` and `Node18` modes also reject a static
+value import from this ES module.
+
+To keep `verbatimModuleSyntax` on, use `NodeNext` and
+`await import('briosa')` inside an async function. This also avoids TS1479
+with TypeScript 5.6.3 and `NodeNext`. For type-only imports on that compiler,
+use `import type { BriosaClient } from 'briosa' with { 'resolution-mode': 'import' };`.
+Our 5.6.3 check used `skipLibCheck` because the protobuf dependency uses
+generic typed arrays. TypeScript 6.0.3 checked those declarations directly.
 
 Client 0.5.x accepts Node.js 20.19 or later and supports ES module imports
 only. From a CommonJS application, it needs `await import('briosa')` inside an
