@@ -6,12 +6,12 @@ Independent exact-target clients for the [Briosa SpatialAnalyzer bridge](https:/
 
 | SpatialAnalyzer target | Product and development guide | Client version |
 | --- | --- | --- |
-| 2024.1.0508.5 | [SA 2024](https://github.com/spatialanalyzer/briosa-js/blob/main/targets/2024.1.0508.5/README.md) | 0.5.2 |
-| 2026.1.0529.7 | [SA 2026](https://github.com/spatialanalyzer/briosa-js/blob/main/targets/2026.1.0529.7/README.md) | 0.5.2 |
+| 2024.1.0508.5 | [SA 2024](https://github.com/spatialanalyzer/briosa-js/blob/main/targets/2024.1.0508.5/README.md) | 0.5.3 |
+| 2026.1.0529.7 | [SA 2026](https://github.com/spatialanalyzer/briosa-js/blob/main/targets/2026.1.0529.7/README.md) | 0.5.3 |
 
-Choose the package for your exact SA installation. Client 0.5.x (0.5.0, 0.5.1,
-and 0.5.2; 0.5.2 is recommended) works with Briosa Server 0.10.0, 0.10.1,
-0.10.2, 0.11.0, 0.12.0, and 0.13.0 for the same exact SA release and does not
+Choose Client 0.5.3 for your exact SA installation.
+Clients 0.5.0 through 0.5.3 work with Briosa Server 0.10.0, 0.10.1,
+0.10.2, 0.11.0, 0.12.0, and 0.13.0 for the same exact SA release and do not
 work with Server 0.9.x or earlier. Client 0.4.x works with Server 0.9.x, and
 clients 0.4.x and earlier do not work with Server 0.10.0 or later; published
 Client 0.4.0 rejects Server 0.13.0 before launch.
@@ -32,10 +32,10 @@ protocol descriptors at start-up; this took about one second longer in an
 unsigned SA 2026.1.0529.7 before-and-after measurement on one machine (with
 signed-package start-up medians of about two seconds recorded for each target
 separately in the release notes), well within the clients' default start-up
-limit of 120 s. Client 0.5.2 stays recommended because
-[issue #450](https://github.com/spatialanalyzer/briosa/issues/450) (where a
-call can occasionally receive no reply after a large response) remains open
-with Server 0.13.0. The
+limit of 120 s. Client 0.5.3 retains the larger HTTP/2 receive window
+introduced in 0.5.2. It reduces the risk of a call getting no reply after a
+large response. The underlying [issue #450](https://github.com/spatialanalyzer/briosa/issues/450)
+remains open with Server 0.13.0. The
 [Server 0.13.0 release notes](https://github.com/spatialanalyzer/briosa/releases/tag/v0.13.0)
 record the checks of the published clients against it.
 
@@ -71,12 +71,27 @@ Portable checks do not establish licensed runtime validation. Broader licensed
 runtime CI and enterprise Artifactory verification remain outstanding before v1.0
 promotion.
 
+## Changes in Client 0.5.3
+
+Use Node.js 20.19 or later. Existing ES module imports keep working.
+CommonJS applications can use `await import('briosa')` inside an async
+function. Synchronous `require('briosa')` remains unsupported in 0.5.x.
+
+- The client now exports frozen objects for 65 more enums. For example, you
+  can use `FrameAxis.x` at runtime as well as `FrameAxis` as a type.
+- Startup timeouts cover Windows discovery. Startup errors distinguish an
+  installation that changed after selection from a protection check failure.
+- The client checks scalar types and 32-bit integer ranges before dispatch.
+  It rejects command timeouts that exceed the supported range. If
+  `onMpCompletion` throws after the operation completes, the caller receives
+  the same error and the client does not retry the call.
+
 ## Stable imports
 
 Select one target through an npm alias:
 
 ```sh
-npm install briosa@npm:@spatialanalyzer/briosa-2024.1.0508.5@0.5.2
+npm install briosa@npm:@spatialanalyzer/briosa-2024.1.0508.5@0.5.3
 ```
 
 ```ts

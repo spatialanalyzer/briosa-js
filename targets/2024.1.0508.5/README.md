@@ -23,7 +23,7 @@ The package is named `@spatialanalyzer/briosa-2024.1.0508.5`, while its
 exported Briosa types and functions remain release-neutral. Install it using an npm alias:
 
 ```powershell
-npm install briosa@npm:@spatialanalyzer/briosa-2024.1.0508.5@0.5.2
+npm install briosa@npm:@spatialanalyzer/briosa-2024.1.0508.5@0.5.3
 ```
 
 To try a local build instead, build it as in [Build and Test](#build-and-test),
@@ -89,7 +89,7 @@ Against Server 0.10.0, which publishes no allowance, an omitted budget stays at
 two minutes, as in Client 0.5.0. If you raise that server's
 `Briosa:Worker:StartupTimeout`, `Briosa:Worker:ReadinessProbeTimeout`, or
 `Briosa:SpatialAnalyzer:ApplicationStartupTimeout`, raise the client budget too;
-the [public API contract](https://github.com/spatialanalyzer/briosa-js/blob/v0.5.2/docs/design/v1-public-api-contract.md#startup-and-lifecycle-time-budgets)
+the [public API contract](https://github.com/spatialanalyzer/briosa-js/blob/v0.5.3/docs/design/v1-public-api-contract.md#startup-and-lifecycle-time-budgets)
 shows how to size it. Lifecycle methods add no deadline of their own. If the
 budget expires while the server is starting or connecting the SDK, read the SDK
 state before retrying: the server finishes a step it has accepted
@@ -186,10 +186,9 @@ for the rules on required inputs.
 
 ## Client 0.5 and Server 0.10.x
 
-Client 0.5.x (0.5.0, 0.5.1, and 0.5.2; 0.5.2 is recommended) works with Briosa
+Clients 0.5.0 through 0.5.3 work with Briosa
 Server 0.10.0, 0.10.1, 0.10.2, 0.11.0, 0.12.0, and 0.13.0 for this exact SA
-target. Client
-0.5.0 was tested with Server 0.10.0. The
+target. Client 0.5.0 was tested with Server 0.10.0. The
 [Client 0.5 migration guide](https://github.com/spatialanalyzer/briosa-js/blob/main/docs/client-0.5-migration.md)
 lists every breaking change from Client 0.4.x: the request defaults and argument
 rules that changed, the nine removed operations, and the admission profiles that
@@ -304,6 +303,31 @@ See the [Briosa documentation](https://briosa.dev/api/javascript)
 for the client API overview. The target-specific source and locked protocol define
 this package's exact API.
 
+### Changes in Client 0.5.3
+
+Client 0.5.3 keeps the Node.js 20.19 minimum and the same package entry
+points. In a CommonJS project, make sure the compiled JavaScript still uses
+dynamic `import()`. TypeScript's `module: "CommonJS"` can rewrite it to
+`require()`. Use `NodeNext` for both `module` and `moduleResolution` to
+preserve the dynamic import.
+
+- The client exports frozen runtime objects for 65 more enums. Existing
+  type imports still work.
+- The startup budget now covers Windows discovery. A changed installation
+  and an installation excluded by a protection check have distinct diagnostics.
+  An explicit `executablePath` requires the `portable` scope.
+- The client checks scalar types, 32-bit integer ranges and sparse covariance
+  rows before sending the request. A command timeout too large to represent
+  raises a `RangeError`. Omit the command timeout or use `null` for no
+  client deadline.
+- Cancelling a call while it waits for admission prevents dispatch.
+  If `onMpCompletion` throws, the caller receives that error unchanged.
+  The operation has completed and the client neither returns the outputs
+  nor retries the call.
+
+Continue to supply `saReportTemplate` to `makeNewSaReport` and all four
+lists to `setRelationshipAssociatedData`.
+
 ### Changes in Client 0.5.2
 
 Client 0.5.2 needs no application changes, has the same API as Client 0.5.1,
@@ -338,11 +362,13 @@ canonical stores, explicit search roots, and supported local layouts. It validat
 receipts and manifests, filters by exact SA target and server compatibility,
 and selects the highest compatible stable release. No internet access is needed.
 
-Client 0.5.x (0.5.0, 0.5.1, and 0.5.2; 0.5.2 is recommended) works with Briosa
+Clients 0.5.0 through 0.5.3 work with Briosa
 Server 0.10.0, 0.10.1, 0.10.2, 0.11.0, 0.12.0, and 0.13.0 for this exact SA
-target.
-Before launch, it checks that the installation matches the exact SA target and
-declares support for this client. It rejects Server 0.9.x and earlier. Client
+target. Client 0.5.3 requires the
+[client behavior](https://github.com/spatialanalyzer/briosa/blob/main/docs/architecture/client-library-behavioral-contract.md)
+introduced in Server 0.10.0. Before launch, the client checks the exact SA
+target and the compatibility the installation declares. It rejects Server
+0.9.x and earlier. Client
 0.4.x works with Server 0.9.x, and clients 0.4.x and earlier do not work with
 Server 0.10.0 or later; published Client 0.4.0 rejects Server 0.13.0 before
 launch.
@@ -352,7 +378,7 @@ when it is the newest eligible installation for its target. An explicit version
 or executable path takes precedence.
 A version pin requires an exact version match. A path pin considers only
 the installation at that path. Both must satisfy the selection criteria.
-Client 0.5.0 was tested with Server 0.10.0. Clients 0.5.1 and 0.5.2
+Client 0.5.0 was tested with Server 0.10.0. Clients 0.5.1 through 0.5.3
 select Server 0.10.0 installations as well as Server 0.10.1, 0.10.2, 0.11.0,
 0.12.0, 0.13.0, and compatible later releases.
 
@@ -367,10 +393,10 @@ protocol descriptors at start-up; this took about one second longer in an
 unsigned SA 2026.1.0529.7 before-and-after measurement on one machine (with
 signed-package start-up medians of about two seconds recorded for each target
 separately in the release notes), well within the clients' default start-up
-limit of 120 s. Client 0.5.2 stays recommended because
-[issue #450](https://github.com/spatialanalyzer/briosa/issues/450) (where a
-call can occasionally receive no reply after a large response) remains open
-with Server 0.13.0. The
+limit of 120 s. Client 0.5.3 retains the larger HTTP/2 receive window
+introduced in 0.5.2. It reduces the risk of a call getting no reply after a
+large response. The underlying [issue #450](https://github.com/spatialanalyzer/briosa/issues/450)
+remains open with Server 0.13.0. The
 [Server 0.13.0 release notes](https://github.com/spatialanalyzer/briosa/releases/tag/v0.13.0)
 record the checks of the published clients against it.
 
@@ -518,8 +544,10 @@ Hidden launches retain server-owned JSONL logs.
 
 An early server exit with code 2 reports `server-configuration-invalid`.
 Code 3 reports `server-endpoint-bind-failed`. Other early exits report
-`server-process-exited`. Server 0.13.0 uses code 2 for invalid log settings
-and predates the code 3 convention for bind failures.
+`server-process-exited`. Servers 0.10.0 through 0.13.0 use code 2 only for
+invalid observability settings. A busy port can still give
+`server-process-exited` on those versions. Broader configuration reporting
+and code 3 for bind failures are planned for Server 0.13.1.
 See the [shared startup contract](https://github.com/spatialanalyzer/briosa/blob/main/docs/architecture/client-library-behavioral-contract.md#server-logging-startup-controls)
 and [server observability guide](https://github.com/spatialanalyzer/briosa/blob/main/targets/2024.1.0508.5/docs/operations/server-observability.md).
 
