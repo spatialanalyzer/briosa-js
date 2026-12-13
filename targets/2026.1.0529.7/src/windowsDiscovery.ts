@@ -1,5 +1,5 @@
-import { execFile } from 'node:child_process';
 import { join } from 'node:path';
+import { Worker } from 'node:worker_threads';
 import { object } from './installationMetadata.js';
 
 const preamble = String.raw`
@@ -82,8 +82,13 @@ try {
   [Console]::Write('true')
 } catch { [Console]::Write('false') }
 `;
-export function runWindowsAdapter(script: string, input = ''): Promise<string> {
+export function runWindowsAdapter(
+  script: string,
+  input = '',
+  signal?: AbortSignal,
+): Promise<string> {
   return new Promise((resolve, reject) => {
+    signal?.throwIfAborted();
     const executable = join(
       process.env.SYSTEMROOT ?? 'C:\\Windows',
       'System32',
@@ -91,39 +96,49 @@ export function runWindowsAdapter(script: string, input = ''): Promise<string> {
       'v1.0',
       'powershell.exe',
     );
-    const child = execFile(
-      executable,
-      [
-        '-NoProfile',
-        '-NonInteractive',
-        '-EncodedCommand',
-        Buffer.from(script, 'utf16le').toString('base64'),
-      ],
+    // Windows process creation can block longer than the entire startup
+    // budget. Keep the timer on the caller's event loop and let the worker
+    // own the child through cancellation, even while execFile is returning.
+    const worker = new Worker(
+      new URL('./windowsAdapter.mjs', import.meta.url),
       {
-        windowsHide: true,
-        // Windows PowerShell's first launch can initialize system modules.
-        timeout: 30000,
-        maxBuffer: 8 * 1024 * 1024,
-        encoding: 'utf8',
-      },
-      (error, stdout) => {
-        if (error)
-          reject(
-            new Error('Windows discovery adapter failed.', { cause: error }),
-          );
-        else resolve(stdout);
+        execArgv: [],
       },
     );
-    child.stdin?.on('error', () => {
-      /* Exit/timeout is reported by execFile. */
+    const abort = (): void => worker.postMessage(null);
+    signal?.addEventListener('abort', abort, { once: true });
+    worker.once('online', () => {
+      if (!signal?.aborted) worker.postMessage({ executable, script, input });
     });
-    child.stdin?.end(input, 'utf8');
+    type Reply = { error: unknown } | { stdout: string };
+    let result: Reply | undefined;
+    worker.once('message', (reply: Reply) => {
+      result = reply;
+    });
+    worker.once('error', (error) => {
+      result = { error };
+    });
+    worker.once('exit', () => {
+      signal?.removeEventListener('abort', abort);
+      if (!signal?.aborted && result && 'stdout' in result) {
+        resolve(result.stdout);
+        return;
+      }
+      const cause = signal?.aborted
+        ? new DOMException('Aborted', 'AbortError')
+        : result && 'error' in result
+          ? result.error
+          : undefined;
+      reject(new Error('Windows discovery adapter failed.', { cause }));
+    });
   });
 }
-export async function readWindowsRegistrations(): Promise<
-  Record<string, unknown>
-> {
-  const value: unknown = JSON.parse(await runWindowsAdapter(registryScript));
+export async function readWindowsRegistrations(
+  signal?: AbortSignal,
+): Promise<Record<string, unknown>> {
+  const value: unknown = JSON.parse(
+    await runWindowsAdapter(registryScript, '', signal),
+  );
   const result = object(value);
   if (
     typeof result.elevated !== 'boolean' ||
@@ -133,14 +148,18 @@ export async function readWindowsRegistrations(): Promise<
     throw new Error('Invalid Registry adapter result.');
   return result;
 }
-export async function isProtectedInstallation(path: string): Promise<boolean> {
+export async function isProtectedInstallation(
+  path: string,
+  signal?: AbortSignal,
+): Promise<boolean> {
   try {
     return (
       (
-        await runWindowsAdapter(protectionScript, JSON.stringify(path))
+        await runWindowsAdapter(protectionScript, JSON.stringify(path), signal)
       ).trim() === 'true'
     );
   } catch {
+    signal?.throwIfAborted();
     return false;
   }
 }

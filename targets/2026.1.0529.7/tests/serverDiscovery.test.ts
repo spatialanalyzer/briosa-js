@@ -1,11 +1,19 @@
 import assert from 'node:assert/strict';
+import { ChildProcess } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { channel } from 'node:diagnostics_channel';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
 import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { LocalServerLauncher } from '../src/serverLauncher.js';
+import { setTimeout as delay } from 'node:timers/promises';
 import { BriosaStartupError } from '../src/errors.js';
 import {
   validateBriosaCompatibility,
@@ -29,6 +37,7 @@ import {
   type InstallationScope,
 } from '../src/installationModels.js';
 import { legacySource, selectInstallation } from '../src/installationPolicy.js';
+import { LocalServerLauncher } from '../src/serverLauncher.js';
 import {
   discoverWithPlatform as discoverInstallations,
   type DiscoveryPlatform,
@@ -305,6 +314,148 @@ void test('Registry64 hints find custom stores and cannot override receipt ident
     await f.cleanup();
   }
 });
+void test('the local launcher passes its startup budget through discovery', async () => {
+  const f = fixture();
+  const controller = new AbortController();
+  const reason = new Error('discovery deadline');
+  let received: AbortSignal | undefined;
+  const launcher = new LocalServerLauncher({
+    ...f.platform,
+    async readRegistry(signal) {
+      await Promise.resolve();
+      received = signal;
+      controller.abort(reason);
+      throw reason;
+    },
+  });
+  try {
+    await assert.rejects(
+      launcher.launch(undefined, {}, controller.signal),
+      (error) => error === reason,
+    );
+    assert.equal(received, controller.signal);
+  } finally {
+    await f.cleanup();
+  }
+});
+
+void test(
+  'the Windows discovery adapter interrupts a pending command',
+  { skip: process.platform !== 'win32' },
+  async () => {
+    const controller = new AbortController();
+    const pending = runWindowsAdapter(
+      'Start-Sleep -Seconds 2',
+      '',
+      controller.signal,
+    );
+    controller.abort();
+    await assert.rejects(
+      pending,
+      (error: unknown) =>
+        error instanceof Error &&
+        error.cause instanceof Error &&
+        error.cause.name === 'AbortError',
+    );
+  },
+);
+
+void test(
+  'the Windows discovery adapter stops a running child on budget expiry',
+  { skip: process.platform !== 'win32' },
+  async () => {
+    const f = fixture();
+    const marker = join(f.root, 'started');
+    const controller = new AbortController();
+    // Child creation is reported on the thread doing the spawn. Check the
+    // adapter's own PID without a machine-dependent startup time threshold.
+    const localChildren: ChildProcess[] = [];
+    const created = channel('child_process');
+    const onChild = (message: unknown) => {
+      if (
+        typeof message === 'object' &&
+        message !== null &&
+        'process' in message &&
+        message.process instanceof ChildProcess
+      ) {
+        localChildren.push(message.process);
+      }
+    };
+    created.subscribe(onChild);
+    const result = runWindowsAdapter(
+      '[Console]::InputEncoding=[Text.UTF8Encoding]::new($false);' +
+        '$marker=[Console]::In.ReadToEnd();' +
+        '[IO.File]::WriteAllText($marker + ".tmp", [string]$PID);' +
+        '[IO.File]::Move($marker + ".tmp", $marker);' +
+        'Start-Sleep -Seconds 15; [IO.File]::WriteAllText($marker, "late")',
+      marker,
+      controller.signal,
+    ).catch((error: unknown) => error);
+    try {
+      const deadline = Date.now() + 15000;
+      while (!existsSync(marker) && Date.now() < deadline) await delay(20);
+      assert.ok(existsSync(marker), 'the adapter must reach its running state');
+      controller.abort();
+      const failure = await result;
+      assert.ok(failure instanceof Error && failure.cause instanceof Error);
+      assert.equal(failure.cause.name, 'AbortError');
+      const pid = Number(readFileSync(marker, 'utf8'));
+      assert.ok(Number.isSafeInteger(pid) && pid > 0);
+      assert.equal(
+        localChildren.some((child) => child.pid === pid),
+        false,
+        'the caller thread must not spawn the adapter',
+      );
+      assert.throws(() => process.kill(pid, 0), { code: 'ESRCH' });
+    } finally {
+      created.unsubscribe(onChild);
+      controller.abort();
+      await result;
+      await f.cleanup();
+    }
+  },
+);
+
+for (const stage of ['registry', 'protection'] as const) {
+  void test(`discovery preserves a budget abort during ${stage}`, async () => {
+    const f = fixture();
+    const controller = new AbortController();
+    const reason = new Error('discovery deadline');
+    let observed: AbortSignal | undefined;
+    let checks = 0;
+    try {
+      install(f.platform.commonAppData);
+      const platform: DiscoveryPlatform = {
+        ...f.platform,
+        async readRegistry(signal) {
+          await Promise.resolve();
+          if (stage === 'registry') {
+            observed = signal;
+            controller.abort(reason);
+            throw reason;
+          }
+          return { elevated: true, registrations: [], diagnostics: [] };
+        },
+        async isProtected(_path, signal) {
+          await Promise.resolve();
+          ++checks;
+          observed = signal;
+          controller.abort(reason);
+          throw reason;
+        },
+      };
+      await assert.rejects(
+        discoverInstallations({}, platform, controller.signal),
+        (error) => error === reason,
+      );
+      assert.equal(observed, controller.signal);
+      assert.equal(checks, stage === 'registry' ? 0 : 1);
+    } finally {
+      await f.cleanup();
+    }
+  });
+}
+
 void test('elevated automatic discovery excludes user and unprotected machine payloads', async () => {
   const f = fixture();
   try {
