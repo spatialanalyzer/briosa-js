@@ -19,6 +19,8 @@ export interface OwnedServer {
   readonly installation?: BriosaInstallation;
   readonly target: string;
   readonly hasExited: boolean;
+  readonly exitCode?: number | null;
+  readonly exitSignal?: AbortSignal;
   close(): Promise<void>;
 }
 
@@ -29,8 +31,10 @@ export interface ServerLauncher {
   ): Promise<OwnedServer>;
 }
 
-class ChildProcessServer implements OwnedServer {
+/** @internal Exposed only to in-package process tests. */
+export class ChildProcessServer implements OwnedServer {
   readonly #process: ChildProcess;
+  readonly #exit = new AbortController();
 
   constructor(
     readonly target: string,
@@ -38,6 +42,16 @@ class ChildProcessServer implements OwnedServer {
     readonly installation: BriosaInstallation,
   ) {
     this.#process = process;
+    if (this.hasExited) this.#exit.abort();
+    else process.once('exit', () => this.#exit.abort());
+  }
+
+  get exitCode(): number | null {
+    return this.#process.exitCode;
+  }
+
+  get exitSignal(): AbortSignal {
+    return this.#exit.signal;
   }
 
   get hasExited(): boolean {

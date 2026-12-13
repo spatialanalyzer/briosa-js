@@ -49,6 +49,14 @@ export class BriosaStartupError extends BriosaError {
   }
 }
 
+/** @internal Explain the scope decision without disclosing the selected path. */
+export function portablePathRefusal(): BriosaStartupError {
+  const error = new BriosaStartupError('server-installation-incompatible');
+  error.message +=
+    ' An executablePath pin has portable scope. Include portable in allowedScopes or pin a store installation by installationId.';
+  return error;
+}
+
 export class BriosaLifecycleError extends BriosaError {
   constructor(readonly diagnosticCode: string) {
     super(`Briosa lifecycle operation is unavailable (${diagnosticCode}).`);

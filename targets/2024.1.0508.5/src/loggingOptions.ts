@@ -3,7 +3,11 @@ import { win32 } from 'node:path';
 export type BriosaLogLevel =
   'Trace' | 'Debug' | 'Information' | 'Warning' | 'Error' | 'Critical' | 'None';
 
-/** Startup-only server overrides. Omitted fields preserve server configuration. */
+/**
+ * Startup-only server overrides. Omitted fields preserve server configuration.
+ * The total size must be at least the per-file size. If only one is supplied,
+ * the server checks it against the other effective limit at startup.
+ */
 export interface BriosaLoggingOptions {
   readonly minimumLevel?: BriosaLogLevel;
   readonly categoryLevels?: Readonly<Record<string, BriosaLogLevel>>;

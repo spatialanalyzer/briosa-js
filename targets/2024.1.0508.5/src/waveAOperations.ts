@@ -1949,7 +1949,7 @@ export interface MakeLineFitProfileInput {
 export interface MakeNewSaReportInput {
   readonly newSaReportName: CollectionObjectName;
   /** Optional in the MP editor; the existing API presence and omission behavior is unchanged. */
-  readonly saReportTemplate: CollectionObjectName;
+  readonly saReportTemplate?: CollectionObjectName;
 }
 
 export interface MakeParaboloidFitProfileInput {
@@ -16026,16 +16026,20 @@ export async function makeNewSaReport(
 ): Promise<void> {
   if (typeof input !== 'object' || input === null)
     throw new TypeError('input is required.');
+  const template = input.saReportTemplate;
   const request =
     ReportingOperationsProtocol.MakeNewSaReportRequest.fromPartial({
       newSaReportName: toWireOperationValue(
         getOperationValueSchema('collectionObjectName'),
         requireOperationInput(input.newSaReportName, 'newSaReportName'),
       ),
-      saReportTemplate: toWireOperationValue(
-        getOperationValueSchema('collectionObjectName'),
-        requireOperationInput(input.saReportTemplate, 'saReportTemplate'),
-      ),
+      saReportTemplate:
+        template === undefined
+          ? undefined
+          : toWireOperationValue(
+              getOperationValueSchema('collectionObjectName'),
+              requireOperationInput(template, 'saReportTemplate'),
+            ),
     } as never);
   const response = await invokeClientOperation(
     briosa,

@@ -2,7 +2,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BriosaStartupError } from './errors.js';
+import { BriosaStartupError, portablePathRefusal } from './errors.js';
 import { briosaProtocolIdentity as identity } from './generated/protocolIdentity.js';
 import {
   installationId,
@@ -260,6 +260,13 @@ export async function resolveInstallation(
   selection: BriosaServerSelection = {},
 ): Promise<BriosaInstallation> {
   const report = await discoverInstallations(selection);
+  if (
+    report.diagnosticCode === 'server-installation-incompatible' &&
+    selection.executablePath !== undefined &&
+    selection.allowedScopes !== undefined &&
+    !selection.allowedScopes.includes('portable')
+  )
+    throw portablePathRefusal();
   if (report.selected === null)
     throw new BriosaStartupError(
       report.diagnosticCode ?? 'server-distribution-not-found',
