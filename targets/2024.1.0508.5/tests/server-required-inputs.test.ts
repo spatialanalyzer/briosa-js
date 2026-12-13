@@ -157,12 +157,9 @@ const bothTargets: readonly Row[] = [
   ],
   [
     'setRelationshipAssociatedData',
-    'input.individualPoints',
-    'individualPoints',
+    'input.relationshipName',
+    'relationshipName',
   ],
-  ['setRelationshipAssociatedData', 'input.pointGroups', 'pointGroups'],
-  ['setRelationshipAssociatedData', 'input.pointClouds', 'pointClouds'],
-  ['setRelationshipAssociatedData', 'input.objects', 'objects'],
   [
     'constructionOperations.constructCrossSectionCloud',
     'input.referenceObject',
@@ -359,9 +356,11 @@ const targetOnly: Readonly<Record<string, readonly Row[]>> = {
     ['extractGeometryFromPointClouds', 'input.geometryType', 'geometryType'],
     [
       'extractGeometryFromPointClouds',
-      'input.boundingPoints',
-      'boundingPoints',
+      'input.relationshipName',
+      'relationshipName',
     ],
+    ['extractGeometryFromPointClouds', 'input.cloudName', 'cloudName'],
+    ['extractGeometryFromPointClouds', 'input.seedPoints', 'seedPoints'],
   ],
 };
 

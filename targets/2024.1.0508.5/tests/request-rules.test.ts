@@ -30,6 +30,7 @@ import {
   generateQuickReportFromTabOrder,
   makeGroupToGroupRelationship,
   makeGroupToNominalGroupRelationship,
+  makeNewSaReport,
   makePointToPointRelationship,
   makePointsToPointsRelationship,
   removeReportTag,
@@ -62,6 +63,46 @@ function objectName(
 function point(targetName: string): PointName {
   return { collectionName: 'Inspection', groupName: 'Measured', targetName };
 }
+
+void test('a report template may be omitted but never null', async () => {
+  const { client, transport } = await startedClient();
+  const newSaReportName = objectName('Report');
+  const saReportTemplate = objectName('Template');
+  try {
+    await makeNewSaReport(client, { newSaReportName });
+    const untemplated = transport.lastWireRequest<{
+      newSaReportName: CollectionObjectName;
+      saReportTemplate?: CollectionObjectName;
+    }>();
+    assert.equal(untemplated.newSaReportName.objectName, 'Report');
+    assert.equal(untemplated.saReportTemplate, undefined);
+    await makeNewSaReport(client, {
+      newSaReportName,
+      saReportTemplate: undefined,
+    });
+    assert.equal(transport.lastWireRequest<Wire>().saReportTemplate, undefined);
+    await makeNewSaReport(client, { newSaReportName, saReportTemplate });
+    assert.equal(
+      transport.lastWireRequest<{ saReportTemplate: CollectionObjectName }>()
+        .saReportTemplate.objectName,
+      'Template',
+    );
+    await assert.rejects(
+      makeNewSaReport(client, {
+        newSaReportName,
+        saReportTemplate: null as unknown as CollectionObjectName,
+      }),
+      TypeError,
+    );
+    await assert.rejects(
+      makeNewSaReport(client, { newSaReportName: undefined as never }),
+      TypeError,
+    );
+    assert.equal(transport.operations.length, 3);
+  } finally {
+    await client.stop();
+  }
+});
 
 const calloutView = {
   collectionName: 'Inspection',

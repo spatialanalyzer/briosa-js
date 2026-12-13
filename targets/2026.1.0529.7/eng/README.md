@@ -46,13 +46,17 @@ version of each release line.
 It also type-checks `tests/compat/structural-0.5.0.ts`, a program written
 against the Client 0.5.0 declarations, against the packed declarations, with
 and without `exactOptionalPropertyTypes`; `npm test` checks it against the
-source in both modes.
+source in both modes. `tests/compat/relationship-lists.ts` gets the same
+checks. It supplies and omits the inputs that Client 0.6 made optional.
 
 CI compares the packed declarations with both published packages. Run
 `npm run package:declarations` for 0.5.0 and
 `npm run package:declarations -- --release 0.5.2` for the later additions.
 Each public type must accept the published values and fit existing code. Each
-value must be usable where its published counterpart was. The check downloads
+value must be usable where its published counterpart was. The `widened` list
+in the script names the input properties that Client 0.6 made optional. Such a
+type must match the published one once those properties are supplied, and each
+listed property must have been required and now be optional. The check downloads
 the selected tarball from npm and verifies its SHA-256. For an offline check,
 use `npm run package:declarations -- --release <version> --baseline <tarball>`
 with a cached copy of that release.

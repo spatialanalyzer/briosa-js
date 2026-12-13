@@ -145,6 +145,32 @@ warns when it installs Client 0.6.0 on a version outside the range and refuses
 when `engine-strict` is set. Stay on Client 0.5.x until you can move to a
 supported version.
 
+### Optional inputs
+
+You can create a report without a template with
+`await makeNewSaReport(briosa, { newSaReportName })`. Server 0.13.0 already
+accepts this request. A supplied `saReportTemplate` still selects that
+template.
+
+Omitting a relationship list requires the server changes planned for
+Server 0.13.1. Server 0.13.0 requires all four lists. To update only the
+point groups, use
+`await setRelationshipAssociatedData(briosa, { relationshipName, pointGroups: [group] })`.
+Supply at least one of `individualPoints`, `pointGroups`, `pointClouds` and
+`objects`. The server rejects an explicit empty list even when
+`ignoreEmptyArguments` is `true` (the default).
+
+Omit an optional property above or pass `undefined` to leave its field out
+of the request. Passing `null` raises a local `TypeError`.
+Client 0.5.x requires the template and all four lists.
+
+**Migrating from 0.5.x.** Existing calls that supply all these arguments
+still work. TypeScript code that reads these properties must check for
+`undefined` before use. Wrappers and test doubles that implement the public
+functions must also accept the wider inputs. See the
+[shared client behavior](https://github.com/spatialanalyzer/briosa/blob/main/docs/architecture/client-library-behavioral-contract.md#reviewed-fixed-defaults)
+for the rules on required inputs.
+
 ## Client 0.5 and Server 0.10.x
 
 Client 0.5.x (0.5.0, 0.5.1, and 0.5.2; 0.5.2 is recommended) works with Briosa

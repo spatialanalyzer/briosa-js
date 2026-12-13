@@ -267,16 +267,16 @@ console.log('Verified short briosa import');
   writeFileSync(join(consumer, 'consumer.ts'), program);
   // A program written against the Client 0.5.0 declarations must still
   // type-check against these: no new required member, nothing removed or
-  // narrowed, and the same constructors.
-  const structural = readFileSync(
-    join(root, 'tests/compat/structural-0.5.0.ts'),
-    'utf8',
-  );
-  assert.ok(structural.includes("from '../../src/index.js'"));
-  writeFileSync(
-    join(consumer, 'structural.ts'),
-    structural.replaceAll("from '../../src/index.js'", "from 'briosa'"),
-  );
+  // narrowed, and the same constructors. So must calls that supply or omit
+  // the inputs Client 0.6 made optional.
+  for (const name of ['structural-0.5.0.ts', 'relationship-lists.ts']) {
+    const source = readFileSync(join(root, 'tests/compat', name), 'utf8');
+    assert.ok(source.includes("from '../../src/index.js'"));
+    writeFileSync(
+      join(consumer, name),
+      source.replaceAll("from '../../src/index.js'", "from 'briosa'"),
+    );
+  }
   for (const exactOptional of [[], ['--exactOptionalPropertyTypes']]) {
     run(
       process.execPath,
@@ -294,7 +294,8 @@ console.log('Verified short briosa import');
         '--skipLibCheck',
         'consumer.ts',
         'examples.ts',
-        'structural.ts',
+        'structural-0.5.0.ts',
+        'relationship-lists.ts',
       ],
       consumer,
     );
