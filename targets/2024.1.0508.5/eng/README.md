@@ -40,12 +40,16 @@ package and validates the stable public namespace/import without launching SA.
 It also type-checks `tests/compat/structural-0.5.0.ts`, a program written
 against the Client 0.5.0 declarations, against the packed declarations, with
 and without `exactOptionalPropertyTypes`; `npm test` checks it against the
-source in both modes. `npm run package:declarations` compares every name the
-published 0.5.0 package exports, including the operation and value surfaces, with
-the packed declarations: each type must accept 0.5.0 values and fit 0.5.0 code,
-and each value must be usable where its 0.5.0 counterpart was. It downloads the
-0.5.0 tarball from the npm registry and checks its SHA-256, or takes
-`-- --baseline <tarball>`.
+source in both modes.
+
+CI compares the packed declarations with both published packages. Run
+`npm run package:declarations` for 0.5.0 and
+`npm run package:declarations -- --release 0.5.2` for the later additions.
+Each public type must accept the published values and fit existing code. Each
+value must be usable where its published counterpart was. The check downloads
+the selected tarball from npm and verifies its SHA-256. For an offline check,
+use `npm run package:declarations -- --release <version> --baseline <tarball>`
+with a cached copy of that release.
 
 The importer also copies the server-owned installation selection fixtures.
 Runtime compatibility is independent of the generation artifact build.

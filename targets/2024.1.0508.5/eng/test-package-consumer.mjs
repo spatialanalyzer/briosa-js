@@ -176,7 +176,14 @@ try {
   );
   assert.equal(installed.name, metadata.name);
   const packageRoot = join(consumer, 'node_modules/briosa');
+  // Keep the published 0.5.x entry points on every supported Node version.
   assert.equal(installed.engines.node, '>=20.19.0');
+  assert.equal(installed.type, 'module');
+  assert.equal(installed.main, './dist/index.js');
+  assert.equal(installed.types, './dist/index.d.ts');
+  assert.deepEqual(installed.exports, {
+    '.': { types: './dist/index.d.ts', import: './dist/index.js' },
+  });
   verifyDynamicImport();
   await verifyEnums(packageRoot, installed);
   verifyReadme(packageRoot);
@@ -195,7 +202,7 @@ await client.stop();
 console.log('Verified short briosa import');
 `;
   writeFileSync(join(consumer, 'consumer.mjs'), program);
-  run(process.execPath, ['consumer.mjs'], consumer);
+  run(process.execPath, ['consumer.mjs'], consumer, true);
   writeFileSync(join(consumer, 'consumer.ts'), program);
   // A program written against the Client 0.5.0 declarations must still
   // type-check against these: no new required member, nothing removed or
