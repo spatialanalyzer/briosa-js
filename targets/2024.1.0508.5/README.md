@@ -510,12 +510,12 @@ Neither path requires SpatialAnalyzer nor a license.
 
 ```powershell
 node ./eng/import-protocol-artifact.mjs `
-  --artifact C:\path\to\briosa-protocol-0.10.1-dev.1-sa-2024.1.0508.5.zip `
+  --artifact C:\path\to\briosa-protocol-0.14.0-dev.1-sa-2024.1.0508.5.zip `
   --update `
   --source-channel source_commit_bootstrap
 
 node ./eng/import-protocol-artifact.mjs `
-  --artifact C:\path\to\briosa-protocol-0.10.1-dev.1-sa-2024.1.0508.5.zip
+  --artifact C:\path\to\briosa-protocol-0.14.0-dev.1-sa-2024.1.0508.5.zip
 ```
 
 Never edit `src/generated` or `protocol.lock.json` by hand.
@@ -562,7 +562,7 @@ Portable conformance covers lifecycle, identity mismatch, denied capabilities
 with the admission profile and denial reasons, typed MP and output failure, SDK
 call faults, MP partial success, deadlines, cancellation, a lifecycle Connect
 whose caller stopped waiting, watchdog recovery, SDK loss, owned-process
-cleanup, and, against the server built from the pinned `0.10.1-dev.1` protocol
+cleanup, and, against the server built from the pinned `0.14.0-dev.1` protocol
 source, a result at the 1 MiB worker response limit that must arrive whole. Its harness disables Control Center auto-launch and
 restores the prior setting afterward. These checks use a fake SDK, without a
 SpatialAnalyzer installation or license.

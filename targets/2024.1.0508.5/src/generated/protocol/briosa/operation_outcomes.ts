@@ -103,10 +103,12 @@ export enum OperationFailureKind {
 
 /**
  * The step of the active admission policy that denied a call or an operation.
- * Each value names the same step as one denied value of OperationAdmission in
- * discovery: PROFILE and DENIED_PROFILE, FLAG and DENIED_FLAG, OVERRIDE and
- * DENIED_OVERRIDE, EXCLUSIVE and DENIED_EXCLUSIVE, UNREVIEWED and
- * DENIED_UNREVIEWED. The numbers differ, so match the two enums by name.
+ * Each value up to UNREVIEWED names the same step as one denied value of
+ * OperationAdmission in discovery: PROFILE and DENIED_PROFILE, FLAG and
+ * DENIED_FLAG, OVERRIDE and DENIED_OVERRIDE, EXCLUSIVE and DENIED_EXCLUSIVE,
+ * UNREVIEWED and DENIED_UNREVIEWED. The numbers differ, so match the two enums
+ * by name. The CALLER_ values name the caller's own restriction, which only a
+ * call carries, so discovery has no matching value.
  */
 export enum PolicyDenialRule {
   POLICY_DENIAL_RULE_UNSPECIFIED = 0,
@@ -129,6 +131,73 @@ export enum PolicyDenialRule {
    * cannot be read against the operation's reviewed request options.
    */
   POLICY_DENIAL_RULE_UNREVIEWED = 5,
+  /**
+   * POLICY_DENIAL_RULE_CALLER_PROFILE - The server's configuration admitted the call, and the profile named by the
+   * caller's own briosa-caller-restriction request header does not admit every
+   * effective risk flag of the request, or its read-only effect filter excludes
+   * the operation. No flag set to allow and no override widens the caller's
+   * profile. Server 0.10.2 and later.
+   */
+  POLICY_DENIAL_RULE_CALLER_PROFILE = 6,
+  /**
+   * POLICY_DENIAL_RULE_CALLER_FLAG - The server's configuration admitted the call, and the caller's own
+   * briosa-caller-restriction request header denies one of the request's
+   * effective risk flags. Server 0.10.2 and later.
+   */
+  POLICY_DENIAL_RULE_CALLER_FLAG = 7,
+  UNRECOGNIZED = -1,
+}
+
+/**
+ * The constraint a request field did not meet. Each value names one kind of
+ * check the server makes while it reads a request, before anything is
+ * dispatched. A newer server can send a value that an older client does not
+ * know; such a client can still use field_path.
+ */
+export enum RequestFieldConstraint {
+  REQUEST_FIELD_CONSTRAINT_UNSPECIFIED = 0,
+  /**
+   * REQUEST_FIELD_CONSTRAINT_REQUIRED - The field must be set, and it is absent. It is a message field, or a
+   * field with explicit presence (proto3 optional) whose presence the
+   * operation checks. Some fields are required only when another field of the
+   * request turns on the behavior that uses them.
+   */
+  REQUEST_FIELD_CONSTRAINT_REQUIRED = 1,
+  /**
+   * REQUEST_FIELD_CONSTRAINT_NOT_BLANK - The string must contain a character other than whitespace. An operation
+   * that does not check a string's presence reads an absent string as empty,
+   * so an absent string can fail this check instead of REQUIRED.
+   */
+  REQUEST_FIELD_CONSTRAINT_NOT_BLANK = 2,
+  /** REQUEST_FIELD_CONSTRAINT_NOT_EMPTY - The repeated field must have at least one element. */
+  REQUEST_FIELD_CONSTRAINT_NOT_EMPTY = 3,
+  /**
+   * REQUEST_FIELD_CONSTRAINT_ELEMENT_COUNT - The repeated field must have the exact number of elements the value
+   * needs, for example 16 for a transform.
+   */
+  REQUEST_FIELD_CONSTRAINT_ELEMENT_COUNT = 4,
+  /**
+   * REQUEST_FIELD_CONSTRAINT_RANGE - The number must be in the range the target accepts, for example 0 to 255
+   * for a color channel.
+   */
+  REQUEST_FIELD_CONSTRAINT_RANGE = 5,
+  /**
+   * REQUEST_FIELD_CONSTRAINT_SUPPORTED_CHOICE - The field must hold a choice this operation supports on this target. For
+   * an enum field, a number the schema does not define and a defined value the
+   * operation does not accept fail this check. Each operation decides whether
+   * UNSPECIFIED fails it: some read UNSPECIFIED as the operation's default. A
+   * string field that names a target choice, such as an instrument type name,
+   * fails it for a name the target does not define. A name joined with "::"
+   * in a reference list or embedded report destination fails it for an
+   * embedded "::" or a leading or trailing colon. A Boolean field fails it
+   * for a value the operation cannot carry out on this target.
+   */
+  REQUEST_FIELD_CONSTRAINT_SUPPORTED_CHOICE = 6,
+  /**
+   * REQUEST_FIELD_CONSTRAINT_ONEOF_REQUIRED - One field of a oneof must be set. field_path names the message that holds
+   * the oneof.
+   */
+  REQUEST_FIELD_CONSTRAINT_ONEOF_REQUIRED = 7,
   UNRECOGNIZED = -1,
 }
 
@@ -150,6 +219,7 @@ export interface MpExecutionDetails {
  * Value-free detail of a policy denial, shared by a denied call and by
  * discovery. Server 0.10.1 and later send it. Server 0.10.0 does not, and
  * clients built for Server 0.10.0, such as the 0.5.0 clients, ignore it.
+ * Discovery never reports a CALLER_ rule.
  */
 export interface PolicyDenialDetails {
   rule?:
@@ -172,7 +242,8 @@ export interface PolicyDenialDetails {
    * request turns on several options with the deciding effect, it names the
    * first in the server's reviewed order, which need not be the only cause.
    * Absent when the operation's reviewed row decided, and when the request could
-   * not be read against its reviewed options.
+   * not be read against its reviewed options. The CALLER_ rules set it in the
+   * same way.
    */
   requestOptionField?:
     | string
@@ -181,7 +252,40 @@ export interface PolicyDenialDetails {
    * The active admission profile: read-only, standard, device, or full.
    * Present exactly when rule is PROFILE.
    */
-  admissionProfile?: string | undefined;
+  admissionProfile?:
+    | string
+    | undefined;
+  /**
+   * The profile the caller's own restriction named: read-only, standard,
+   * device, or full. Present exactly when rule is CALLER_PROFILE. It is never the
+   * server's profile, which admitted the call. Server 0.10.2 and later.
+   */
+  callerAdmissionProfile?:
+    | string
+    | undefined;
+  /**
+   * The risk flag the caller's own restriction denied that decided, as the
+   * lowercase suffix of its OperationRiskFlag value name, like denied_flag.
+   * Present exactly when rule is CALLER_FLAG. When the caller denies several of
+   * the request's flags, it names the first in OperationRiskFlag declaration
+   * order. Server 0.10.2 and later.
+   */
+  callerDeniedFlag?: string | undefined;
+}
+
+/**
+ * Value-free detail of a request that failed validation: which field, and
+ * which constraint. It never carries the value the request sent.
+ */
+export interface RequestValidationDetails {
+  /**
+   * The request field, as protobuf field names separated by dots from the
+   * request message down, for example "point_name.target_name". A path through
+   * a repeated message field names the element's field without an index, for
+   * example "objects.object_type" for any element of objects.
+   */
+  fieldPath?: string | undefined;
+  constraint?: RequestFieldConstraint | undefined;
 }
 
 /** Typed, value-free detail carried in briosa-operation-error-bin metadata. */
@@ -202,7 +306,18 @@ export interface OperationError {
    * every POLICY_DENIED failure and on no other kind. Server 0.10.0 does not set
    * it, and clients built for Server 0.10.0 ignore it.
    */
-  policyDenial?: PolicyDenialDetails | undefined;
+  policyDenial?:
+    | PolicyDenialDetails
+    | undefined;
+  /**
+   * The first request field the server found invalid, and the constraint it
+   * did not meet. Server 0.10.2 and later set it only on VALIDATION failures,
+   * and only when the failed check belongs to one request field; other
+   * validation failures leave it absent. The server stops at the first invalid
+   * field, so the request can have others. Earlier servers do not set it, and
+   * clients built for them ignore it.
+   */
+  requestValidation?: RequestValidationDetails | undefined;
 }
 
 function createBaseOutputRetrievalDetails(): OutputRetrievalDetails {
@@ -351,7 +466,14 @@ export const MpExecutionDetails: MessageFns<MpExecutionDetails> = {
 };
 
 function createBasePolicyDenialDetails(): PolicyDenialDetails {
-  return { rule: 0, deniedFlag: undefined, requestOptionField: undefined, admissionProfile: undefined };
+  return {
+    rule: 0,
+    deniedFlag: undefined,
+    requestOptionField: undefined,
+    admissionProfile: undefined,
+    callerAdmissionProfile: undefined,
+    callerDeniedFlag: undefined,
+  };
 }
 
 export const PolicyDenialDetails: MessageFns<PolicyDenialDetails> = {
@@ -367,6 +489,12 @@ export const PolicyDenialDetails: MessageFns<PolicyDenialDetails> = {
     }
     if (message.admissionProfile !== undefined) {
       writer.uint32(34).string(message.admissionProfile);
+    }
+    if (message.callerAdmissionProfile !== undefined) {
+      writer.uint32(42).string(message.callerAdmissionProfile);
+    }
+    if (message.callerDeniedFlag !== undefined) {
+      writer.uint32(50).string(message.callerDeniedFlag);
     }
     return writer;
   },
@@ -410,6 +538,22 @@ export const PolicyDenialDetails: MessageFns<PolicyDenialDetails> = {
           message.admissionProfile = reader.string();
           continue;
         }
+        case 5: {
+          if (tag !== 42) {
+            break;
+          }
+
+          message.callerAdmissionProfile = reader.string();
+          continue;
+        }
+        case 6: {
+          if (tag !== 50) {
+            break;
+          }
+
+          message.callerDeniedFlag = reader.string();
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -428,6 +572,66 @@ export const PolicyDenialDetails: MessageFns<PolicyDenialDetails> = {
     message.deniedFlag = object.deniedFlag ?? undefined;
     message.requestOptionField = object.requestOptionField ?? undefined;
     message.admissionProfile = object.admissionProfile ?? undefined;
+    message.callerAdmissionProfile = object.callerAdmissionProfile ?? undefined;
+    message.callerDeniedFlag = object.callerDeniedFlag ?? undefined;
+    return message;
+  },
+};
+
+function createBaseRequestValidationDetails(): RequestValidationDetails {
+  return { fieldPath: "", constraint: 0 };
+}
+
+export const RequestValidationDetails: MessageFns<RequestValidationDetails> = {
+  encode(message: RequestValidationDetails, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.fieldPath !== undefined && message.fieldPath !== "") {
+      writer.uint32(10).string(message.fieldPath);
+    }
+    if (message.constraint !== undefined && message.constraint !== 0) {
+      writer.uint32(16).int32(message.constraint);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): RequestValidationDetails {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseRequestValidationDetails();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.fieldPath = reader.string();
+          continue;
+        }
+        case 2: {
+          if (tag !== 16) {
+            break;
+          }
+
+          message.constraint = reader.int32() as any;
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  create(base?: DeepPartial<RequestValidationDetails>): RequestValidationDetails {
+    return RequestValidationDetails.fromPartial(base ?? {});
+  },
+  fromPartial(object: DeepPartial<RequestValidationDetails>): RequestValidationDetails {
+    const message = createBaseRequestValidationDetails();
+    message.fieldPath = object.fieldPath ?? "";
+    message.constraint = object.constraint ?? 0;
     return message;
   },
 };
@@ -444,6 +648,7 @@ function createBaseOperationError(): OperationError {
     replayGuidance: 0,
     replaySafety: 0,
     policyDenial: undefined,
+    requestValidation: undefined,
   };
 }
 
@@ -478,6 +683,9 @@ export const OperationError: MessageFns<OperationError> = {
     }
     if (message.policyDenial !== undefined) {
       PolicyDenialDetails.encode(message.policyDenial, writer.uint32(90).fork()).join();
+    }
+    if (message.requestValidation !== undefined) {
+      RequestValidationDetails.encode(message.requestValidation, writer.uint32(98).fork()).join();
     }
     return writer;
   },
@@ -569,6 +777,14 @@ export const OperationError: MessageFns<OperationError> = {
           message.policyDenial = PolicyDenialDetails.decode(reader, reader.uint32());
           continue;
         }
+        case 12: {
+          if (tag !== 98) {
+            break;
+          }
+
+          message.requestValidation = RequestValidationDetails.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -596,6 +812,9 @@ export const OperationError: MessageFns<OperationError> = {
     message.replaySafety = object.replaySafety ?? 0;
     message.policyDenial = (object.policyDenial !== undefined && object.policyDenial !== null)
       ? PolicyDenialDetails.fromPartial(object.policyDenial)
+      : undefined;
+    message.requestValidation = (object.requestValidation !== undefined && object.requestValidation !== null)
+      ? RequestValidationDetails.fromPartial(object.requestValidation)
       : undefined;
     return message;
   },

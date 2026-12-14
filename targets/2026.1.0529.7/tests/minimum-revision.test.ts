@@ -1,5 +1,5 @@
-// This client is generated from a checkpoint that declares compatibility 3.1
-// (Server 0.10.1) and still works with Server 0.10.0, which declares 3.0. Its
+// This client is generated from a checkpoint that declares compatibility 3.3
+// (Server 0.14.0 candidate) and still works with Server 0.10.0, which declares 3.0. Its
 // minimum revision stays 0 in installation selection and in live discovery,
 // while live coordinates must still match the selected installation.
 
@@ -48,9 +48,9 @@ function installation(
   };
 }
 
-void test('the pinned checkpoint declares 3.1 and the client requires only 3.0', () => {
+void test('the pinned checkpoint declares 3.3 and the client requires only 3.0', () => {
   assert.equal(briosaProtocolIdentity.compatibilityMajor, 3);
-  assert.equal(briosaProtocolIdentity.compatibilityRevision, 1);
+  assert.equal(briosaProtocolIdentity.compatibilityRevision, 3);
   assert.equal(minimumCompatibilityRevision, 0);
   assert.equal(compatible(3, 0, '0.10.0', 'source'), true);
   assert.equal(compatible(3, 1, '0.10.1', 'source'), true);

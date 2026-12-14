@@ -8,9 +8,8 @@ import {
 export const legacyVersion = '0.6.1';
 export const legacySource = '32a3b56ba4ae31ea5ec6ec3b2aa051eb61c866aa';
 // The lowest server revision this client accepts, in installation selection and
-// in live discovery alike. The pinned protocol checkpoint declares revision 1
-// (Server 0.10.1), but this client still works with Server 0.10.0, which
-// declares revision 0, so the minimum stays 0 instead of following the import.
+// in live discovery alike. The pinned protocol declares revision 3. Server
+// 0.10.0 (revision 0) remains eligible for calls that predate newer features.
 export const minimumCompatibilityRevision = 0;
 export function compatible(
   major: number,

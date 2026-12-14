@@ -555,25 +555,25 @@ function serviceError(
   });
 }
 
-void test('records the pinned 0.10.1-dev.1 checkpoint artifact and generated semantics', () => {
+void test('records the pinned 0.14.0-dev.1 checkpoint artifact and generated semantics', () => {
   assert.equal(
     briosaProtocolIdentity.artifactName,
-    'briosa-protocol-0.10.1-dev.1-sa-2024.1.0508.5',
+    'briosa-protocol-0.14.0-dev.1-sa-2024.1.0508.5',
   );
   assert.equal(
     briosaProtocolIdentity.artifactSha256,
-    '39a13f82544f2b62486df1357bc3104f7cab710f59704b26c640627fce1baecf',
+    '2e5fb041910d01e362cc06c79ecbf1f99f13cc034de787fb666b1c051eefae6d',
   );
   assert.equal(
     briosaProtocolIdentity.descriptorSetSha256,
-    'bd78901c3d3e07708f318824895dd63249d948c3d902629af0778c7be4bd0961',
+    '524bfe94e70b8d7a6cf88059638160aa0b7ff463421f2710e032e1f09e1bae82',
   );
   assert.equal(
     briosaProtocolIdentity.sourceRevision,
-    'd405779027085b3dc26dc09c62a669820db5c164',
+    '795f3dee39e8114e10e50e61f4aaf2b71e794f04',
   );
   assert.equal(briosaProtocolIdentity.compatibilityMajor, 3);
-  assert.equal(briosaProtocolIdentity.compatibilityRevision, 1);
+  assert.equal(briosaProtocolIdentity.compatibilityRevision, 3);
   assert.equal(briosaProtocolIdentity.protocolPackage, 'briosa');
   assert.equal(
     briosaProtocolIdentity.clientGenerationContract,

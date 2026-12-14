@@ -9,7 +9,7 @@ generated-byte drift.
 
 ```powershell
 node ./eng/import-protocol-artifact.mjs `
-  --artifact C:\path\to\briosa-protocol-0.10.1-dev.1-sa-2026.1.0529.7.zip `
+  --artifact C:\path\to\briosa-protocol-0.14.0-dev.1-sa-2026.1.0529.7.zip `
   --update `
   --source-channel source_commit_bootstrap
 ```

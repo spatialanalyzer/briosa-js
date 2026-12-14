@@ -266,7 +266,16 @@ export interface GetServerInfoResponse {
   readyForMp?:
     | boolean
     | undefined;
-  /** Present only when a reviewed runtime probe established the connected release. */
+  /**
+   * The connected SpatialAnalyzer release, as connected_spatial_analyzer_identity
+   * reports it. With VERIFIED_MATCH or VERIFIED_MISMATCH the server read it at
+   * runtime with its readiness probe (Make a System String with SA Version), and
+   * it is in canonical form: four dot-separated groups of ASCII digits, with the
+   * vendor's zero padding kept (for example 2024.1.0508.5); the probe's raw text
+   * is never published. With OPERATOR_ATTESTED_MATCH or
+   * OPERATOR_ATTESTED_MISMATCH it is the attested version. Absent when neither
+   * source supplied a version.
+   */
   connectedSpatialAnalyzerVersion?: string | undefined;
   connectedSpatialAnalyzerVersionState?: ConnectedSpatialAnalyzerVersionState | undefined;
   spatialAnalyzerExecutionReadinessState?: SpatialAnalyzerExecutionReadinessState | undefined;
@@ -429,7 +438,9 @@ export interface CompatibilityContract {
 export interface RuntimeIdentityEvidence {
   /**
    * Present only when runtime verification or an explicit operator attestation
-   * supplied a version. It is never copied from the configured target.
+   * supplied a version. It is never copied from the configured target. A
+   * runtime-verified version takes precedence over an operator attestation; an
+   * attestation applies only when runtime evidence is unavailable.
    */
   version?: string | undefined;
   source?: RuntimeIdentityEvidenceSource | undefined;
@@ -520,7 +531,17 @@ export interface OperationCapability {
    * request options and leaves it absent; clients built for Server 0.10.0
    * ignore it.
    */
-  requestOptions?: OperationRequestOptions | undefined;
+  requestOptions?:
+    | OperationRequestOptions
+    | undefined;
+  /**
+   * The exact name of the SpatialAnalyzer MP command that the operation
+   * executes, for example "Get Working Directory". It names the command only
+   * and never carries an argument or result value. Server 0.10.2 and later set
+   * it on every listed operation, admitted or denied. Earlier servers leave it
+   * empty, and clients that predate the field ignore it.
+   */
+  mpStep?: string | undefined;
 }
 
 /**
@@ -1389,6 +1410,7 @@ function createBaseOperationCapability(): OperationCapability {
     admission: 0,
     policyDenial: undefined,
     requestOptions: undefined,
+    mpStep: "",
   };
 }
 
@@ -1436,6 +1458,9 @@ export const OperationCapability: MessageFns<OperationCapability> = {
     }
     if (message.requestOptions !== undefined) {
       OperationRequestOptions.encode(message.requestOptions, writer.uint32(106).fork()).join();
+    }
+    if (message.mpStep !== undefined && message.mpStep !== "") {
+      writer.uint32(114).string(message.mpStep);
     }
     return writer;
   },
@@ -1561,6 +1586,14 @@ export const OperationCapability: MessageFns<OperationCapability> = {
           message.requestOptions = OperationRequestOptions.decode(reader, reader.uint32());
           continue;
         }
+        case 14: {
+          if (tag !== 114) {
+            break;
+          }
+
+          message.mpStep = reader.string();
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1592,6 +1625,7 @@ export const OperationCapability: MessageFns<OperationCapability> = {
     message.requestOptions = (object.requestOptions !== undefined && object.requestOptions !== null)
       ? OperationRequestOptions.fromPartial(object.requestOptions)
       : undefined;
+    message.mpStep = object.mpStep ?? "";
     return message;
   },
 };
