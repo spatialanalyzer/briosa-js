@@ -53,8 +53,8 @@ publishes the draft GitHub release.
      release: its version, the behavioral contract it requires, and the
      servers it rejects;
    - the "Package Identity" install command installs the release version from
-     the registry, `npm install briosa@npm:@spatialanalyzer/briosa-<target>@<version>`,
-     with no local file path.
+     the registry with no local file path and saves the exact version using
+     `npm install --save-exact briosa@npm:@spatialanalyzer/briosa-<target>@<version>`.
    - when `engines.node` changes, each target README states the new range,
      the Node.js versions it leaves out, and what an `engine-strict` install
      does on those versions. The table above carries the new range.

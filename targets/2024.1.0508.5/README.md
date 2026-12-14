@@ -23,7 +23,7 @@ The package is named `@spatialanalyzer/briosa-2024.1.0508.5`, while its
 exported Briosa types and functions remain release-neutral. Install it using an npm alias:
 
 ```powershell
-npm install briosa@npm:@spatialanalyzer/briosa-2024.1.0508.5@0.6.0
+npm install --save-exact briosa@npm:@spatialanalyzer/briosa-2024.1.0508.5@0.6.0
 ```
 
 The command pins the exact release. Client 0.5.3 remains installable with
@@ -174,8 +174,9 @@ async function. Its `require('briosa')` fails with
 **Migrating from 0.5.x.** Code that uses `import` or `await import('briosa')`
 needs no change. Check your Node.js version first. Client 0.6.0 leaves out
 Node.js 21.x, 22.0 through 22.12, 23.0 through 23.4, and 27 or later, all of
-which Client 0.5.x accepts. On 21.x and 22.0, `require` can't load an ES
-module. On 22.12 and 23.0, it loads one with an experimental warning.
+which Client 0.5.x accepts. For example, in checks with this package,
+Node.js 21.0.0 and 22.0.0 rejected `require('briosa')`. Node.js 22.12.0 and
+23.0.0 loaded it with an experimental warning.
 
 On a Node.js version outside the range, `npm install` prints an
 `EBADENGINE` warning and still installs Client 0.6.0. With npm's
@@ -195,11 +196,12 @@ without them.
 | `saReportTemplate` in `makeNewSaReport`                          | 0.10.0 through 0.13.1           |
 | Up to three of the four lists in `setRelationshipAssociatedData` | 0.13.1                          |
 
-You can create a report without a template with
+To request a report without a template, use
 `await makeNewSaReport(briosa, { newSaReportName })`. A supplied
 `saReportTemplate` still selects that template.
 
-With Server 0.13.1, `setRelationshipAssociatedData` takes any one or more of
+Server 0.13.1 accepts a `setRelationshipAssociatedData` request with
+a relationship name and one or more nonempty lists drawn from
 `individualPoints`, `pointGroups`, `pointClouds` and `objects`. To send only
 point groups, use
 `await setRelationshipAssociatedData(briosa, { relationshipName, pointGroups: [group] })`.
@@ -209,9 +211,11 @@ so check the relationship afterward when that matters. The server rejects a
 call that supplies none of the four lists.
 
 Servers 0.10.0 through 0.13.0 require all four lists, each with at least one
-entry. Supplying all four satisfies the server's list checks. SpatialAnalyzer
-can still reject the update. For example, in a licensed check on this
-target a plane-fit relationship returned MP code 3 with all four lists.
+entry. Even when the server accepts the lists, SpatialAnalyzer can reject
+the update. In licensed checks on a plane-fit relationship on this target,
+individual points, point groups and point clouds each succeeded alone
+(MP code 2). Objects alone, point groups with objects and all four lists
+together returned MP code 3.
 
 The SpatialAnalyzer 2026.1.0529.7 package also makes `boundingPoints`
 optional in `extractGeometryFromPointClouds`. This target has no such
@@ -377,8 +381,8 @@ preserve the dynamic import.
   The operation has completed and the client neither returns the outputs
   nor retries the call.
 
-Continue to supply `saReportTemplate` to `makeNewSaReport` and all four
-lists to `setRelationshipAssociatedData`.
+Client 0.5.3 required `saReportTemplate` in `makeNewSaReport` and all four
+lists in `setRelationshipAssociatedData`.
 
 ### Changes in Client 0.5.2
 

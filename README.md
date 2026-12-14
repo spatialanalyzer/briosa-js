@@ -116,6 +116,9 @@ product guide has the full upgrade notes.
   `setRelationshipAssociatedData` and, on SA 2026.1.0529.7 only,
   `boundingPoints` in `extractGeometryFromPointClouds`. Servers 0.10.0
   through 0.13.0 still require all four lists and the bounding points.
+  SpatialAnalyzer can reject a combination the server accepts. In licensed
+  checks on a plane-fit relationship on each target, sending only
+  `objects` returned MP code 3.
 - **Absent, null and empty values.** An absent or `undefined` property
   leaves the field out of the request. `null` raises a local `TypeError`.
   An empty list is sent as present and empty, and every server from 0.10.0
@@ -141,7 +144,7 @@ function. Synchronous `require('briosa')` remains unsupported in 0.5.x.
 Select one target through an npm alias:
 
 ```sh
-npm install briosa@npm:@spatialanalyzer/briosa-2024.1.0508.5@0.6.0
+npm install --save-exact briosa@npm:@spatialanalyzer/briosa-2024.1.0508.5@0.6.0
 ```
 
 ```ts
