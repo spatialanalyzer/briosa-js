@@ -165,14 +165,21 @@ async function fullyPopulatedResponse(
   const generated = (await import(
     pathToFileURL(resolve(generatedRoot, `${snakeCase(service)}.ts`)).href
   )) as Readonly<Record<string, unknown>>;
-  assert.equal(
-    generated[`${rpc}Result`],
-    responseCodec,
-    `${service}/${rpc} answers with its generated result message`,
-  );
-  const codec = responseCodec as OperationCodec<unknown> & {
+  const codec = generated[`${rpc}Result`] as OperationCodec<unknown> & {
     fromPartial(value: unknown): unknown;
   };
+  const optedIn =
+    service === 'RelationshipOperations' &&
+    rpc === 'GetRelationshipAssociatedData' &&
+    (operation.request as { allowPartialResults?: boolean })
+      .allowPartialResults === true;
+  if (!optedIn) {
+    assert.equal(
+      codec,
+      responseCodec,
+      `${service}/${rpc} answers with its generated result message`,
+    );
+  }
   const value = valueOf(
     resultType(service, rpc),
     'wire',
@@ -196,7 +203,16 @@ async function fullyPopulatedResponse(
   }
   value.execution = execution;
   // Decode the encoded message, exactly as the transport would.
-  return codec.decode(codec.encode(codec.fromPartial(value)).finish());
+  const message = codec.fromPartial(value);
+  const bytes = codec.encode(message).finish();
+  const result = responseCodec.decode(bytes);
+  if (optedIn) {
+    // This reader preserves a leading U+FEFF. On this ordinary fixture both
+    // codecs must agree on every field and the exact bytes on the wire.
+    assert.deepEqual(responseCodec.encode(message).finish(), bytes);
+    assert.deepEqual(result, codec.decode(bytes));
+  }
+  return result;
 }
 
 void test('the 3D Auto Filter operations send their proximity settings', async () => {
