@@ -193,6 +193,36 @@ void test('complete results retain empty and populated lists, including MP code 
   }
 });
 
+void test('complete reads preserve blank values delivered by the getters', async () => {
+  const { client, transport } = await startedClient();
+  try {
+    const { outputRetrievals } = reply(false).execution;
+    for (const execution of [succeeded(), partialSuccess()]) {
+      for (const value of ['', ' ']) {
+        transport.respond = () =>
+          wire({
+            associatedData: {
+              relationshipType: value,
+              individualPoints: [{ ...point, targetName: value }],
+            },
+            execution: { ...execution, outputRetrievals },
+          });
+        const strict = await getRelationshipAssociatedData(client, input);
+        const opted = await getRelationshipAssociatedDataWithOutputs(
+          client,
+          optedInput,
+        );
+        for (const result of [strict, opted]) {
+          assert.equal(result.relationshipType, value);
+          assert.equal(result.individualPoints[0]?.targetName, value);
+        }
+      }
+    }
+  } finally {
+    await client.stop();
+  }
+});
+
 void test('both APIs reject malformed complete evidence and contradictory values', async () => {
   const { client, transport } = await startedClient();
   try {
@@ -219,17 +249,6 @@ void test('both APIs reject malformed complete evidence and contradictory values
         associatedData,
         execution: { ...execution, outputRetrievals },
       })),
-      {
-        associatedData: { ...associatedData, relationshipType: ' ' },
-        execution,
-      },
-      {
-        associatedData: {
-          ...associatedData,
-          individualPoints: [point, { ...point, targetName: ' ' }],
-        },
-        execution,
-      },
     ];
     for (const result of malformed) {
       transport.respond = () => wire(result);
@@ -243,6 +262,30 @@ void test('both APIs reject malformed complete evidence and contradictory values
       );
     }
     assert.equal(transport.operations.length, 2 * malformed.length);
+  } finally {
+    await client.stop();
+  }
+});
+
+void test('the opt-in reader preserves a leading byte order mark in a name', async () => {
+  const { client, transport } = await startedClient();
+  try {
+    const { execution } = reply(true);
+    const data = GetRelationshipAssociatedDataResult.encode({
+      associatedData: {
+        relationshipType: '\uFEFF',
+        individualPoints: [{ ...point, targetName: '\uFEFF' }],
+      },
+      execution,
+    }).finish();
+    transport.respond = ({ responseCodec }) => responseCodec.decode(data);
+    const result = await getRelationshipAssociatedDataWithOutputs(
+      client,
+      optedInput,
+    );
+    assert.equal(result.relationshipType, '\uFEFF');
+    assert.equal(result.individualPoints[0]?.targetName, '\uFEFF');
+    assert.equal(result.objects, undefined);
   } finally {
     await client.stop();
   }
@@ -265,7 +308,7 @@ void test('only the reviewed code 2 pattern permits unavailable lists', async ()
       },
       { associatedData, execution: { ...execution, mpResultCode: 4 } },
       {
-        associatedData: { ...associatedData, relationshipType: '\t' },
+        associatedData: { ...associatedData, relationshipType: '\u0085' },
         execution,
       },
       {

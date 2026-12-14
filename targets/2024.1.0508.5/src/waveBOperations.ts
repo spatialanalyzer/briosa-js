@@ -1,4 +1,5 @@
 // Drafted mechanically from the approved Briosa documentation contract.
+import { BinaryReader } from '@bufbuild/protobuf/wire';
 import { invokeClientOperation, type BriosaClient } from './client.js';
 import { BriosaProtocolError, mapMpExecution } from './errors.js';
 import type { BriosaCallOptions, OutputRetrievalDetails } from './models.js';
@@ -5734,6 +5735,22 @@ export async function getRelationshipAssociatedDataWithOutputs(
   };
 }
 
+// A leading U+FEFF is part of a protobuf string, not a file signature.
+// Keep it in opted-in replies so the blank-name check sees the server's value.
+const relationshipReadResult =
+  RelationshipOperationsProtocol.GetRelationshipAssociatedDataResult;
+const optedInRelationshipResult = {
+  encode: (
+    message: RelationshipOperationsProtocol.GetRelationshipAssociatedDataResult,
+  ) => relationshipReadResult.encode(message),
+  decode(bytes: Uint8Array) {
+    const decoder = new TextDecoder('utf-8', { ignoreBOM: true });
+    return relationshipReadResult.decode(
+      new BinaryReader(bytes, (value) => decoder.decode(value)),
+    );
+  },
+};
+
 const relationshipOutputNames = [
   'relationship_type',
   'individual_points',
@@ -5768,7 +5785,7 @@ async function readRelationshipAssociatedData(
     'GetRelationshipAssociatedData',
     request,
     RelationshipOperationsProtocol.GetRelationshipAssociatedDataRequest,
-    RelationshipOperationsProtocol.GetRelationshipAssociatedDataResult,
+    allowPartialResults ? optedInRelationshipResult : relationshipReadResult,
     options,
   );
   const data = mapOperationResponse(
@@ -5783,9 +5800,7 @@ async function readRelationshipAssociatedData(
     outputRetrievals.length !== relationshipOutputNames.length ||
     !relationshipOutputNames.every(
       (name, index) => outputRetrievals[index]?.fieldName === name,
-    ) ||
-    !data.relationshipType.trim() ||
-    data.individualPoints.some((point) => !point.targetName.trim())
+    )
   )
     throw new BriosaProtocolError('relationship-outputs-invalid');
 
@@ -5797,10 +5812,15 @@ async function readRelationshipAssociatedData(
   const refused = (row: OutputRetrievalDetails) =>
     row.state === 'failed' &&
     row.diagnosticCode === 'sdk-output-getter-refused';
+  // Match the server's Unicode White_Space test. JavaScript trim() differs
+  // for the next-line character and byte order mark.
+  const nonblank = (value: string) => /\P{White_Space}/u.test(value);
   if (
     allowPartialResults === true &&
     mpResultCode === 2 &&
+    nonblank(data.relationshipType) &&
     data.individualPoints.length > 0 &&
+    data.individualPoints.every((point) => nonblank(point.targetName)) &&
     data.pointGroups.length === 0 &&
     data.pointClouds.length === 0 &&
     data.objects.length === 0 &&

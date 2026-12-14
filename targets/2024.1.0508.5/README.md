@@ -186,10 +186,12 @@ for the rules on required inputs.
 
 ### Reading relationship data
 
+The new option and reader are available in the development client. Client
+0.5.3 supports only the strict read.
+
 `getRelationshipAssociatedData` stays strict. Omit `allowPartialResults` or
 pass `false` in the request to require all five outputs. If you can use
-the type and points alone, opt in for one call with Client 0.6.0 and the
-planned Server 0.14.0.
+the type and points alone, opt in for one call with the planned Server 0.14.0.
 
 ```ts
 import { getRelationshipAssociatedDataWithOutputs } from 'briosa';
@@ -211,7 +213,7 @@ if (data.pointGroups === undefined) {
 }
 ```
 
-In the [reviewed MP code 2 case](https://github.com/spatialanalyzer/briosa/blob/main/docs/architecture/client-library-behavioral-contract.md#opting-in-to-incomplete-relationship-data),
+In the [reviewed MP code 2 case](https://github.com/spatialanalyzer/briosa/blob/795f3dee39e8114e10e50e61f4aaf2b71e794f04/docs/architecture/client-library-behavioral-contract.md#opting-in-to-incomplete-relationship-data),
 `pointGroups`, `pointClouds` and `objects` are all `undefined` when their
 getters refuse. A retrieved empty list is `[]`. The result keeps all five
 output rows in order. MP code 4 still requires complete outputs and reports
