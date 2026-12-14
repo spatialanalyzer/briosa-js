@@ -157,12 +157,9 @@ const bothTargets: readonly Row[] = [
   ],
   [
     'setRelationshipAssociatedData',
-    'input.individualPoints',
-    'individualPoints',
+    'input.relationshipName',
+    'relationshipName',
   ],
-  ['setRelationshipAssociatedData', 'input.pointGroups', 'pointGroups'],
-  ['setRelationshipAssociatedData', 'input.pointClouds', 'pointClouds'],
-  ['setRelationshipAssociatedData', 'input.objects', 'objects'],
   [
     'constructionOperations.constructCrossSectionCloud',
     'input.referenceObject',
@@ -359,9 +356,11 @@ const targetOnly: Readonly<Record<string, readonly Row[]>> = {
     ['extractGeometryFromPointClouds', 'input.geometryType', 'geometryType'],
     [
       'extractGeometryFromPointClouds',
-      'input.boundingPoints',
-      'boundingPoints',
+      'input.relationshipName',
+      'relationshipName',
     ],
+    ['extractGeometryFromPointClouds', 'input.cloudName', 'cloudName'],
+    ['extractGeometryFromPointClouds', 'input.seedPoints', 'seedPoints'],
   ],
 };
 
@@ -427,73 +426,73 @@ function at(value: unknown, path: readonly string[]): unknown {
 
 void test('every input the server requires is required, with no fill-in', async (t) => {
   const { client, transport } = await startedClient();
-  try {
-    const operations = new Map(
-      discover(client).map((operation) => [operation.label, operation]),
-    );
-    for (const [label, path, wirePath] of rows) {
-      await t.test(`${label}: ${path}`, async () => {
-        const operation = operations.get(label);
-        assert.ok(operation !== undefined, `${label} is public`);
-        const [parameterName, ...members] = path.split('.');
-        const leaf = members.at(-1);
-        assert.ok(parameterName !== undefined && leaf !== undefined);
-        const parameters = inputParameters(operation);
-        const index = parameters.findIndex(
-          (parameter) => parameter.name === parameterName,
-        );
-        const parameter = parameters[index];
-        assert.ok(parameter !== undefined, `${label} takes ${parameterName}`);
+  // Stop only after every subtest has finished. Node.js 24.0.0 resolves
+  // t.test() before its subtest runs, so a finally block would stop the
+  // shared client first.
+  t.after(() => client.stop());
+  const operations = new Map(
+    discover(client).map((operation) => [operation.label, operation]),
+  );
+  for (const [label, path, wirePath] of rows) {
+    await t.test(`${label}: ${path}`, async () => {
+      const operation = operations.get(label);
+      assert.ok(operation !== undefined, `${label} is public`);
+      const [parameterName, ...members] = path.split('.');
+      const leaf = members.at(-1);
+      assert.ok(parameterName !== undefined && leaf !== undefined);
+      const parameters = inputParameters(operation);
+      const index = parameters.findIndex(
+        (parameter) => parameter.name === parameterName,
+      );
+      const parameter = parameters[index];
+      assert.ok(parameter !== undefined, `${label} takes ${parameterName}`);
 
-        // Required in the public type, with every container on its path.
-        const optional: string[] = isOptional(parameter) ? [parameterName] : [];
-        let type = checker.getNonNullableType(symbolType(parameter));
-        for (const member of members) {
-          const property = checker.getPropertyOfType(type, member);
-          assert.ok(property !== undefined, `${label} has ${member}`);
-          if (isOptional(property)) optional.push(member);
-          type = checker.getNonNullableType(symbolType(property));
-        }
-        assert.deepEqual(optional, [], 'required in the public type');
+      // Required in the public type, with every container on its path.
+      const optional: string[] = isOptional(parameter) ? [parameterName] : [];
+      let type = checker.getNonNullableType(symbolType(parameter));
+      for (const member of members) {
+        const property = checker.getPropertyOfType(type, member);
+        assert.ok(property !== undefined, `${label} has ${member}`);
+        if (isOptional(property)) optional.push(member);
+        type = checker.getNonNullableType(symbolType(property));
+      }
+      assert.deepEqual(optional, [], 'required in the public type');
 
-        // Omitted, it fails in the client before any call.
-        const argumentIndex = (operation.takesClient ? 1 : 0) + index;
-        const omitted = argumentsFor(operation, client);
-        const container = at(omitted[argumentIndex], members.slice(0, -1));
-        if (typeof container === 'object' && container !== null)
-          delete (container as Record<string, unknown>)[leaf];
-        const before = transport.operations.length;
-        await assert.rejects(
-          () => operation.invoke(omitted),
-          (error: unknown) =>
-            error instanceof TypeError &&
-            error.message.endsWith(`${leaf} is required.`),
-        );
-        assert.equal(transport.operations.length, before, 'no call is made');
+      // Omitted, it fails in the client before any call.
+      const argumentIndex = (operation.takesClient ? 1 : 0) + index;
+      const omitted = argumentsFor(operation, client);
+      const container = at(omitted[argumentIndex], members.slice(0, -1));
+      if (typeof container === 'object' && container !== null)
+        delete (container as Record<string, unknown>)[leaf];
+      const before = transport.operations.length;
+      await assert.rejects(
+        () => operation.invoke(omitted),
+        (error: unknown) =>
+          error instanceof TypeError &&
+          error.message.endsWith(`${leaf} is required.`),
+      );
+      assert.equal(transport.operations.length, before, 'no call is made');
 
-        // Given, it is sent.
-        try {
-          await operation.invoke(argumentsFor(operation, client));
-        } catch (error) {
-          // The scripted response has no outputs to map.
-          if (!(error instanceof BriosaProtocolError)) throw error;
-        }
-        assert.equal(transport.operations.length, before + 1);
-        // The generated input is never a zero value, so a decoded zero value
-        // or empty list means the field was not sent.
-        const sent = at(transport.lastWireRequest(), wirePath.split('.'));
-        assert.ok(
-          sent !== undefined &&
-            sent !== 0 &&
-            sent !== '' &&
-            sent !== false &&
-            !(Array.isArray(sent) && sent.length === 0),
-          `${wirePath} is sent`,
-        );
-      });
-    }
-  } finally {
-    await client.stop();
+      // Given, it is sent.
+      try {
+        await operation.invoke(argumentsFor(operation, client));
+      } catch (error) {
+        // The scripted response has no outputs to map.
+        if (!(error instanceof BriosaProtocolError)) throw error;
+      }
+      assert.equal(transport.operations.length, before + 1);
+      // The generated input is never a zero value, so a decoded zero value
+      // or empty list means the field was not sent.
+      const sent = at(transport.lastWireRequest(), wirePath.split('.'));
+      assert.ok(
+        sent !== undefined &&
+          sent !== 0 &&
+          sent !== '' &&
+          sent !== false &&
+          !(Array.isArray(sent) && sent.length === 0),
+        `${wirePath} is sent`,
+      );
+    });
   }
 });
 

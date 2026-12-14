@@ -121,6 +121,61 @@ function writeExamples(packageRoot) {
   );
 }
 
+// Plain require must load the build that import loads, without a warning.
+function verifyCommonJs() {
+  writeFileSync(
+    join(consumer, 'plain.cjs'),
+    `const assert = require('node:assert/strict');
+const required = require('briosa');
+const client = required.createBriosaClient();
+void client.stop();
+import('briosa').then((imported) => {
+  const names = Object.keys(imported);
+  assert.ok(names.length > 0);
+  assert.deepEqual(Object.keys(required), names);
+  for (const name of names)
+    assert.equal(required[name], imported[name], name);
+});
+`,
+  );
+  run(process.execPath, ['plain.cjs'], consumer, true);
+  writeFileSync(
+    join(consumer, 'compiled.cts'),
+    `import { createBriosaClient, FrameAxis } from 'briosa';
+if (!Object.isFrozen(FrameAxis)) throw new Error('Missing enum values');
+const client = createBriosaClient();
+void client.stop();
+`,
+  );
+  for (const mode of ['NodeNext', 'CommonJS']) {
+    run(
+      process.execPath,
+      [
+        join(root, 'node_modules/typescript/bin/tsc'),
+        '--target',
+        'ES2022',
+        '--module',
+        mode,
+        '--strict',
+        '--skipLibCheck',
+        '--outDir',
+        mode,
+        'compiled.cts',
+      ],
+      consumer,
+    );
+    const output = join(mode, 'compiled.cjs');
+    assert.match(
+      readFileSync(join(consumer, output), 'utf8'),
+      /require\(["']briosa["']\)/,
+    );
+    run(process.execPath, [output], consumer, true);
+  }
+  console.log(
+    'Verified plain and compiled CommonJS on ' + process.version + '.',
+  );
+}
+
 function verifyDynamicImport() {
   writeFileSync(
     join(consumer, 'dynamic.cjs'),
@@ -176,14 +231,20 @@ try {
   );
   assert.equal(installed.name, metadata.name);
   const packageRoot = join(consumer, 'node_modules/briosa');
-  // Keep the published 0.5.x entry points on every supported Node version.
-  assert.equal(installed.engines.node, '>=20.19.0');
+  // Client 0.6 serves one ES module build to import and to require. Its
+  // range admits only Node.js versions that load it without a warning.
+  assert.equal(installed.engines.node, '^20.19.0 || ^22.13.0 || >=23.5.0 <27');
   assert.equal(installed.type, 'module');
   assert.equal(installed.main, './dist/index.js');
   assert.equal(installed.types, './dist/index.d.ts');
   assert.deepEqual(installed.exports, {
-    '.': { types: './dist/index.d.ts', import: './dist/index.js' },
+    '.': {
+      types: './dist/index.d.ts',
+      import: './dist/index.js',
+      default: './dist/index.js',
+    },
   });
+  verifyCommonJs();
   verifyDynamicImport();
   await verifyEnums(packageRoot, installed);
   verifyReadme(packageRoot);
@@ -206,16 +267,16 @@ console.log('Verified short briosa import');
   writeFileSync(join(consumer, 'consumer.ts'), program);
   // A program written against the Client 0.5.0 declarations must still
   // type-check against these: no new required member, nothing removed or
-  // narrowed, and the same constructors.
-  const structural = readFileSync(
-    join(root, 'tests/compat/structural-0.5.0.ts'),
-    'utf8',
-  );
-  assert.ok(structural.includes("from '../../src/index.js'"));
-  writeFileSync(
-    join(consumer, 'structural.ts'),
-    structural.replaceAll("from '../../src/index.js'", "from 'briosa'"),
-  );
+  // narrowed, and the same constructors. So must calls that supply or omit
+  // the inputs Client 0.6 made optional.
+  for (const name of ['structural-0.5.0.ts', 'relationship-lists.ts']) {
+    const source = readFileSync(join(root, 'tests/compat', name), 'utf8');
+    assert.ok(source.includes("from '../../src/index.js'"));
+    writeFileSync(
+      join(consumer, name),
+      source.replaceAll("from '../../src/index.js'", "from 'briosa'"),
+    );
+  }
   for (const exactOptional of [[], ['--exactOptionalPropertyTypes']]) {
     run(
       process.execPath,
@@ -233,7 +294,8 @@ console.log('Verified short briosa import');
         '--skipLibCheck',
         'consumer.ts',
         'examples.ts',
-        'structural.ts',
+        'structural-0.5.0.ts',
+        'relationship-lists.ts',
       ],
       consumer,
     );

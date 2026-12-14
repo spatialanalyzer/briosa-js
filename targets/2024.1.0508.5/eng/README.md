@@ -37,16 +37,26 @@ Run all commands from this exact-target directory. `Test-Conformance.ps1` runs
 headlessly with `Briosa__Desktop__Mode=Disabled` for its child processes and restores
 the caller's prior value. The package consumer check installs the actual local
 package and validates the stable public namespace/import without launching SA.
+It installs with `engine-strict`, checks the installed entry points and
+`engines.node`, and runs a plain `require('briosa')`, CommonJS compiled by
+TypeScript under `NodeNext` and `CommonJS`, a dynamic import, and an ES module
+import. Each must run without a warning, and `require` must return the same
+exports as `import`. CI repeats the check on the lowest supported Node.js
+version of each release line.
 It also type-checks `tests/compat/structural-0.5.0.ts`, a program written
 against the Client 0.5.0 declarations, against the packed declarations, with
 and without `exactOptionalPropertyTypes`; `npm test` checks it against the
-source in both modes.
+source in both modes. `tests/compat/relationship-lists.ts` gets the same
+checks. It supplies and omits the inputs that Client 0.6 made optional.
 
 CI compares the packed declarations with both published packages. Run
 `npm run package:declarations` for 0.5.0 and
 `npm run package:declarations -- --release 0.5.2` for the later additions.
 Each public type must accept the published values and fit existing code. Each
-value must be usable where its published counterpart was. The check downloads
+value must be usable where its published counterpart was. The `widened` list
+in the script names the input properties that Client 0.6 made optional. Such a
+type must match the published one once those properties are supplied, and each
+listed property must have been required and now be optional. The check downloads
 the selected tarball from npm and verifies its SHA-256. For an offline check,
 use `npm run package:declarations -- --release <version> --baseline <tarball>`
 with a cached copy of that release.

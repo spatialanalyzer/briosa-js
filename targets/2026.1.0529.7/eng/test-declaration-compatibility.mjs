@@ -13,6 +13,10 @@
 //   parameters bivariantly inside the type checks above;
 // - a name the candidate no longer exports fails to resolve.
 //
+// The input properties listed in `widened` became optional after the
+// baseline. Each gets its own checks in place of the one it can no longer
+// pass; every other check still applies to its type.
+//
 // Usage: npm run package:declarations [-- --release <version> --baseline <published tarball>]
 // Without --baseline the tarball is downloaded from the npm registry. Either
 // way its SHA-256 must match the pinned release.
@@ -54,6 +58,18 @@ const baselines = new Map([
       sha256:
         '263e5c541aa8b55903cbde81368d6001ee3dc08df367c71632db917ad704b8e9',
     },
+  ],
+]);
+// Input properties that both baselines require and the next minor release
+// lets a caller omit. Code that reads one must now handle undefined, so the
+// type no longer fits the baseline as it stands. It must still fit once
+// these properties are supplied, and nothing else about it may differ.
+const widened = new Map([
+  ['ExtractGeometryFromPointCloudsInput', ['boundingPoints']],
+  ['MakeNewSaReportInput', ['saReportTemplate']],
+  [
+    'SetRelationshipAssociatedDataInput',
+    ['individualPoints', 'pointGroups', 'pointClouds', 'objects'],
   ],
 ]);
 const { values: options } = parseArgs({
@@ -278,22 +294,62 @@ try {
     'An export is neither a type nor a value.',
   );
 
+  for (const name of widened.keys()) {
+    assert.ok(
+      exportsList.some((entry) => entry.name === name && entry.type),
+      `The baseline has no ${name} type to widen.`,
+    );
+  }
+
   // One named check per comparison, so a failure names the export.
   const lines = [
     "import type * as Old from 'briosa-baseline';",
     "import type * as New from 'briosa-candidate';",
     'type Extends<A, B> = [A] extends [B] ? true : false;',
+    'type Not<T extends boolean> = T extends true ? false : true;',
     'type Check<T extends true> = T;',
+    // T as it is for a caller that supplies every property in K.
+    'type Supplied<T, K extends keyof T> = Omit<T, K> & { readonly [P in K]-?: Exclude<T[P], undefined> };',
   ];
   let types = 0;
   let values = 0;
   let methods = 0;
+  let widenings = 0;
   for (const entry of exportsList) {
     if (entry.type) {
+      // Structural assignability alone permits a published optional member
+      // to disappear, breaking consumers that read it.
       lines.push(
+        `export type T_${entry.name}_retains_keys = Check<Extends<keyof Old.${entry.name}, keyof New.${entry.name}>>;`,
         `export type T_${entry.name}_accepts_baseline = Check<Extends<Old.${entry.name}, New.${entry.name}>>;`,
-        `export type T_${entry.name}_fits_baseline = Check<Extends<New.${entry.name}, Old.${entry.name}>>;`,
       );
+      const optional = widened.get(entry.name);
+      if (optional === undefined) {
+        lines.push(
+          `export type T_${entry.name}_fits_baseline = Check<Extends<New.${entry.name}, Old.${entry.name}>>;`,
+        );
+      } else {
+        // With the widened properties supplied, the type must match the
+        // baseline in both directions.
+        const keys = optional.map((key) => JSON.stringify(key)).join(' | ');
+        const supplied = `Supplied<New.${entry.name}, ${keys}>`;
+        lines.push(
+          `export type T_${entry.name}_fits_baseline_when_supplied = Check<Extends<${supplied}, Old.${entry.name}>>;`,
+          `export type T_${entry.name}_supplied_accepts_baseline = Check<Extends<Old.${entry.name}, ${supplied}>>;`,
+        );
+        // Each listed property was required and can now be left out or set
+        // to undefined. A stale entry fails here.
+        for (const key of optional) {
+          const before = `Pick<Old.${entry.name}, ${JSON.stringify(key)}>`;
+          const after = `Pick<New.${entry.name}, ${JSON.stringify(key)}>`;
+          lines.push(
+            `export type T_${entry.name}_${key}_was_required = Check<Not<Extends<{}, ${before}>>>;`,
+            `export type T_${entry.name}_${key}_is_optional = Check<Extends<{}, ${after}>>;`,
+            `export type T_${entry.name}_${key}_accepts_undefined = Check<Extends<{ readonly ${key}: undefined }, ${after}>>;`,
+          );
+          widenings += 1;
+        }
+      }
       types += 1;
     }
     if (entry.value) {
@@ -346,7 +402,7 @@ try {
     }
   }
   console.log(
-    `Verified ${metadata.name}@${metadata.version} against the published ${version} declarations: ${exportsList.length} exports (${types} types, ${values} values) and ${methods} method parameter lists, with and without exactOptionalPropertyTypes.`,
+    `Verified ${metadata.name}@${metadata.version} against the published ${version} declarations: ${exportsList.length} exports (${types} types, ${values} values), ${methods} method parameter lists and ${widenings} input properties made optional, with and without exactOptionalPropertyTypes.`,
   );
 } finally {
   if (dirname(consumer) === resolve(tmpdir())) {

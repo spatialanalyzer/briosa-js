@@ -2946,12 +2946,13 @@ export interface SetPointsToPointsRelationshipAssociatedDataInput {
   readonly ignoreEmptyArguments?: boolean;
 }
 
+/** Supply at least one nonempty list. Omitted categories are left out of the request. */
 export interface SetRelationshipAssociatedDataInput {
   readonly relationshipName: CollectionItemName;
-  readonly individualPoints: Iterable<PointName>;
-  readonly pointGroups: Iterable<CollectionObjectName>;
-  readonly pointClouds: Iterable<CollectionObjectName>;
-  readonly objects: Iterable<CollectionObjectName>;
+  readonly individualPoints?: Iterable<PointName> | undefined;
+  readonly pointGroups?: Iterable<CollectionObjectName> | undefined;
+  readonly pointClouds?: Iterable<CollectionObjectName> | undefined;
+  readonly objects?: Iterable<CollectionObjectName> | undefined;
   readonly ignoreEmptyArguments?: boolean;
 }
 
@@ -7196,6 +7197,20 @@ export async function setPointsToPointsRelationshipAssociatedData(
     [],
   ) as void;
 }
+function optionalReferenceList(
+  name: string,
+  kind: 'pointName' | 'collectionObjectName',
+  values: Iterable<PointName | CollectionObjectName> | undefined,
+): unknown {
+  if (values === null) throw new TypeError(`${name} cannot be null.`);
+  return values === undefined
+    ? undefined
+    : toWireOperationValue(
+        listWrapperOperationValue(getOperationValueSchema(kind)),
+        values,
+      );
+}
+
 export async function setRelationshipAssociatedData(
   briosa: BriosaClient,
   input: SetRelationshipAssociatedDataInput,
@@ -7210,27 +7225,25 @@ export async function setRelationshipAssociatedData(
           getOperationValueSchema('collectionItemName'),
           requireOperationInput(input.relationshipName, 'relationshipName'),
         ),
-        individualPoints: toWireOperationValue(
-          listWrapperOperationValue(getOperationValueSchema('pointName')),
-          requireOperationInput(input.individualPoints, 'individualPoints'),
+        individualPoints: optionalReferenceList(
+          'individualPoints',
+          'pointName',
+          input.individualPoints,
         ),
-        pointGroups: toWireOperationValue(
-          listWrapperOperationValue(
-            getOperationValueSchema('collectionObjectName'),
-          ),
-          requireOperationInput(input.pointGroups, 'pointGroups'),
+        pointGroups: optionalReferenceList(
+          'pointGroups',
+          'collectionObjectName',
+          input.pointGroups,
         ),
-        pointClouds: toWireOperationValue(
-          listWrapperOperationValue(
-            getOperationValueSchema('collectionObjectName'),
-          ),
-          requireOperationInput(input.pointClouds, 'pointClouds'),
+        pointClouds: optionalReferenceList(
+          'pointClouds',
+          'collectionObjectName',
+          input.pointClouds,
         ),
-        objects: toWireOperationValue(
-          listWrapperOperationValue(
-            getOperationValueSchema('collectionObjectName'),
-          ),
-          requireOperationInput(input.objects, 'objects'),
+        objects: optionalReferenceList(
+          'objects',
+          'collectionObjectName',
+          input.objects,
         ),
         ignoreEmptyArguments: toWireOperationValue(
           operationScalarSchemas.boolean,

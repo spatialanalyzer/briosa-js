@@ -9,11 +9,13 @@ The package does not include SpatialAnalyzer, the SA SDK, or a license. It
 targets SpatialAnalyzer `2024.1.0508.5` exactly. The complete protocol identity
 is pinned in [`protocol.lock.json`](protocol.lock.json).
 
-Use Node.js 20.19 or later. Client 0.5.x uses ES module imports. From a
-CommonJS application, use `await import('briosa')` inside an async function.
-Synchronous `require('briosa')` is unsupported, even if TypeScript accepts
-the import. Public enum values are available as frozen objects, such as
-`FrameAxis.x` and `BriosaLogLevel.debug`.
+Client 0.6.0, the next minor release, supports Node.js
+`^20.19.0 || ^22.13.0 || >=23.5.0 <27`. ES module imports and CommonJS
+`require('briosa')` load the same build. Client 0.5.x supports Node.js 20.19
+or later with ES module imports only. Read
+[Changes in Client 0.6.0](#changes-in-client-060) before you upgrade. Public
+enum values are available as frozen objects, such as `FrameAxis.x` and
+`BriosaLogLevel.debug`.
 
 ## Package Identity
 
@@ -101,6 +103,86 @@ The client retains lifecycle generations and supplies RPC guards automatically.
 Typed lifecycle failures, compatibility failures, caller cancellation,
 ambiguous MP completion, and replay guidance remain distinct. The client never
 automatically replays an MP operation.
+
+## Changes in Client 0.6.0
+
+Client 0.6.0 is the next minor release. Client 0.5.x keeps its published
+behavior, which is described below where the two differ.
+
+### Node.js versions and CommonJS
+
+Client 0.6.0 sets `engines.node` to `^20.19.0 || ^22.13.0 || >=23.5.0 <27`:
+
+- 20.19 or later in 20.x
+- 22.13 or later in 22.x
+- 23.5 or later in 23.x
+- 24.x, 25.x, and 26.x
+
+On each of these versions, a CommonJS module can load the client
+synchronously, and Node.js prints no warning:
+
+```js
+const { createBriosaClient } = require('briosa');
+```
+
+`require`, `import`, and `await import('briosa')` load the same ES module
+build, so one process holds one copy of every class and enum.
+
+In a CommonJS file, TypeScript 6.0.3 supports synchronous, typed loading
+with `module` set to `NodeNext` or `CommonJS`, even with
+`verbatimModuleSyntax` on. Use `import briosa = require('briosa');` and
+call `briosa.createBriosaClient()`. With `verbatimModuleSyntax` off, the
+same compiler can also turn a static value import such as
+`import { createBriosaClient } from 'briosa';` into `require`. With it on,
+that ES import fails in CommonJS files. The `Node16` and `Node18` modes
+also reject a static value import from this ES module.
+
+With TypeScript 5.6.3 and `NodeNext`, use `await import('briosa')` inside
+an async function. This compiler rejects the synchronous import above in
+`NodeNext`. For a type-only import, use
+`import type { BriosaClient } from 'briosa' with { 'resolution-mode': 'import' };`.
+Our 5.6.3 check used `skipLibCheck` because the protobuf dependency uses
+generic typed arrays. TypeScript 6.0.3 checked those declarations directly.
+
+Client 0.5.x accepts Node.js 20.19 or later and supports ES module imports
+only. From a CommonJS application, it needs `await import('briosa')` inside an
+async function. Its `require('briosa')` fails with
+`ERR_PACKAGE_PATH_NOT_EXPORTED`, even if TypeScript accepts the import.
+
+**Migrating from 0.5.x.** Code that uses `import` or `await import('briosa')`
+needs no change. Check your Node.js version first. Client 0.6.0 leaves out
+Node.js 21.x, 22.0 through 22.12, 23.0 through 23.4, and 27 or later, all of
+which Client 0.5.x accepts. On 21.x and 22.0, `require` can't load an ES
+module. On 22.12 and 23.0, it loads one with an experimental warning. npm
+warns when it installs Client 0.6.0 on a version outside the range and refuses
+when `engine-strict` is set. Stay on Client 0.5.x until you can move to a
+supported version.
+
+### Optional inputs
+
+You can create a report without a template with
+`await makeNewSaReport(briosa, { newSaReportName })`. Server 0.13.0 already
+accepts this request. A supplied `saReportTemplate` still selects that
+template.
+
+Omitting a relationship list requires the server changes planned for
+Server 0.13.1. Server 0.13.0 requires all four lists. To update only the
+point groups, use
+`await setRelationshipAssociatedData(briosa, { relationshipName, pointGroups: [group] })`.
+Supply at least one of `individualPoints`, `pointGroups`, `pointClouds` and
+`objects`. The server rejects an explicit empty list even when
+`ignoreEmptyArguments` is `true` (the default).
+
+Omit an optional property above or pass `undefined` to leave its field out
+of the request. Passing `null` raises a local `TypeError`.
+Client 0.5.x requires the template and all four lists.
+
+**Migrating from 0.5.x.** Existing calls that supply all these arguments
+still work. TypeScript code that reads these properties must check for
+`undefined` before use. Wrappers and test doubles that implement the public
+functions must also accept the wider inputs. See the
+[shared client behavior](https://github.com/spatialanalyzer/briosa/blob/main/docs/architecture/client-library-behavioral-contract.md#reviewed-fixed-defaults)
+for the rules on required inputs.
 
 ## Client 0.5 and Server 0.10.x
 
