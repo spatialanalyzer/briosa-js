@@ -158,8 +158,10 @@ With TypeScript 5.6.3 and `NodeNext`, use `await import('briosa')` inside
 an async function. This compiler rejects the synchronous import above in
 `NodeNext`. For a type-only import, use
 `import type { BriosaClient } from 'briosa' with { 'resolution-mode': 'import' };`.
-Our 5.6.3 check used `skipLibCheck` because the protobuf dependency uses
-generic typed arrays. TypeScript 6.0.3 checked those declarations directly.
+The `@bufbuild/protobuf` 2.13.0 declarations use generic typed arrays.
+Upgrade to TypeScript 6.0.3 to check those declarations directly. If you
+stay on 5.6.3, set `skipLibCheck` to `true`. This skips type checking of
+all declaration files.
 
 In an ES module file, TypeScript code keeps
 `import { createBriosaClient } from 'briosa';` as with Client 0.5.x.
@@ -207,14 +209,15 @@ so check the relationship afterward when that matters. The server rejects a
 call that supplies none of the four lists.
 
 Servers 0.10.0 through 0.13.0 require all four lists, each with at least one
-entry. With those servers, keep supplying all four as you did with
-Client 0.5.x.
+entry. Supplying all four satisfies the server's list checks. SpatialAnalyzer
+can still reject the update. For example, in a licensed check on this
+target a plane-fit relationship returned MP code 3 with all four lists.
 
 The SpatialAnalyzer 2026.1.0529.7 package also makes `boundingPoints`
 optional in `extractGeometryFromPointClouds`. This target has no such
 operation, so nothing changes here.
 
-The client treats the three ways of leaving a value out differently.
+The client distinguishes omitted properties, null values and empty lists.
 
 | What you pass                         | What the client does                         |
 | ------------------------------------- | -------------------------------------------- |
@@ -226,8 +229,8 @@ Every server from 0.10.0 through 0.13.1 rejects a present, empty list for
 these inputs, even when `ignoreEmptyArguments` is `true` (the default). To
 leave a list out, omit the property.
 
-**Migrating from 0.5.x.** Existing calls that supply all these arguments
-still work with every server listed above. TypeScript code that reads these
+**Migrating from 0.5.x.** Calls that supply all these arguments keep
+sending the same values. TypeScript code that reads these
 properties must check for `undefined` before use. Wrappers and test doubles
 that implement the public functions must also accept the wider inputs. See the
 [shared client behavior](https://github.com/spatialanalyzer/briosa/blob/main/docs/architecture/client-library-behavioral-contract.md#reviewed-fixed-defaults)

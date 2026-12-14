@@ -108,7 +108,8 @@ product guide has the full upgrade notes.
   accepts `import briosa = require('briosa');` with `module` set to
   `NodeNext` or `CommonJS`. With TypeScript 5.6.3 and `NodeNext`, keep
   `await import('briosa')` and add `with { 'resolution-mode': 'import' }` to
-  type-only imports.
+  type-only imports. With `@bufbuild/protobuf` 2.13.0, upgrade to
+  TypeScript 6.0.3 or set `skipLibCheck` to `true` on 5.6.3.
 - **Optional inputs.** You can leave out `saReportTemplate` in
   `makeNewSaReport` with every server from 0.10.0 through 0.13.1. With
   Server 0.13.1 you can leave out up to three of the four lists in
@@ -185,7 +186,7 @@ underlying defect. <https://github.com/dotnet/aspnetcore/pull/70100> Each produc
 Upgrading from Client 0.5.3 to Client 0.6.0 starts with the Node.js check
 under [Changes in Client 0.6.0](#changes-in-client-060). Code that uses
 `import` or `await import('briosa')` needs no change, and calls that already
-supply every input keep working. TypeScript code that reads the newly
+supply every input keep sending the same values. TypeScript code that reads the newly
 optional input properties must check for `undefined`. Wrappers and test
 doubles that implement the public functions must accept the wider inputs.
 
