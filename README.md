@@ -6,12 +6,21 @@ Independent exact-target clients for the [Briosa SpatialAnalyzer bridge](https:/
 
 | SpatialAnalyzer target | Product and development guide | Client version |
 | --- | --- | --- |
-| 2024.1.0508.5 | [SA 2024](https://github.com/spatialanalyzer/briosa-js/blob/main/targets/2024.1.0508.5/README.md) | 0.5.3 |
-| 2026.1.0529.7 | [SA 2026](https://github.com/spatialanalyzer/briosa-js/blob/main/targets/2026.1.0529.7/README.md) | 0.5.3 |
+| 2024.1.0508.5 | [SA 2024](https://github.com/spatialanalyzer/briosa-js/blob/main/targets/2024.1.0508.5/README.md) | 0.6.0 |
+| 2026.1.0529.7 | [SA 2026](https://github.com/spatialanalyzer/briosa-js/blob/main/targets/2026.1.0529.7/README.md) | 0.6.0 |
 
-Choose Client 0.5.3 for your exact SA installation.
-Clients 0.5.0 through 0.5.3 work with Briosa Server 0.10.0, 0.10.1,
-0.10.2, 0.11.0, 0.12.0, and 0.13.0 for the same exact SA release and do not
+Choose Client 0.6.0 for your exact SA installation. Check your Node.js
+version against the table below first, and read
+[Changes in Client 0.6.0](#changes-in-client-060) before you upgrade from
+Client 0.5.x.
+
+| Client | Node.js | Module loading | Briosa Server |
+| --- | --- | --- | --- |
+| 0.6.0 | 20.19 or later in 20.x, 22.13 or later in 22.x, 23.5 or later in 23.x, and 24.x through 26.x | `import`, `await import('briosa')`, and `require('briosa')` | 0.10.0 through 0.13.1 |
+| 0.5.0 through 0.5.3 | 20.19 or later | `import` and `await import('briosa')` | 0.10.0 through 0.13.1 |
+
+Clients 0.5.0 through 0.6.0 work with Briosa Server 0.10.0, 0.10.1, 0.10.2,
+0.11.0, 0.12.0, 0.13.0, and 0.13.1 for the same exact SA release and do not
 work with Server 0.9.x or earlier. Client 0.4.x works with Server 0.9.x, and
 clients 0.4.x and earlier do not work with Server 0.10.0 or later; published
 Client 0.4.0 rejects Server 0.13.0 before launch.
@@ -38,6 +47,15 @@ large response. The underlying [issue #450](https://github.com/spatialanalyzer/b
 remains open with Server 0.13.0. The
 [Server 0.13.0 release notes](https://github.com/spatialanalyzer/briosa/releases/tag/v0.13.0)
 record the checks of the published clients against it.
+
+Server 0.13.1 is a patch release on the 0.13 line and keeps working with
+Clients 0.5.0 through 0.5.3. On both targets it accepts
+`SetRelationshipAssociatedData` with one or more of its four lists. On SA
+2026.1.0529.7 it accepts `ExtractGeometryFromPointClouds` without bounding
+points. Client 0.6.0 makes those inputs optional, so use Server 0.13.1 when
+you leave one of them out. Server 0.13.1 also exits with code 2 for any
+invalid configuration and with code 3 when it cannot bind its endpoint. See the
+[Server 0.13.1 release notes](https://github.com/spatialanalyzer/briosa/releases/tag/v0.13.1).
 
 Starting with Server 0.12.0 (published 2026-12-04), on both targets the server
 reads the connected SpatialAnalyzer version after establishing that the
@@ -71,6 +89,37 @@ Portable checks do not establish licensed runtime validation. Broader licensed
 runtime CI and enterprise Artifactory verification remain outstanding before v1.0
 promotion.
 
+## Changes in Client 0.6.0
+
+Client 0.6.0 follows Client 0.5.3 on both targets and keeps every 0.5.3 fix.
+It pins the same protocol artifact and works with the same servers. Each
+product guide has the full upgrade notes.
+
+- **Node.js.** Client 0.6.0 sets `engines.node` to
+  `^20.19.0 || ^22.13.0 || >=23.5.0 <27`. It leaves out Node.js 21.x, 22.0
+  through 22.12, 23.0 through 23.4, and 27 or later, all of which Client
+  0.5.x accepts. On one of those versions `npm install` prints an
+  `EBADENGINE` warning. With npm's `engine-strict` setting turned on, the
+  install stops with an `EBADENGINE` error. Stay on Client 0.5.3 until you
+  can move to a supported version.
+- **Module loading.** Synchronous `require('briosa')` now loads the same ES
+  module build as `import` and `await import('briosa')`. Existing ES module
+  imports need no change. In a CommonJS TypeScript file, TypeScript 6.0.3
+  accepts `import briosa = require('briosa');` with `module` set to
+  `NodeNext` or `CommonJS`. With TypeScript 5.6.3 and `NodeNext`, keep
+  `await import('briosa')` and add `with { 'resolution-mode': 'import' }` to
+  type-only imports.
+- **Optional inputs.** You can leave out `saReportTemplate` in
+  `makeNewSaReport` with every server from 0.10.0 through 0.13.1. With
+  Server 0.13.1 you can leave out up to three of the four lists in
+  `setRelationshipAssociatedData` and, on SA 2026.1.0529.7 only,
+  `boundingPoints` in `extractGeometryFromPointClouds`. Servers 0.10.0
+  through 0.13.0 still require all four lists and the bounding points.
+- **Absent, null and empty values.** An absent or `undefined` property
+  leaves the field out of the request. `null` raises a local `TypeError`.
+  An empty list is sent as present and empty, and every server from 0.10.0
+  through 0.13.1 rejects it for these inputs.
+
 ## Changes in Client 0.5.3
 
 Use Node.js 20.19 or later. Existing ES module imports keep working.
@@ -91,7 +140,7 @@ function. Synchronous `require('briosa')` remains unsupported in 0.5.x.
 Select one target through an npm alias:
 
 ```sh
-npm install briosa@npm:@spatialanalyzer/briosa-2024.1.0508.5@0.5.3
+npm install briosa@npm:@spatialanalyzer/briosa-2024.1.0508.5@0.6.0
 ```
 
 ```ts
@@ -102,8 +151,8 @@ For SA 2026, replace only the target in the installation command with
 `2026.1.0529.7`. The published distribution keeps its target-qualified name.
 
 Upgrading from Client 0.4.0 to Client 0.5.0 requires application changes; use
-Briosa Server 0.10.0, 0.10.1, 0.10.2, 0.11.0, 0.12.0, or 0.13.0 with the new
-client. The
+Briosa Server 0.10.0, 0.10.1, 0.10.2, 0.11.0, 0.12.0, 0.13.0, or 0.13.1 with
+the new client. The
 breaking changes, including the request
 defaults and argument rules that changed, the removed operations, partial
 success, and the new discovery fields, are described in the
@@ -132,6 +181,13 @@ leaves room for the largest response the client accepts, including its
 five-byte gRPC prefix. Concurrent responses share connection credit and can
 still have to wait. The server needs a patched ASP.NET Core runtime to fix the
 underlying defect. <https://github.com/dotnet/aspnetcore/pull/70100> Each product guide describes the change.
+
+Upgrading from Client 0.5.3 to Client 0.6.0 starts with the Node.js check
+under [Changes in Client 0.6.0](#changes-in-client-060). Code that uses
+`import` or `await import('briosa')` needs no change, and calls that already
+supply every input keep working. TypeScript code that reads the newly
+optional input properties must check for `undefined`. Wrappers and test
+doubles that implement the public functions must accept the wider inputs.
 
 The default `startupTimeoutMs` is 120000 (two minutes) instead of 30000 in both
 products. It is sized from the server's default lifecycle bounds; see
