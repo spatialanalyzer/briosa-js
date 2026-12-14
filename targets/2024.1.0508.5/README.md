@@ -314,6 +314,15 @@ new value below reports "not available".
   }
   ```
 
+  With Server 0.10.2 or later, the development client also identifies denials
+  caused by a caller restriction. Check `policyDenial.callerRule` for
+  `'callerProfile'` with `callerAdmissionProfile` or `'callerFlag'` with
+  `callerDeniedFlag`. The latter uses the same risk flag names as `deniedFlag`,
+  including `'unknown'` for unfamiliar names. For these denials, `rule` stays
+  `'unknown'` for compatibility. The server's `admissionProfile` and `deniedFlag`
+  remain separate, and `requestOptionField` still identifies any triggering
+  option. The client reads these details without sending a restriction.
+
 - **Discovery.** A denied capability in
   `listCapabilities({ includeDenied: true })` carries the same `policyDenial`.
   Each capability's `requestOptions` lists the request fields that turn on

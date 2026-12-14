@@ -37,6 +37,7 @@ export {
   type BriosaOperationRequestOption,
   type BriosaServerSnapshot,
   type BriosaStartOptions,
+  CallerPolicyDenialRule,
   ConfiguredSpatialAnalyzerInteractionMode,
   ExecutionDisposition,
   LifecycleRecoveryGuidance,
