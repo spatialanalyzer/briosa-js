@@ -1,5 +1,12 @@
 // Compile the public input types with exactOptionalPropertyTypes on and off.
 import {
+  getRelationshipAssociatedData,
+  getRelationshipAssociatedDataWithOutputs,
+  type BriosaCallOptions,
+  type CollectionItemName,
+  type OutputRetrievalDetails,
+  type RelationshipAssociatedData,
+  type RelationshipAssociatedDataWithOutputs,
   makeNewSaReport,
   setRelationshipAssociatedData,
   type BriosaClient,
@@ -10,6 +17,59 @@ import {
 declare const client: BriosaClient;
 declare const full: Required<SetRelationshipAssociatedDataInput>;
 const { relationshipName, pointGroups } = full;
+
+// A 0.5.x wrapper and a strict test double still implement the whole function.
+type StrictRead = (
+  client: BriosaClient,
+  input: { readonly relationshipName: CollectionItemName },
+  options?: BriosaCallOptions,
+) => Promise<RelationshipAssociatedData>;
+const wrapper: StrictRead = getRelationshipAssociatedData;
+declare const strictDouble: StrictRead;
+const double: typeof getRelationshipAssociatedData = strictDouble;
+declare const options: BriosaCallOptions;
+const readInput = { relationshipName };
+void wrapper(client, readInput, options);
+void double(client, readInput);
+const strict: Promise<RelationshipAssociatedData> =
+  getRelationshipAssociatedData(
+    client,
+    { ...readInput, allowPartialResults: false },
+    options,
+  );
+void strict;
+void getRelationshipAssociatedData(client, {
+  ...readInput,
+  allowPartialResults: undefined,
+});
+const opted: Promise<RelationshipAssociatedDataWithOutputs> =
+  getRelationshipAssociatedDataWithOutputs(
+    client,
+    { ...readInput, allowPartialResults: true },
+    {
+      signal: new AbortController().signal,
+      onMpCompletion: (completion) => completion.mpResultCode,
+    },
+  );
+void opted.then((result) => {
+  const rows: readonly OutputRetrievalDetails[] = result.outputRetrievals;
+  void rows;
+  // @ts-expect-error Refused groups are unavailable, not an empty array.
+  return result.pointGroups.length;
+});
+void getRelationshipAssociatedData(client, {
+  ...readInput,
+  // @ts-expect-error Existing reads can only request complete results.
+  allowPartialResults: true,
+});
+// @ts-expect-error An ordinary input cannot opt in.
+void getRelationshipAssociatedDataWithOutputs(client, readInput, options);
+void getRelationshipAssociatedDataWithOutputs(client, {
+  ...readInput,
+  // @ts-expect-error The opted-in API requires literal true.
+  allowPartialResults: false,
+});
+
 const update: SetRelationshipAssociatedDataInput = {
   relationshipName,
   pointGroups,

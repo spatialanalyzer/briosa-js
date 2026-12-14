@@ -184,6 +184,41 @@ functions must also accept the wider inputs. See the
 [shared client behavior](https://github.com/spatialanalyzer/briosa/blob/main/docs/architecture/client-library-behavioral-contract.md#reviewed-fixed-defaults)
 for the rules on required inputs.
 
+### Reading relationship data
+
+`getRelationshipAssociatedData` stays strict. Omit `allowPartialResults` or
+pass `false` in the request to require all five outputs. If you can use
+the type and points alone, opt in for one call with Client 0.6.0 and the
+planned Server 0.14.0.
+
+```ts
+import { getRelationshipAssociatedDataWithOutputs } from 'briosa';
+
+const data = await getRelationshipAssociatedDataWithOutputs(briosa, {
+  relationshipName: {
+    collectionName: 'C',
+    itemName: 'Plane Fit',
+    itemType: 'relationship',
+  },
+  allowPartialResults: true,
+});
+if (data.pointGroups === undefined) {
+  for (const row of data.outputRetrievals) {
+    if (row.state === 'failed') console.warn(row.fieldName, row.diagnosticCode);
+  }
+} else {
+  console.log(data.pointGroups.length);
+}
+```
+
+In the [reviewed MP code 2 case](https://github.com/spatialanalyzer/briosa/blob/main/docs/architecture/client-library-behavioral-contract.md#opting-in-to-incomplete-relationship-data),
+`pointGroups`, `pointClouds` and `objects` are all `undefined` when their
+getters refuse. A retrieved empty list is `[]`. The result keeps all five
+output rows in order. MP code 4 still requires complete outputs and reports
+`partialSuccess` to `onMpCompletion`. Strict reads and older servers that
+ignore the option can return a `BriosaOperationError` with kind
+`outputRetrievalFailure`. The client never retries or makes a fallback read.
+
 ## Client 0.5 and Server 0.10.x
 
 Clients 0.5.0 through 0.5.3 work with Briosa

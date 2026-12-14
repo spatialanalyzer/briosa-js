@@ -12,6 +12,7 @@ import { pathToFileURL } from 'node:url';
 import ts from 'typescript';
 
 import * as briosaPackage from '../src/index.js';
+import { OutputRetrievalState } from '../src/generated/protocol/briosa/operation_outcomes.js';
 import { briosaProtocolIdentity } from '../src/generated/protocolIdentity.js';
 import type { OperationCodec } from '../src/transport.js';
 import {
@@ -52,6 +53,13 @@ function conformanceProblems(
   depth = 0,
 ): string[] {
   if (depth > 12) return [`${path}: nesting too deep`];
+  if (value === null) {
+    return type.flags & ts.TypeFlags.Null ||
+      (type.isUnion() &&
+        type.types.some((member) => member.flags & ts.TypeFlags.Null))
+      ? []
+      : [`${path}: unexpected null`];
+  }
   if (value === undefined) {
     return type.flags & (ts.TypeFlags.Undefined | ts.TypeFlags.Void) ||
       (type.isUnion() &&
@@ -173,7 +181,20 @@ async function fullyPopulatedResponse(
   ) as Record<string, unknown>;
   // Every field is set; the execution details are a valid success (C1).
   assert.ok('execution' in value, `${service}/${rpc} carries its execution`);
-  value.execution = succeeded();
+  const execution = succeeded();
+  if (rpc === 'GetRelationshipAssociatedData') {
+    execution.outputRetrievals = [
+      'relationship_type',
+      'individual_points',
+      'point_groups',
+      'point_clouds',
+      'objects',
+    ].map((fieldName) => ({
+      fieldName,
+      state: OutputRetrievalState.OUTPUT_RETRIEVAL_STATE_RETRIEVED,
+    }));
+  }
+  value.execution = execution;
   // Decode the encoded message, exactly as the transport would.
   return codec.decode(codec.encode(codec.fromPartial(value)).finish());
 }
@@ -325,11 +346,15 @@ void test('every operation maps a fully populated response without error', async
   });
   try {
     const operations = discover(client);
+    const expected =
+      expectedOperations[briosaProtocolIdentity.spatialAnalyzerTarget]!;
+    // Two typed entry points share the one relationship read.
     assert.equal(
       operations.length,
-      expectedOperations[briosaProtocolIdentity.spatialAnalyzerTarget],
-      'every public operation is covered',
+      expected + 1,
+      'every public entry point is covered',
     );
+    const relationshipReaders: string[] = [];
     const failures: string[] = [];
     const rpcs = new Set<string>();
     for (const operation of operations) {
@@ -356,12 +381,20 @@ void test('every operation maps a fully populated response without error', async
       if (after !== before + 1)
         failures.push(`${operation.label}: made ${after - before} calls`);
       const sent = transport.operations.at(-1);
-      if (sent !== undefined && operation.label !== 'getWorkingDirectory')
-        rpcs.add(`${sent.service}/${sent.rpc}`);
+      if (sent !== undefined && operation.label !== 'getWorkingDirectory') {
+        const rpc = `${sent.service}/${sent.rpc}`;
+        rpcs.add(rpc);
+        if (rpc === 'RelationshipOperations/GetRelationshipAssociatedData')
+          relationshipReaders.push(operation.label);
+      }
     }
     assert.deepEqual(failures, []);
-    // One facade per RPC.
-    assert.equal(rpcs.size, operations.length - 1);
+    assert.deepEqual(relationshipReaders.sort(), [
+      'getRelationshipAssociatedData',
+      'getRelationshipAssociatedDataWithOutputs',
+    ]);
+    // All original RPCs, excluding the separately recorded working directory.
+    assert.equal(rpcs.size, expected - 1);
   } finally {
     await client.stop();
   }
