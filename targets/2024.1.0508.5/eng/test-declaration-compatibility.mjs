@@ -59,12 +59,18 @@ const baselines = new Map([
         '457b7592027d613c2d28657bdbcf33b51352a3d8d7e528034c7d364b4551a848',
     },
   ],
+  [
+    '0.6.0',
+    {
+      exports: 1778,
+      sha256:
+        'b6a7a46a37285d042279f9d246da51f784e5842da52086024e570d8f34397f47',
+    },
+  ],
 ]);
-// Input properties that both baselines require and the next minor release
-// lets a caller omit. Code that reads one must now handle undefined, so the
-// type no longer fits the baseline as it stands. It must still fit once
-// these properties are supplied, and nothing else about it may differ.
-const widened = new Map([
+// The 0.5.x baselines required these inputs. Against 0.6.0,
+// check both directions of assignability for every type.
+const widenedIn060 = new Map([
   ['MakeNewSaReportInput', ['saReportTemplate']],
   [
     'SetRelationshipAssociatedDataInput',
@@ -79,6 +85,7 @@ const { values: options } = parseArgs({
 });
 const version = options.release;
 const baseline = baselines.get(version);
+const widened = version === '0.6.0' ? new Map() : widenedIn060;
 assert.ok(baseline, 'Unknown declaration baseline.');
 const npm = process.env.npm_execpath;
 if (!npm) throw new Error('Run through npm run package:declarations.');

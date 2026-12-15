@@ -467,11 +467,13 @@ export interface PointName {
   targetName?: string | undefined;
 }
 
+/** Requests require a nonblank collection name and an explicit instrument ID. */
 export interface CollectionInstrumentId {
   collectionName?: string | undefined;
   instrumentId?: number | undefined;
 }
 
+/** Requests require a nonblank collection name and an explicit machine ID. */
 export interface CollectionMachineId {
   collectionName?: string | undefined;
   machineId?: number | undefined;
@@ -505,6 +507,7 @@ export interface VectorName {
   name?: string | undefined;
 }
 
+/** Supply all three coordinates in a request, including any that are zero. */
 export interface Vector {
   x?: number | undefined;
   y?: number | undefined;
@@ -515,6 +518,7 @@ export interface Transform {
   values?: number[] | undefined;
 }
 
+/** Requests require a transform and an explicit scale factor. Send 1 for unit scale. */
 export interface WorldTransform {
   transform?: Transform | undefined;
   scaleFactor?: number | undefined;

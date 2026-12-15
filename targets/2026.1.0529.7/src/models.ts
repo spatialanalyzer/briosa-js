@@ -429,8 +429,8 @@ export type OperationAdmission =
 /**
  * The step of the active admission policy that denied a call or an operation.
  * Each names the same step as the `OperationAdmission` value of the same name:
- * `profile` and `deniedProfile`, `flag` and `deniedFlag`, and so on. `unknown` is
- * a step that a later server release added.
+ * `profile` and `deniedProfile`, `flag` and `deniedFlag`, and so on. `unknown`
+ * covers unrecognized rules and caller restrictions (see `callerRule`).
  */
 export const PolicyDenialRule = Object.freeze({
   unspecified: 'unspecified',
@@ -443,6 +443,14 @@ export const PolicyDenialRule = Object.freeze({
 } as const);
 export type PolicyDenialRule =
   (typeof PolicyDenialRule)[keyof typeof PolicyDenialRule];
+
+/** The caller restriction that denied a call with Server 0.10.2 or later. */
+export const CallerPolicyDenialRule = Object.freeze({
+  callerProfile: 'callerProfile',
+  callerFlag: 'callerFlag',
+} as const);
+export type CallerPolicyDenialRule =
+  (typeof CallerPolicyDenialRule)[keyof typeof CallerPolicyDenialRule];
 
 /**
  * Value-free detail of a policy denial, with Server 0.10.1 and later. It is
@@ -457,8 +465,14 @@ export interface PolicyDenialDetails {
    * flag that this client does not know, and null when the server named none.
    */
   readonly deniedFlag: OperationRiskFlag | null;
-  /** For a `profile` denial, the active admission profile; otherwise null. */
+  /** For a `profile` denial, the server's active admission profile. */
   readonly admissionProfile: string | null;
+  /** Present for a recognized caller restriction. The original `rule` stays `unknown`. */
+  readonly callerRule?: CallerPolicyDenialRule;
+  /** The caller's profile, when supplied in the denial. */
+  readonly callerAdmissionProfile?: string;
+  /** The flag denied by the caller, when supplied. Unrecognized names map to `unknown`. */
+  readonly callerDeniedFlag?: OperationRiskFlag;
   /**
    * The protobuf field name of the request option that the server attributed
    * the denial to, such as `show_results_dialog`, never a request value. Null

@@ -119,7 +119,7 @@ export interface HideObjectsResult {
 }
 
 export interface HighlightObjectsRequest {
-  /** An empty selection clears all highlights. */
+  /** To clear all object highlights, send no names and omit high_light_objects or set it to false. */
   objectNames?: CollectionObjectName[] | undefined;
   highLightObjects?: boolean | undefined;
 }
@@ -139,7 +139,7 @@ export interface HighlightPointResult {
 }
 
 export interface HighlightRelationshipsRequest {
-  /** An empty selection clears all highlights. */
+  /** To clear all relationship highlights, send no names and omit high_light_relationships or set it to false. */
   relationships?: CollectionItemName[] | undefined;
   highLightRelationships?: boolean | undefined;
 }

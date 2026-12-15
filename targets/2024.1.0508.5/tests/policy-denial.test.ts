@@ -11,8 +11,10 @@ import { Metadata, status, type ServiceError } from '@grpc/grpc-js';
 import {
   BriosaOperationError,
   BriosaTransportError,
+  CallerPolicyDenialRule,
   getWorkingDirectory,
   type PolicyDenialDetails,
+  PolicyDenialRule as PublicPolicyDenialRule,
 } from '../src/index.js';
 import { mapServiceError } from '../src/errors.js';
 import {
@@ -95,7 +97,25 @@ function failure(error: BriosaOperationError): readonly unknown[] {
 
 const server0100Failure = failure(mapped(deniedCall()));
 
-void test('Server 0.10.0: a policy denial without detail is unchanged and has none', () => {
+void test('caller rules have their own frozen vocabulary', () => {
+  assert.deepEqual(PublicPolicyDenialRule, {
+    unspecified: 'unspecified',
+    profile: 'profile',
+    flag: 'flag',
+    override: 'override',
+    exclusive: 'exclusive',
+    unreviewed: 'unreviewed',
+    unknown: 'unknown',
+  });
+  assert.ok(Object.isFrozen(PublicPolicyDenialRule));
+  assert.deepEqual(CallerPolicyDenialRule, {
+    callerProfile: 'callerProfile',
+    callerFlag: 'callerFlag',
+  });
+  assert.ok(Object.isFrozen(CallerPolicyDenialRule));
+});
+
+void test('a policy denial without detail is unchanged and has none', () => {
   const error = mapped(deniedCall());
   assert.equal(error.policyDenial, null);
   assert.deepEqual(server0100Failure, [
@@ -187,6 +207,81 @@ const ruleCases: readonly {
       rule: 'unreviewed',
       deniedFlag: null,
       admissionProfile: null,
+      requestOptionField: null,
+    },
+  },
+  {
+    name: 'a caller profile is separate from the server profile',
+    wire: {
+      rule: PolicyDenialRule.POLICY_DENIAL_RULE_CALLER_PROFILE,
+      callerAdmissionProfile: 'read-only',
+    },
+    expected: {
+      rule: 'unknown',
+      callerRule: 'callerProfile',
+      callerAdmissionProfile: 'read-only',
+      deniedFlag: null,
+      admissionProfile: null,
+      requestOptionField: null,
+    },
+  },
+  {
+    name: 'a caller flag names the risk and the triggering request option',
+    wire: {
+      rule: PolicyDenialRule.POLICY_DENIAL_RULE_CALLER_FLAG,
+      callerDeniedFlag: 'interactive_ui',
+      requestOptionField: 'show_results_dialog',
+    },
+    expected: {
+      rule: 'unknown',
+      callerRule: 'callerFlag',
+      callerDeniedFlag: 'interactiveUi',
+      deniedFlag: null,
+      admissionProfile: null,
+      requestOptionField: 'show_results_dialog',
+    },
+  },
+  {
+    name: 'an unfamiliar caller flag preserves the caller rule',
+    wire: {
+      rule: PolicyDenialRule.POLICY_DENIAL_RULE_CALLER_FLAG,
+      callerDeniedFlag: 'quantum_flux',
+    },
+    expected: {
+      rule: 'unknown',
+      callerRule: 'callerFlag',
+      callerDeniedFlag: 'unknown',
+      deniedFlag: null,
+      admissionProfile: null,
+      requestOptionField: null,
+    },
+  },
+  {
+    name: 'a caller rule without a flag leaves the flag absent',
+    wire: { rule: PolicyDenialRule.POLICY_DENIAL_RULE_CALLER_FLAG },
+    expected: {
+      rule: 'unknown',
+      callerRule: 'callerFlag',
+      deniedFlag: null,
+      admissionProfile: null,
+      requestOptionField: null,
+    },
+  },
+  {
+    name: 'an unknown rule keeps independent server and caller fields',
+    wire: {
+      rule: 98 as PolicyDenialRule,
+      deniedFlag: 'filesystem_write',
+      admissionProfile: 'standard',
+      callerDeniedFlag: 'interactive_ui',
+      callerAdmissionProfile: '',
+    },
+    expected: {
+      rule: 'unknown',
+      deniedFlag: 'filesystemWrite',
+      admissionProfile: 'standard',
+      callerDeniedFlag: 'interactiveUi',
+      callerAdmissionProfile: '',
       requestOptionField: null,
     },
   },
@@ -642,7 +737,7 @@ void test('the client never pre-validates a request from its request options', a
   }
 });
 
-void test('Server 0.10.0 discovery has no denial detail and no request options', async () => {
+void test('discovery preserves absent denial detail and request options', async () => {
   const { client } = await startedClient();
   try {
     const [operation] = (await client.getServerSnapshot()).operations;

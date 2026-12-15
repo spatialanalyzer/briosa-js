@@ -1,6 +1,8 @@
 // Drafted mechanically from the approved Briosa documentation contract.
+import { BinaryReader } from '@bufbuild/protobuf/wire';
 import { invokeClientOperation, type BriosaClient } from './client.js';
-import type { BriosaCallOptions } from './models.js';
+import { BriosaProtocolError, mapMpExecution } from './errors.js';
+import type { BriosaCallOptions, OutputRetrievalDetails } from './models.js';
 import {
   getOperationValueSchema,
   listWrapperOperationValue,
@@ -2917,6 +2919,14 @@ export interface GetPointsToPointsRelationshipAssociatedDataInput {
 
 export interface GetRelationshipAssociatedDataInput {
   readonly relationshipName: CollectionItemName;
+  /** Omit or pass false to require all outputs. */
+  readonly allowPartialResults?: false | undefined;
+}
+
+export interface GetRelationshipAssociatedDataWithOutputsInput {
+  readonly relationshipName: CollectionItemName;
+  /** Affects this reply only. This is not an MP argument. */
+  readonly allowPartialResults: true;
 }
 
 export interface GetRelationshipStatusInput {
@@ -6254,6 +6264,85 @@ export async function getRelationshipAssociatedData(
   input: GetRelationshipAssociatedDataInput,
   options: BriosaCallOptions = {},
 ): Promise<RelationshipAssociatedData> {
+  const allowPartialResults = input?.allowPartialResults;
+  if (allowPartialResults !== undefined && allowPartialResults !== false)
+    throw new TypeError(
+      'Use getRelationshipAssociatedDataWithOutputs to allow partial results.',
+    );
+  const { data } = await readRelationshipAssociatedData(
+    briosa,
+    input,
+    options,
+    allowPartialResults,
+  );
+  return data;
+}
+
+/** Refused lists are undefined. Retrieved lists can be empty. */
+export interface RelationshipAssociatedDataWithOutputs {
+  readonly relationshipType: string;
+  readonly individualPoints: readonly PointName[];
+  readonly pointGroups: readonly CollectionObjectName[] | undefined;
+  readonly pointClouds: readonly CollectionObjectName[] | undefined;
+  readonly objects: readonly CollectionObjectName[] | undefined;
+  readonly outputRetrievals: readonly OutputRetrievalDetails[];
+}
+
+/** Opt in to the reviewed three-list refusal for this read only. */
+export async function getRelationshipAssociatedDataWithOutputs(
+  briosa: BriosaClient,
+  input: GetRelationshipAssociatedDataWithOutputsInput,
+  options: BriosaCallOptions = {},
+): Promise<RelationshipAssociatedDataWithOutputs> {
+  if (input?.allowPartialResults !== true)
+    throw new TypeError('allowPartialResults must be true.');
+  const { data, outputRetrievals, incomplete } =
+    await readRelationshipAssociatedData(briosa, input, options, true);
+  return {
+    ...data,
+    pointGroups: incomplete ? undefined : data.pointGroups,
+    pointClouds: incomplete ? undefined : data.pointClouds,
+    objects: incomplete ? undefined : data.objects,
+    outputRetrievals,
+  };
+}
+
+// A leading U+FEFF is part of a protobuf string, not a file signature.
+// Keep it in opted-in replies so the blank-name check sees the server's value.
+const relationshipReadResult =
+  RelationshipOperationsProtocol.GetRelationshipAssociatedDataResult;
+const optedInRelationshipResult = {
+  encode: (
+    message: RelationshipOperationsProtocol.GetRelationshipAssociatedDataResult,
+  ) => relationshipReadResult.encode(message),
+  decode(bytes: Uint8Array) {
+    const decoder = new TextDecoder('utf-8', { ignoreBOM: true, fatal: true });
+    try {
+      return relationshipReadResult.decode(
+        new BinaryReader(bytes, (value) => decoder.decode(value)),
+      );
+    } catch {
+      throw new BriosaProtocolError('relationship-outputs-invalid');
+    }
+  },
+};
+
+const relationshipOutputNames = [
+  'relationship_type',
+  'individual_points',
+  'point_groups',
+  'point_clouds',
+  'objects',
+] as const;
+
+async function readRelationshipAssociatedData(
+  briosa: BriosaClient,
+  input:
+    | GetRelationshipAssociatedDataInput
+    | GetRelationshipAssociatedDataWithOutputsInput,
+  options: BriosaCallOptions,
+  allowPartialResults: boolean | undefined,
+) {
   if (typeof input !== 'object' || input === null)
     throw new TypeError('input is required.');
   const request =
@@ -6263,6 +6352,7 @@ export async function getRelationshipAssociatedData(
           getOperationValueSchema('collectionItemName'),
           requireOperationInput(input.relationshipName, 'relationshipName'),
         ),
+        allowPartialResults,
       } as never,
     );
   const response = await invokeClientOperation(
@@ -6271,17 +6361,53 @@ export async function getRelationshipAssociatedData(
     'GetRelationshipAssociatedData',
     request,
     RelationshipOperationsProtocol.GetRelationshipAssociatedDataRequest,
-    RelationshipOperationsProtocol.GetRelationshipAssociatedDataResult,
+    allowPartialResults ? optedInRelationshipResult : relationshipReadResult,
     options,
   );
-  return mapOperationResponse(response as Readonly<Record<string, unknown>>, [
-    [
-      'associatedData',
-      getOperationValueSchema('relationshipAssociatedData'),
-      'relationshipType',
-    ],
-  ]) as RelationshipAssociatedData;
+  const data = mapOperationResponse(
+    { associatedData: response.associatedData },
+    [['associatedData', getOperationValueSchema('relationshipAssociatedData')]],
+  ) as RelationshipAssociatedData;
+  // invokeClientOperation already checked the MP state/code pair and notified the observer.
+  const { mpResultCode, outputRetrievals } = mapMpExecution(
+    response.execution!,
+  );
+  if (
+    outputRetrievals.length !== relationshipOutputNames.length ||
+    !relationshipOutputNames.every(
+      (name, index) => outputRetrievals[index]?.fieldName === name,
+    )
+  )
+    throw new BriosaProtocolError('relationship-outputs-invalid');
+
+  const retrieved = (row: OutputRetrievalDetails) =>
+    row.state === 'retrieved' && row.diagnosticCode === null;
+  if (outputRetrievals.every(retrieved))
+    return { data, outputRetrievals, incomplete: false };
+
+  const refused = (row: OutputRetrievalDetails) =>
+    row.state === 'failed' &&
+    row.diagnosticCode === 'sdk-output-getter-refused';
+  // Match the server's Unicode White_Space test. JavaScript trim() differs
+  // for the next-line character and byte order mark.
+  const nonblank = (value: string) => /\P{White_Space}/u.test(value);
+  if (
+    allowPartialResults === true &&
+    mpResultCode === 2 &&
+    nonblank(data.relationshipType) &&
+    data.individualPoints.length > 0 &&
+    data.individualPoints.every((point) => nonblank(point.targetName)) &&
+    data.pointGroups.length === 0 &&
+    data.pointClouds.length === 0 &&
+    data.objects.length === 0 &&
+    outputRetrievals.slice(0, 2).every(retrieved) &&
+    outputRetrievals.slice(2).every(refused)
+  )
+    return { data, outputRetrievals, incomplete: true };
+
+  throw new BriosaProtocolError('relationship-outputs-invalid');
 }
+
 export async function getRelationshipStatus(
   briosa: BriosaClient,
   input: GetRelationshipStatusInput,

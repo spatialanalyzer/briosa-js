@@ -6,7 +6,10 @@ import type {
   OperationCapability as WireOperationCapability,
   OperationRequestOption as WireOperationRequestOption,
 } from './generated/protocol/briosa/discovery.js';
-import type { PolicyDenialDetails as WirePolicyDenialDetails } from './generated/protocol/briosa/operation_outcomes.js';
+import {
+  type PolicyDenialDetails as WirePolicyDenialDetails,
+  PolicyDenialRule as WirePolicyDenialRule,
+} from './generated/protocol/briosa/operation_outcomes.js';
 import { briosaProtocolIdentity } from './generated/protocolIdentity.js';
 import type {
   SpatialAnalyzerLifecycleState as WireApplicationState,
@@ -238,6 +241,19 @@ export function mapPolicyDenial(
         : riskFlagFromName(detail.deniedFlag),
     admissionProfile: detail.admissionProfile ?? null,
     requestOptionField: detail.requestOptionField ?? null,
+    ...(detail.rule ===
+      WirePolicyDenialRule.POLICY_DENIAL_RULE_CALLER_PROFILE && {
+      callerRule: 'callerProfile',
+    }),
+    ...(detail.rule === WirePolicyDenialRule.POLICY_DENIAL_RULE_CALLER_FLAG && {
+      callerRule: 'callerFlag',
+    }),
+    ...(detail.callerAdmissionProfile !== undefined && {
+      callerAdmissionProfile: detail.callerAdmissionProfile,
+    }),
+    ...(detail.callerDeniedFlag !== undefined && {
+      callerDeniedFlag: riskFlagFromName(detail.callerDeniedFlag),
+    }),
   };
 }
 

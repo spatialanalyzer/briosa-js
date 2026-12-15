@@ -341,7 +341,7 @@ function matchingSnapshot(
         : SpatialAnalyzerExecutionReadinessState.SPATIAL_ANALYZER_EXECUTION_READINESS_STATE_UNVERIFIED,
       targetIsolationMode:
         TargetIsolationMode.TARGET_ISOLATION_MODE_SINGLE_TENANT,
-      compatibility: { major: 3, revision: 0 },
+      compatibility: { major: 4, revision: 0 },
       readyForMp: ready,
     },
     {
@@ -373,25 +373,25 @@ function serviceError(
   });
 }
 
-void test('records the pinned 0.10.1-dev.1 checkpoint artifact and generated semantics', () => {
+void test('records the pinned 0.14.0-dev.2 checkpoint artifact and generated semantics', () => {
   assert.equal(
     briosaProtocolIdentity.artifactName,
-    'briosa-protocol-0.10.1-dev.1-sa-2026.1.0529.7',
+    'briosa-protocol-0.14.0-dev.2-sa-2026.1.0529.7',
   );
   assert.equal(
     briosaProtocolIdentity.artifactSha256,
-    '3e5d4d1f830a05783c78c66041e459a8e1c1060e0d8c66ab150aafa2fbde34af',
+    '926f17ad20251c1ecb72f8d7d40772e78ada4b103268862172d728d424100621',
   );
   assert.equal(
     briosaProtocolIdentity.descriptorSetSha256,
-    '6f0f5a430d6bb5583982a41f16035b4cce4446dfcb498b36bf0069f3700b4a04',
+    '375e2e1402b38b48ae8008f745cce30baf0adadeadc81f0b2d15beab2b8ced4e',
   );
   assert.equal(
     briosaProtocolIdentity.sourceRevision,
-    'd405779027085b3dc26dc09c62a669820db5c164',
+    '52fa80ae90d438445c5a9d9b1d7e988d4055ec97',
   );
-  assert.equal(briosaProtocolIdentity.compatibilityMajor, 3);
-  assert.equal(briosaProtocolIdentity.compatibilityRevision, 1);
+  assert.equal(briosaProtocolIdentity.compatibilityMajor, 4);
+  assert.equal(briosaProtocolIdentity.compatibilityRevision, 0);
   assert.equal(briosaProtocolIdentity.protocolPackage, 'briosa');
   assert.equal(
     briosaProtocolIdentity.clientGenerationContract,

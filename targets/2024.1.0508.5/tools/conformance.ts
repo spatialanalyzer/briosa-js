@@ -311,7 +311,7 @@ async function assertCapabilityDenied(briosa: BriosaClient): Promise<void> {
     'Policy denial reported an invalid execution disposition.',
   );
 
-  // Contract major 3: the admission profile, the reviewed classification of
+  // Check the admission profile, the reviewed classification of
   // every admitted capability, and the include_denied diagnostic listing.
   requireCondition(
     snapshot.admissionProfile === 'standard',
@@ -339,13 +339,36 @@ async function assertCapabilityDenied(briosa: BriosaClient): Promise<void> {
       listing.policyFingerprint === snapshot.policyFingerprint,
     'The diagnostic listing reported another admission policy.',
   );
+  const denied = listing.operations.find(
+    (operation) => operation.fullyQualifiedMethod === workingDirectoryMethod,
+  );
   requireCondition(
-    listing.operations.some(
-      (operation) =>
-        operation.fullyQualifiedMethod === workingDirectoryMethod &&
-        operation.admission === 'deniedOverride',
-    ),
+    denied?.admission === 'deniedOverride',
     'The diagnostic listing did not report the override denial.',
+  );
+  for (const detail of [error.policyDenial, denied.policyDenial]) {
+    requireCondition(
+      detail?.rule === 'override' &&
+        detail.deniedFlag === null &&
+        detail.admissionProfile === null &&
+        detail.requestOptionField === null,
+      'The call and the listing must both report a static override.',
+    );
+  }
+  requireCondition(
+    denied.requestOptions != null &&
+      snapshot.operations.every(
+        (operation) =>
+          operation.requestOptions != null && operation.policyDenial === null,
+      ),
+    'The server omitted request options or attributed a denial to an admitted call.',
+  );
+  requireCondition(
+    snapshot.lifecycleBounds?.startupWithLaunchMs != null &&
+      snapshot.lifecycleBounds.startupWithoutLaunchMs != null &&
+      snapshot.configuredSpatialAnalyzerInteractionMode != null &&
+      snapshot.configuredSpatialAnalyzerInteractionMode !== 'unknown',
+    'The server omitted its startup bounds or configured interaction mode.',
   );
   requireCondition(
     !(await briosa.getServerSnapshot()).supports(workingDirectoryMethod),

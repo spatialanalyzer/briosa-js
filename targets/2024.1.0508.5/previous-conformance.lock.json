@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "artifact": {
+    "name": "briosa-client-conformance-0.13.1-sa-2024.1.0508.5-win-x64",
+    "file_name": "briosa-client-conformance-0.13.1-sa-2024.1.0508.5-win-x64.zip",
+    "sha256": "3e9ec82d8de3683ac2cbcd3deb7cb392c53f06c4fe4117c79edb25818c8e23a3",
+    "briosa_version": "0.13.1",
+    "source_revision": "26f80ca4dee0f377ad52ff68c27f2a089bf878c2",
+    "source_repository": "https://github.com/spatialanalyzer/briosa",
+    "source_channel": "github_release"
+  },
+  "contract": {
+    "id": "briosa.first-party-client.v1",
+    "schema_version": 1
+  },
+  "target": {
+    "spatial_analyzer": "2024.1.0508.5",
+    "runtime_identifier": "win-x64"
+  }
+}

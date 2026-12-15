@@ -4,10 +4,41 @@
 
 Independent exact-target clients for the [Briosa SpatialAnalyzer bridge](https://github.com/spatialanalyzer/briosa).
 
-| SpatialAnalyzer target | Product and development guide | Client version |
+| SpatialAnalyzer target | Published product guide | Published version |
 | --- | --- | --- |
-| 2024.1.0508.5 | [SA 2024](https://github.com/spatialanalyzer/briosa-js/blob/main/targets/2024.1.0508.5/README.md) | 0.6.0 |
-| 2026.1.0529.7 | [SA 2026](https://github.com/spatialanalyzer/briosa-js/blob/main/targets/2026.1.0529.7/README.md) | 0.6.0 |
+| 2024.1.0508.5 | [SA 2024](https://github.com/spatialanalyzer/briosa-js/blob/v0.6.0/targets/2024.1.0508.5/README.md) | 0.6.0 |
+| 2026.1.0529.7 | [SA 2026](https://github.com/spatialanalyzer/briosa-js/blob/v0.6.0/targets/2026.1.0529.7/README.md) | 0.6.0 |
+
+## Development Client 0.7.0 and Server 0.14.0
+
+This checkout builds Client 0.7.0 for the Server 0.14.0 development line.
+Upgrade the client and server together for the same SpatialAnalyzer release.
+The client requires compatibility major 4, revision 0 or later, both at
+installation selection and at live discovery. It rejects Server 0.13.1 and
+earlier. Keep the published Client 0.6.0 for Servers 0.10.0 through 0.13.1.
+Both client versions have the same Node.js and module loading requirements.
+
+- Give each machine a `collectionName` and `machineId`. Missing,
+  `undefined` and `null` members now cause a local `TypeError`, including
+  in plain JavaScript. Supply the instrument collection and `instrumentId`
+  too. The server requires a nonblank collection for both kinds of ID.
+- Supply all three vector coordinates, including the segment center of
+  gravity, the six distances, three modes and two flags in
+  `FilterProximitySettings`, and `WorldTransform.scaleFactor`.
+  Use `1` for unit scale. Keep an intentional `0` or `false` explicit.
+- `getRelationshipAssociatedData` still requires all outputs.
+  `getRelationshipAssociatedDataWithOutputs` accepts an explicit
+  `allowPartialResults: true` for one call. Inspect the output retrievals
+  before using its lists. A refused getter leaves a list `undefined`.
+  A successfully retrieved empty list is `[]`.
+- A later call refused with `sdk-recovery-required` and `notStarted`
+  can report `workerReplacement` and `mayReplay`. Read the SDK state
+  and use the observed generation for explicit recovery. Respect
+  `operatorInterventionRequired`. Check the effect of any earlier
+  `startedOutcomeUnknown` call before considering a replay. The client
+  neither recovers the SDK nor retries a call automatically.
+
+## Published clients
 
 Choose Client 0.6.0 for your exact SA installation. Check your Node.js
 version against the table below first, and read
@@ -75,8 +106,8 @@ Server 0.13.0 do, or it can require a client upgrade. Each release's notes
 state which client versions work with it; see the
 [server versioning and compatibility guide](https://github.com/spatialanalyzer/briosa/blob/main/docs/versioning.md).
 
-Each product pins its own generation artifact and retains Server 0.9.2 as a
-conformance baseline that it must reject. Client package versions are
+Each development product pins its own generation artifact and checks that it
+rejects Server 0.9.2 and Server 0.13.1 before launch. Client package versions are
 independent of the Briosa server version. See [Releasing](RELEASING.md) for
 registry publishing and validation.
 

@@ -1,21 +1,21 @@
 # Releasing npm clients
 
-Each release publishes two independent exact-SA products. The current package
-version is `0.6.0`. It works with Briosa Server `0.10.0`, `0.10.1`, `0.10.2`,
-`0.11.0`, `0.12.0`, `0.13.0`, and `0.13.1` (it uses what Server `0.10.1` adds
-and still works with Server `0.10.0`). Package versions stay independent of
-server versions.
+Each release publishes two independent exact-SA products. The development
+version is `0.7.0`. Server `0.14.0` begins compatibility major 4. Upgrade
+both ends of that connection together. The published Client `0.6.0` supports
+Servers `0.10.0` through `0.13.1`. The development builds reject those
+installations and Server `0.9.2` before launch.
 This procedure does not establish licensed runtime or enterprise Artifactory
 validation, which remain outstanding before v1.0 promotion.
 
-| Item | Current release |
+| Item | Development release |
 | --- | --- |
-| Package version | `0.6.0` for both targets |
-| Previous release | `0.5.3` |
+| Package version | `0.7.0` for both targets |
+| Previous release | `0.6.0` |
 | Node.js | 20.19 or later in 20.x, 22.13 or later in 22.x, 23.5 or later in 23.x, and 24.x through 26.x |
 | Module loading | `import`, `await import('briosa')`, and `require('briosa')` |
-| Briosa Server | `0.10.0` through `0.13.1` |
-| Rejected servers | `0.9.x` and earlier |
+| Briosa Server | `0.14.0` on compatibility major 4 |
+| Rejection fixtures | `0.9.2` and `0.13.1` |
 
 ## Registry setup
 

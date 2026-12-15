@@ -58,12 +58,12 @@ for (const [exit, diagnostic] of [
         {
           installationId: 'controlled',
           executablePath: process.execPath,
-          version: '0.13.0',
-          sourceRevision: '68c989637d67d1380ccfd9dfb9f2f20db96216d6',
+          version: briosaProtocolIdentity.briosaVersion,
+          sourceRevision: briosaProtocolIdentity.sourceRevision,
           spatialAnalyzerTarget: briosaProtocolIdentity.spatialAnalyzerTarget,
           runtimeIdentifier: 'win-x64',
-          contractMajor: 3,
-          contractRevision: 3,
+          contractMajor: 4,
+          contractRevision: 0,
           manifestSha256: 'a'.repeat(64),
           scope: 'portable',
         },
@@ -116,6 +116,7 @@ for (const total of [200, 1000]) {
           ...controlOnly,
           serverSelection: {
             executablePath,
+            allowPrerelease: true,
             spatialAnalyzerExecutablePath: join(
               tmpdir(),
               'absent',

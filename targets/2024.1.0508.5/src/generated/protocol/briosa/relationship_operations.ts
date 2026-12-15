@@ -826,6 +826,10 @@ export interface FilterGeometryRelationshipOutlierCloudPointsResult {
   execution?: MpExecutionDetails | undefined;
 }
 
+/**
+ * Supply all eleven fields in a request, including zero distances and false flags.
+ * Each proximity mode must name a supported choice.
+ */
 export interface FilterProximitySettings {
   surfaceInclusionProximity?: number | undefined;
   edgeExclusionProximity?: number | undefined;
@@ -945,7 +949,15 @@ export interface GetPointToPointRelationshipStatisticsResult {
 }
 
 export interface GetRelationshipAssociatedDataRequest {
-  relationshipName?: CollectionItemName | undefined;
+  relationshipName?:
+    | CollectionItemName
+    | undefined;
+  /**
+   * Briosa result handling only. Omit or set false to require every output.
+   * True permits MP code 2 with type and individual points but three refused
+   * list getters. Check execution.output_retrievals before using empty lists.
+   */
+  allowPartialResults?: boolean | undefined;
 }
 
 export interface GetRelationshipAssociatedDataResult {
@@ -1319,10 +1331,25 @@ export interface SetPointsToPointsRelationshipAssociatedDataResult {
 }
 
 export interface SetRelationshipAssociatedDataRequest {
-  relationshipName?: CollectionItemName | undefined;
-  individualPoints?: PointNameList | undefined;
-  pointGroups?: CollectionObjectNameList | undefined;
-  pointClouds?: CollectionObjectNameList | undefined;
+  relationshipName?:
+    | CollectionItemName
+    | undefined;
+  /**
+   * Optional: omitted when absent. A list that is present needs at least one entry. At
+   * least one of individual_points, point_groups, point_clouds and objects is required.
+   */
+  individualPoints?:
+    | PointNameList
+    | undefined;
+  /** Optional: omitted when absent. A list that is present needs at least one entry. */
+  pointGroups?:
+    | CollectionObjectNameList
+    | undefined;
+  /** Optional: omitted when absent. A list that is present needs at least one entry. */
+  pointClouds?:
+    | CollectionObjectNameList
+    | undefined;
+  /** Optional: omitted when absent. A list that is present needs at least one entry. */
   objects?: CollectionObjectNameList | undefined;
   ignoreEmptyArguments?: boolean | undefined;
 }
@@ -12022,13 +12049,16 @@ export const GetPointToPointRelationshipStatisticsResult: MessageFns<GetPointToP
 };
 
 function createBaseGetRelationshipAssociatedDataRequest(): GetRelationshipAssociatedDataRequest {
-  return { relationshipName: undefined };
+  return { relationshipName: undefined, allowPartialResults: undefined };
 }
 
 export const GetRelationshipAssociatedDataRequest: MessageFns<GetRelationshipAssociatedDataRequest> = {
   encode(message: GetRelationshipAssociatedDataRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.relationshipName !== undefined) {
       CollectionItemName.encode(message.relationshipName, writer.uint32(10).fork()).join();
+    }
+    if (message.allowPartialResults !== undefined) {
+      writer.uint32(16).bool(message.allowPartialResults);
     }
     return writer;
   },
@@ -12048,6 +12078,14 @@ export const GetRelationshipAssociatedDataRequest: MessageFns<GetRelationshipAss
           message.relationshipName = CollectionItemName.decode(reader, reader.uint32());
           continue;
         }
+        case 2: {
+          if (tag !== 16) {
+            break;
+          }
+
+          message.allowPartialResults = reader.bool();
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -12065,6 +12103,7 @@ export const GetRelationshipAssociatedDataRequest: MessageFns<GetRelationshipAss
     message.relationshipName = (object.relationshipName !== undefined && object.relationshipName !== null)
       ? CollectionItemName.fromPartial(object.relationshipName)
       : undefined;
+    message.allowPartialResults = object.allowPartialResults ?? undefined;
     return message;
   },
 };
