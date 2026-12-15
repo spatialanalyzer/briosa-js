@@ -153,9 +153,12 @@ behavior, which is described below where the two differ.
 | The four lists in `setRelationshipAssociatedData`    | All required                               | Each optional, at least one supplied |
 | `boundingPoints` in `extractGeometryFromPointClouds` | Required                                   | Optional                             |
 
-To upgrade, check your Node.js version, install the pinned release with the
-command under [Package Identity](#package-identity), and then review the
-calls named under [Optional inputs](#optional-inputs).
+To upgrade to Client 0.6.0 on Server 0.13.1, check your Node.js version
+and run the following command. Then review [Optional inputs](#optional-inputs).
+
+```powershell
+npm install --save-exact briosa@npm:@spatialanalyzer/briosa-2026.1.0529.7@0.6.0
+```
 
 ### Node.js versions and CommonJS
 
@@ -285,7 +288,7 @@ not change admission.
 
 `getRelationshipAssociatedData` stays strict. Omit `allowPartialResults` or
 pass `false` in the request to require all five outputs. If you can use
-the type and points alone, opt in for one call with the planned Server 0.14.0.
+the type and points alone, opt in for one call on Server 0.14.0.
 
 ```ts
 import { getRelationshipAssociatedDataWithOutputs } from 'briosa';
@@ -501,9 +504,10 @@ canonical stores, explicit search roots, and supported local layouts. It validat
 receipts and manifests, filters by exact SA target and server compatibility,
 and selects the highest compatible stable release. No internet access is needed.
 
-Client 0.7.0 uses the `0.14.0-dev.2` protocol checkpoint and requires Server
-0.14.0 with compatibility major 4, revision 0 or later. It rejects Server
-0.13.1 and earlier before launch. Live discovery checks compatibility again.
+Client 0.7.0 uses the `0.14.0-dev.2` protocol checkpoint. Server 0.14.0
+is the matching release. The client requires compatibility major 4 at
+revision 0 or later. It rejects Server 0.13.1 and earlier before launch.
+Live discovery checks compatibility again.
 A version pin requires an exact match. A path pin considers only the installation
 at that path. Both must pass the same target, package and compatibility
 checks. For a development version such as `0.14.0-dev.2`, include the
