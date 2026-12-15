@@ -217,19 +217,11 @@ function assertWholeValues(objects: readonly Plain[], label: string): void {
   }
 }
 
-type Incomplete =
-  | { readonly outcome: 'rejected'; readonly error: Error }
-  | { readonly outcome: 'sent'; readonly objects: readonly Plain[] };
-
 interface Sweep {
   readonly sites: readonly Site[];
   /** Sends one call and returns every object in the decoded wire request. */
   readonly sent: (site: Site, value: unknown) => Promise<readonly Plain[]>;
-  /**
-   * Sends a call whose value lacks a member. The client either refuses it
-   * before any call or sends the value without that member.
-   */
-  readonly incomplete: (site: Site, value: unknown) => Promise<Incomplete>;
+  readonly rejected: (site: Site, value: unknown) => Promise<TypeError>;
 }
 
 async function sweep(t: TestContext): Promise<Sweep> {
@@ -265,15 +257,10 @@ async function sweep(t: TestContext): Promise<Sweep> {
       assertWholeValues(result, site.label);
       return result;
     },
-    incomplete: async (site, value) => {
+    rejected: async (site, value) => {
       const result = await invoke(site, value);
-      if (!(result instanceof Error))
-        return { outcome: 'sent', objects: result };
-      assert.ok(
-        result instanceof TypeError,
-        `${site.label} fails as an argument error: ${result.message}`,
-      );
-      return { outcome: 'rejected', error: result };
+      assert.ok(result instanceof TypeError, `${site.label} must fail locally`);
+      return result;
     },
   };
 }
@@ -389,7 +376,7 @@ void test('a unit world transform scale is sent as given', async (t) => {
 });
 
 void test('a missing coordinate, ID or scale fails before any call', async (t) => {
-  const { sites, incomplete } = await sweep(t);
+  const { sites, rejected } = await sweep(t);
   const cases: readonly (readonly [string, Plain, readonly string[]])[] = [
     ['Vector', { x: 7.25, y: -3.5, z: 0.125 }, ['x', 'y', 'z']],
     [
@@ -402,48 +389,19 @@ void test('a missing coordinate, ID or scale fails before any call', async (t) =
       { collectionName: 'Incomplete', instrumentId: 7919 },
       ['collectionName', 'instrumentId'],
     ],
+    [
+      'CollectionMachineId',
+      { collectionName: 'Incomplete', machineId: 7919 },
+      ['collectionName', 'machineId'],
+    ],
   ];
   for (const [family, value, members] of cases) {
     for (const site of ofFamily(sites, family)) {
       for (const member of members) {
         for (const [partial, message] of withoutMember(family, value, member)) {
-          const result = await incomplete(site, partial);
-          assert.equal(
-            result.outcome === 'rejected' ? result.error.message : 'sent',
-            message,
-            `${site.label}.${member}`,
-          );
+          const error = await rejected(site, partial);
+          assert.equal(error.message, message, `${site.label}.${member}`);
         }
-      }
-    }
-  }
-});
-
-void test('a machine reference with a missing member is never filled in', async (t) => {
-  // At this commit the client sends such a reference and leaves the refusal
-  // to the server. Whether it refuses first or not, it must not turn a
-  // missing machine ID into machine 0, or a missing collection name into ''.
-  const { sites, incomplete } = await sweep(t);
-  const value = { collectionName: 'Incomplete', machineId: 7919 };
-  for (const site of ofFamily(sites, 'CollectionMachineId')) {
-    for (const member of ['collectionName', 'machineId'] as const) {
-      const other = member === 'machineId' ? 'collectionName' : 'machineId';
-      for (const [partial] of withoutMember(
-        'CollectionMachineId',
-        value,
-        member,
-      )) {
-        const result = await incomplete(site, partial);
-        if (result.outcome === 'rejected') continue;
-        const references = result.objects.filter(
-          (reference) => reference[other] === value[other],
-        );
-        assert.equal(references.length, 1, site.label);
-        assert.equal(
-          references[0]![member],
-          undefined,
-          `${site.label}.${member} stays absent`,
-        );
       }
     }
   }

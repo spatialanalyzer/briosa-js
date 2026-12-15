@@ -409,8 +409,8 @@ export function registerWaveBOperationValueSchemas(
     kind: 'message',
     name: 'CollectionMachineId',
     fields: {
-      collectionName: { schema: scalars.string, optional: true },
-      machineId: { schema: scalars.integer, optional: true },
+      collectionName: { schema: scalars.string, optional: false },
+      machineId: { schema: scalars.integer, optional: false },
     },
   });
   register('currentTrappingStatus', {
