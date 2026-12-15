@@ -5744,10 +5744,14 @@ const optedInRelationshipResult = {
     message: RelationshipOperationsProtocol.GetRelationshipAssociatedDataResult,
   ) => relationshipReadResult.encode(message),
   decode(bytes: Uint8Array) {
-    const decoder = new TextDecoder('utf-8', { ignoreBOM: true });
-    return relationshipReadResult.decode(
-      new BinaryReader(bytes, (value) => decoder.decode(value)),
-    );
+    const decoder = new TextDecoder('utf-8', { ignoreBOM: true, fatal: true });
+    try {
+      return relationshipReadResult.decode(
+        new BinaryReader(bytes, (value) => decoder.decode(value)),
+      );
+    } catch {
+      throw new BriosaProtocolError('relationship-outputs-invalid');
+    }
   },
 };
 

@@ -11,8 +11,7 @@ is pinned in [`protocol.lock.json`](protocol.lock.json).
 
 ## Development Client 0.7.0 and Server 0.14.0
 
-This checkout builds Client 0.7.0 for the Server 0.14.0 development line.
-Upgrade the client and server together for the same SpatialAnalyzer release.
+Upgrade to Client 0.7.0 and Server 0.14.0 together for the same exact SpatialAnalyzer release.
 The client requires compatibility major 4, revision 0 or later, both at
 installation selection and at live discovery. It rejects Server 0.13.1 and
 earlier. Keep the published Client 0.6.0 for Servers 0.10.0 through 0.13.1.
@@ -61,7 +60,12 @@ The command pins the exact release. Client 0.5.3 remains installable with
 `@0.5.3` for a Node.js version that Client 0.6.0 leaves out.
 
 For Server 0.14.0, build the development client as in [Build and Test](#build-and-test),
-run `npm pack`, and install the archive with `npm install briosa@file:<archive>`.
+then run `npm pack`. To install that local build, run this command in the
+consuming project with the path to the archive.
+
+```powershell
+npm install --save-exact "briosa@file:./spatialanalyzer-briosa-2026.1.0529.7-0.7.0.tgz"
+```
 
 Each exact SpatialAnalyzer target has an independent package. Install the chosen
 package under the local dependency name `briosa` so application imports stay short.
@@ -219,21 +223,21 @@ supported Node.js version.
 
 ### Optional inputs
 
-Client 0.6.0 lets you leave out the inputs below. Client 0.5.x requires
-each of them. The server you run decides whether it accepts a request
-without them.
+Client 0.7.0 with Server 0.14.0 lets you omit the inputs below. Use
+Client 0.6.0 with the earlier servers listed in the table. Client 0.5.x
+requires each input.
 
 | Input you leave out                                              | Servers that accept the request |
 | ---------------------------------------------------------------- | ------------------------------- |
-| `saReportTemplate` in `makeNewSaReport`                          | 0.10.0 through 0.13.1           |
-| Up to three of the four lists in `setRelationshipAssociatedData` | 0.13.1                          |
-| `boundingPoints` in `extractGeometryFromPointClouds`             | 0.13.1                          |
+| `saReportTemplate` in `makeNewSaReport`                          | 0.10.0 through 0.14.0           |
+| Up to three of the four lists in `setRelationshipAssociatedData` | 0.13.1 and 0.14.0               |
+| `boundingPoints` in `extractGeometryFromPointClouds`             | 0.13.1 and 0.14.0               |
 
 To request a report without a template, use
 `await makeNewSaReport(briosa, { newSaReportName })`. A supplied
 `saReportTemplate` still selects that template.
 
-Server 0.13.1 accepts a `setRelationshipAssociatedData` request with
+Servers 0.13.1 and 0.14.0 accept a `setRelationshipAssociatedData` request with
 a relationship name and one or more nonempty lists drawn from
 `individualPoints`, `pointGroups`, `pointClouds` and `objects`. To send only
 point groups, use
@@ -250,7 +254,7 @@ individual points, point groups and point clouds each succeeded alone
 (MP code 2). Objects alone, point groups with objects and all four lists
 together returned MP code 3.
 
-On this target, Server 0.13.1 also lets you omit `boundingPoints` in
+On this target, Servers 0.13.1 and 0.14.0 also let you omit `boundingPoints` in
 `extractGeometryFromPointClouds` to extract without a boundary. The
 relationship and cloud names, nonempty `seedPoints` and `geometryType`
 remain required. Servers 0.10.0 through 0.13.0 require `boundingPoints`
@@ -264,7 +268,7 @@ The client distinguishes omitted properties, null values and empty lists.
 | `null`                                | Raises a local `TypeError` and sends nothing |
 | An empty list such as `[]`            | Sends the list as present and empty          |
 
-Every server from 0.10.0 through 0.13.1 rejects a present, empty list for
+Every server from 0.10.0 through 0.14.0 rejects a present, empty list for
 these inputs, even when `ignoreEmptyArguments` is `true` (the default). To
 leave a list out, omit the property.
 

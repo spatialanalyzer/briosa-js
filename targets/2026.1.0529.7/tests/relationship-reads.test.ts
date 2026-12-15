@@ -267,6 +267,32 @@ void test('both APIs reject malformed complete evidence and contradictory values
   }
 });
 
+void test('the opt-in reader rejects invalid UTF-8 in a point name', async () => {
+  const { client, transport } = await startedClient();
+  try {
+    const { execution } = reply(true);
+    const bytes = GetRelationshipAssociatedDataResult.encode({
+      associatedData: {
+        relationshipType: 'Plane',
+        individualPoints: [{ ...point, targetName: '!' }],
+      },
+      execution,
+    }).finish();
+    const offset = bytes.indexOf(0x21);
+    assert.ok(offset > 0);
+    assert.equal(bytes.lastIndexOf(0x21), offset);
+    bytes[offset] = 0xff;
+    transport.respond = ({ responseCodec }) => responseCodec.decode(bytes);
+    await assert.rejects(
+      getRelationshipAssociatedDataWithOutputs(client, optedInput),
+      BriosaProtocolError,
+    );
+    assert.equal(transport.operations.length, 1);
+  } finally {
+    await client.stop();
+  }
+});
+
 void test('the opt-in reader preserves a leading byte order mark in a name', async () => {
   const { client, transport } = await startedClient();
   try {
@@ -274,7 +300,10 @@ void test('the opt-in reader preserves a leading byte order mark in a name', asy
     const data = GetRelationshipAssociatedDataResult.encode({
       associatedData: {
         relationshipType: '\uFEFF',
-        individualPoints: [{ ...point, targetName: '\uFEFF' }],
+        individualPoints: [
+          { ...point, targetName: '\uFEFF' },
+          { ...point, targetName: '\uFFFD' },
+        ],
       },
       execution,
     }).finish();
@@ -285,6 +314,7 @@ void test('the opt-in reader preserves a leading byte order mark in a name', asy
     );
     assert.equal(result.relationshipType, '\uFEFF');
     assert.equal(result.individualPoints[0]?.targetName, '\uFEFF');
+    assert.equal(result.individualPoints[1]?.targetName, '\uFFFD');
     assert.equal(result.objects, undefined);
   } finally {
     await client.stop();
