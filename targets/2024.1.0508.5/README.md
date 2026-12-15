@@ -16,6 +16,8 @@ The client requires compatibility major 4, revision 0 or later, both at
 installation selection and at live discovery. It rejects Server 0.13.1 and
 earlier. Keep the published Client 0.6.0 for Servers 0.10.0 through 0.13.1.
 Both client versions have the same Node.js and module loading requirements.
+To select Server `0.14.0-dev.2`, set `allowPrerelease: true` in
+`serverSelection`, even with a pin.
 
 - Give each machine a `collectionName` and `machineId`. Missing,
   `undefined` and `null` members now cause a local `TypeError`, including
@@ -279,6 +281,11 @@ for the rules on required inputs.
 
 The new option and reader are available in the development client. Client
 0.6.0 supports only the strict read.
+
+Server 0.14.0 reports `fixturePending` in `validationStatus` for this operation
+while the opt-in case awaits licensed validation. A filter that keeps only
+operations with no recorded gap omits the strict read too. The status does
+not change admission.
 
 `getRelationshipAssociatedData` stays strict. Omit `allowPartialResults` or
 pass `false` in the request to require all five outputs. If you can use
