@@ -9,7 +9,7 @@ generated-byte drift.
 
 ```powershell
 node ./eng/import-protocol-artifact.mjs `
-  --artifact C:\path\to\briosa-protocol-0.14.0-dev.1-sa-2026.1.0529.7.zip `
+  --artifact C:\path\to\briosa-protocol-0.14.0-dev.2-sa-2026.1.0529.7.zip `
   --update `
   --source-channel source_commit_bootstrap
 ```
@@ -49,14 +49,14 @@ and without `exactOptionalPropertyTypes`; `npm test` checks it against the
 source in both modes. `tests/compat/relationship-lists.ts` gets the same
 checks. It supplies and omits the inputs that Client 0.6 made optional.
 
-CI compares the packed declarations with both published packages. Run
-`npm run package:declarations` for 0.5.0 and
-`npm run package:declarations -- --release 0.5.2` for the later additions.
+CI compares the packed declarations with three published packages. Run
+`npm run package:declarations` for 0.5.0 and add `-- --release 0.5.2`
+or `-- --release 0.6.0` to check the later releases.
 Each public type must accept the published values and fit existing code. Each
-value must be usable where its published counterpart was. The `widened` list
+value must be usable where its published counterpart was. For both 0.5.x packages, the `widenedIn060` list
 in the script names the input properties that Client 0.6 made optional. Such a
 type must match the published one once those properties are supplied, and each
-listed property must have been required and now be optional. The check downloads
+listed property must have been required and now be optional. For 0.6.0 the comparison allows no further widening. The check downloads
 the selected tarball from npm and verifies its SHA-256. For an offline check,
 use `npm run package:declarations -- --release <version> --baseline <tarball>`
 with a cached copy of that release.
@@ -65,12 +65,12 @@ The importer also copies the server-owned installation selection fixtures.
 Runtime compatibility is independent of the generation artifact build.
 `Test-Conformance.ps1 -LockPath <lock> -EvidencePath <new-report.json>` runs
 another exact, hash-verified server fixture and retains portable evidence.
-The default lock retains Server 0.9.2, the newest server release that Client
-0.5.x does not work with, for rejection coverage. Use -ExpectIncompatible with
-that lock; the client must reject that installation before launch.
+Use `-ExpectIncompatible` with the default lock (Server 0.9.2) and
+`previous-conformance.lock.json` (Server 0.13.1). Client 0.7.0 must reject
+each installation before launch.
 
-`Test-CurrentServerConformance.ps1` builds the exact generation source and writes
-its own conformance lock; the legacy lock remains independently pinned to 0.9.2.
+`Test-CurrentServerConformance.ps1` builds the exact generation source
+for Server 0.14.0 and writes its own conformance lock.
 The current runner keeps a rejected scenario's server log digest, fixture
 output, and server log files in the folder that
 `BRIOSA_CONFORMANCE_DIAGNOSTICS_DIRECTORY` names; CI sets one per conformance
@@ -78,7 +78,7 @@ step and uploads them when a job fails. The frozen 0.9.2 runner ignores that
 variable, and its only scenario rejects the installation before any server
 starts.
 `Test-PackageCompatibility.ps1` exercises the actual packed client against both
-server generations. `Test-PublishedClientConformance.ps1` is also used by the
+rejected versions and the matching server. `Test-PublishedClientConformance.ps1` is also used by the
 server's retained published-client gate: it verifies the package digest and
 identity, creates an isolated consumer, and runs the public-API fixture without
 referencing client runtime source. JSON evidence identifies local versus public

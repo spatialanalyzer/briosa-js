@@ -9,7 +9,38 @@ The package does not include SpatialAnalyzer, the SA SDK, or a license. It
 targets SpatialAnalyzer `2024.1.0508.5` exactly. The complete protocol identity
 is pinned in [`protocol.lock.json`](protocol.lock.json).
 
-Client 0.6.0 supports Node.js
+## Development Client 0.7.0 and Server 0.14.0
+
+This checkout builds Client 0.7.0 for the Server 0.14.0 development line.
+Upgrade the client and server together for the same SpatialAnalyzer release.
+The client requires compatibility major 4, revision 0 or later, both at
+installation selection and at live discovery. It rejects Server 0.13.1 and
+earlier. Keep the published Client 0.6.0 for Servers 0.10.0 through 0.13.1.
+Both client versions have the same Node.js and module loading requirements.
+
+- Give each machine a `collectionName` and `machineId`. Missing,
+  `undefined` and `null` members now cause a local `TypeError`, including
+  in plain JavaScript. Supply the instrument collection and `instrumentId`
+  too. The server requires a nonblank collection for both kinds of ID.
+- Supply all three vector coordinates, including the segment center of
+  gravity, the six distances, three modes and two flags in
+  `FilterProximitySettings`, and `WorldTransform.scaleFactor`.
+  Use `1` for unit scale. Keep an intentional `0` or `false` explicit.
+- `getRelationshipAssociatedData` still requires all outputs.
+  `getRelationshipAssociatedDataWithOutputs` accepts an explicit
+  `allowPartialResults: true` for one call. Inspect the output retrievals
+  before using its lists. A refused getter leaves a list `undefined`.
+  A successfully retrieved empty list is `[]`.
+- A later call refused with `sdk-recovery-required` and `notStarted`
+  can report `workerReplacement` and `mayReplay`. Read the SDK state
+  and use the observed generation for explicit recovery. Respect
+  `operatorInterventionRequired`. Check the effect of any earlier
+  `startedOutcomeUnknown` call before considering a replay. The client
+  neither recovers the SDK nor retries a call automatically.
+
+## Runtime requirements
+
+Clients 0.6.0 and 0.7.0 support Node.js
 `^20.19.0 || ^22.13.0 || >=23.5.0 <27`. ES module imports and CommonJS
 `require('briosa')` load the same build. Client 0.5.x supports Node.js 20.19
 or later with ES module imports only. Read
@@ -20,7 +51,7 @@ enum values are available as frozen objects, such as `FrameAxis.x` and
 ## Package Identity
 
 The package is named `@spatialanalyzer/briosa-2024.1.0508.5`, while its
-exported Briosa types and functions remain release-neutral. Install it using an npm alias:
+exported Briosa types and functions remain release-neutral. To install the published client for Server 0.13.1, use an npm alias.
 
 ```powershell
 npm install --save-exact briosa@npm:@spatialanalyzer/briosa-2024.1.0508.5@0.6.0
@@ -29,7 +60,7 @@ npm install --save-exact briosa@npm:@spatialanalyzer/briosa-2024.1.0508.5@0.6.0
 The command pins the exact release. Client 0.5.3 remains installable with
 `@0.5.3` for a Node.js version that Client 0.6.0 leaves out.
 
-To try a local build instead, build it as in [Build and Test](#build-and-test),
+For Server 0.14.0, build the development client as in [Build and Test](#build-and-test),
 run `npm pack`, and install the archive with `npm install briosa@file:<archive>`.
 
 Each exact SpatialAnalyzer target has an independent package. Install the chosen
@@ -240,7 +271,7 @@ that implement the public functions must also accept the wider inputs. See the
 [shared client behavior](https://github.com/spatialanalyzer/briosa/blob/main/docs/architecture/client-library-behavioral-contract.md#reviewed-fixed-defaults)
 for the rules on required inputs.
 
-### Reading relationship data
+## Reading relationship data in Client 0.7.0
 
 The new option and reader are available in the development client. Client
 0.6.0 supports only the strict read.
@@ -269,12 +300,14 @@ if (data.pointGroups === undefined) {
 }
 ```
 
-In the [reviewed MP code 2 case](https://github.com/spatialanalyzer/briosa/blob/795f3dee39e8114e10e50e61f4aaf2b71e794f04/docs/architecture/client-library-behavioral-contract.md#opting-in-to-incomplete-relationship-data),
-`pointGroups`, `pointClouds` and `objects` are all `undefined` when their
-getters refuse. A retrieved empty list is `[]`. The result keeps all five
+In the [reviewed MP code 2 case](https://github.com/spatialanalyzer/briosa/blob/59f8e695100a033901091cd6646ab07f495d9514/docs/architecture/client-library-behavioral-contract.md#opting-in-to-incomplete-relationship-data),
+the relationship type is nonblank and at least one point was retrieved.
+Each point has a nonblank target name. All three list getters must report
+refusal together for this exception. `pointGroups`, `pointClouds` and
+`objects` are then all `undefined`. A retrieved empty list is `[]`. The result keeps all five
 output rows in order. MP code 4 still requires complete outputs and reports
-`partialSuccess` to `onMpCompletion`. Strict reads and older servers that
-ignore the option can return a `BriosaOperationError` with kind
+`partialSuccess` to `onMpCompletion`. On the same three refusals, a strict
+read fails with a `BriosaOperationError` of kind
 `outputRetrievalFailure`. The client never retries or makes a fallback read.
 
 ## Client 0.5 and Server 0.10.x
@@ -370,7 +403,7 @@ new value below reports "not available".
   }
   ```
 
-  With Server 0.10.2 or later, the development client also identifies denials
+  With Server 0.14.0, Client 0.7.0 also identifies denials
   caused by a caller restriction. Check `policyDenial.callerRule` for
   `'callerProfile'` with `callerAdmissionProfile` or `'callerFlag'` with
   `callerDeniedFlag`. The latter uses the same risk flag names as `deniedFlag`,
@@ -464,25 +497,15 @@ canonical stores, explicit search roots, and supported local layouts. It validat
 receipts and manifests, filters by exact SA target and server compatibility,
 and selects the highest compatible stable release. No internet access is needed.
 
-Clients 0.5.0 through 0.6.0 work with Briosa
-Server 0.10.0, 0.10.1, 0.10.2, 0.11.0, 0.12.0, 0.13.0, and 0.13.1 for this
-exact SA target. Client 0.6.0 requires the
-[client behavior](https://github.com/spatialanalyzer/briosa/blob/main/docs/architecture/client-library-behavioral-contract.md)
-introduced in Server 0.10.0. Before launch, the client checks the exact SA
-target and the compatibility the installation declares. It rejects Server
-0.9.x and earlier. Client
-0.4.x works with Server 0.9.x, and clients 0.4.x and earlier do not work with
-Server 0.10.0 or later; published Client 0.4.0 rejects Server 0.13.0 before
-launch.
+With Client 0.7.0, select the matching Server 0.14.0 build. A version
+pin requires an exact match. A path pin considers only the installation
+at that path. Both must pass the same target, package and compatibility
+checks. For a development version such as `0.14.0-dev.2`, include the
+suffix in the version pin and set `allowPrerelease: true`.
 
-On a fresh start, a 0.5.x or 0.6.0 client with automatic selection chooses
-Server 0.13.1 when it is the newest eligible installation for its target. An
-explicit version or executable path takes precedence.
-A version pin requires an exact version match. A path pin considers only
-the installation at that path. Both must satisfy the selection criteria.
-Client 0.5.0 was tested with Server 0.10.0. Clients 0.5.1 through 0.6.0
-select Server 0.10.0 installations as well as Server 0.10.1, 0.10.2, 0.11.0,
-0.12.0, 0.13.0, 0.13.1, and compatible later releases.
+Published clients 0.5.0 through 0.6.0 choose Server 0.13.1 when it is
+the newest eligible installation for this target. They reject Server
+0.14.0. Client 0.4.x works with Server 0.9.x.
 
 No client release accompanies Server 0.11.0, Server 0.12.0, or Server 0.13.0,
 and no client package changed. Server 0.13.0 (published 2026-12-08) leaves the
@@ -610,6 +633,10 @@ npm test
   -ArtifactPath C:\path\to\briosa-client-conformance-0.9.2-sa-2024.1.0508.5-win-x64.zip `
   -ExpectIncompatible `
   -NodeExecutable node
+./eng/Test-Conformance.ps1 `
+  -ArtifactPath C:\path\to\briosa-client-conformance-0.13.1-sa-2024.1.0508.5-win-x64.zip `
+  -LockPath previous-conformance.lock.json -ExpectIncompatible -NodeExecutable node
+./eng/Test-CurrentServerConformance.ps1 -SourceTarget C:\path\to\briosa\targets\2024.1.0508.5
 npm run lint
 npm run format:check
 npm run pack:check
@@ -624,12 +651,12 @@ Neither path requires SpatialAnalyzer nor a license.
 
 ```powershell
 node ./eng/import-protocol-artifact.mjs `
-  --artifact C:\path\to\briosa-protocol-0.14.0-dev.1-sa-2024.1.0508.5.zip `
+  --artifact C:\path\to\briosa-protocol-0.14.0-dev.2-sa-2024.1.0508.5.zip `
   --update `
   --source-channel source_commit_bootstrap
 
 node ./eng/import-protocol-artifact.mjs `
-  --artifact C:\path\to\briosa-protocol-0.14.0-dev.1-sa-2024.1.0508.5.zip
+  --artifact C:\path\to\briosa-protocol-0.14.0-dev.2-sa-2024.1.0508.5.zip
 ```
 
 Never edit `src/generated` or `protocol.lock.json` by hand.
@@ -668,16 +695,16 @@ and [server observability guide](https://github.com/spatialanalyzer/briosa/blob/
 
 ## Compatibility and validation
 
-This package pins its generation artifact and tests server compatibility against
-packaged servers. Clients 0.5.x and 0.6.0 reject the retained Server 0.9.2
-baseline (along with all Server 0.9.x and earlier releases). Exact SA target,
-runtime identity, capabilities, and readiness still gate MP calls.
+The two rejection checks use different server locks. The current-server
+check builds the exact revision pinned in `protocol.lock.json`. On the
+matching server, runtime identity, capabilities and readiness still gate
+MP calls.
 
 Portable conformance covers lifecycle, identity mismatch, denied capabilities
 with the admission profile and denial reasons, typed MP and output failure, SDK
 call faults, MP partial success, deadlines, cancellation, a lifecycle Connect
 whose caller stopped waiting, watchdog recovery, SDK loss, owned-process
-cleanup, and, against the server built from the pinned `0.14.0-dev.1` protocol
+cleanup, and, against the server built from the pinned `0.14.0-dev.2` protocol
 source, a result at the 1 MiB worker response limit that must arrive whole. Its harness disables Control Center auto-launch and
 restores the prior setting afterward. These checks use a fake SDK, without a
 SpatialAnalyzer installation or license.

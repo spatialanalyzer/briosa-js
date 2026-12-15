@@ -246,10 +246,13 @@ jobs:
       - name: Compare declarations with the published 0.5.2 package
         run: npm run package:declarations -- --release 0.5.2
 
+      - name: Compare declarations with the published 0.6.0 package
+        run: npm run package:declarations -- --release 0.6.0
+
       - name: Pack release archive
         run: npm pack --pack-destination .
 
-      - name: Test actual client package against both server generations
+      - name: Test the client package against current and incompatible servers
         shell: pwsh
         env:
           BRIOSA_CONFORMANCE_DIAGNOSTICS_DIRECTORY: ${{ runner.temp }}/conformance-diagnostics/package-compatibility
