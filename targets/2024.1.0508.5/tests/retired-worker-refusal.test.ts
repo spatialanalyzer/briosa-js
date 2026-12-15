@@ -92,7 +92,7 @@ function lostReply(operationId: string): ServiceError {
       ExecutionDisposition.EXECUTION_DISPOSITION_STARTED_OUTCOME_UNKNOWN,
     recoveryGuidance: RecoveryGuidance.RECOVERY_GUIDANCE_WORKER_REPLACEMENT,
     replayGuidance: ReplayGuidance.REPLAY_GUIDANCE_RECONCILE_BEFORE_REPLAY,
-    replaySafety: ReplaySafety.REPLAY_SAFETY_UNKNOWN,
+    replaySafety: ReplaySafety.REPLAY_SAFETY_UNSAFE,
   });
 }
 
@@ -107,7 +107,7 @@ function refusedOnRetiredGeneration(operationId: string): ServiceError {
       ExecutionDisposition.EXECUTION_DISPOSITION_NOT_STARTED,
     recoveryGuidance: RecoveryGuidance.RECOVERY_GUIDANCE_WORKER_REPLACEMENT,
     replayGuidance: ReplayGuidance.REPLAY_GUIDANCE_MAY_REPLAY,
-    replaySafety: ReplaySafety.REPLAY_SAFETY_UNKNOWN,
+    replaySafety: ReplaySafety.REPLAY_SAFETY_UNSAFE,
   });
 }
 
@@ -144,7 +144,7 @@ function assertUnknownOutcome(error: BriosaOperationError): void {
   assert.equal(error.executionDisposition, 'startedOutcomeUnknown');
   assert.equal(error.recoveryGuidance, 'workerReplacement');
   assert.equal(error.replayGuidance, 'reconcileBeforeReplay');
-  assert.equal(error.replaySafety, 'unknown');
+  assert.equal(error.replaySafety, 'unsafe');
   assert.equal(error.completionUnknown, true);
   assert.equal(error.reconciliationRequired, true);
 }
@@ -156,7 +156,7 @@ function assertRefusal(error: BriosaOperationError, operationId: string): void {
   assert.equal(error.executionDisposition, 'notStarted');
   assert.equal(error.recoveryGuidance, 'workerReplacement');
   assert.equal(error.replayGuidance, 'mayReplay');
-  assert.equal(error.replaySafety, 'unknown');
+  assert.equal(error.replaySafety, 'unsafe');
   assert.equal(error.completionUnknown, false);
   assert.equal(error.reconciliationRequired, false);
   assert.equal(error.mpExecution, null);
@@ -192,6 +192,36 @@ async function retiredClient(): Promise<{
     sdkRequestsAfterStart: transport.sdkRequests.length,
   };
 }
+
+void test('an operator hold never triggers automatic recovery', async () => {
+  const { client, transport, sdkRequestsAfterStart } = await retiredClient();
+  try {
+    transport.respond = () => {
+      throw typedFailure({
+        operationId: 'variables.delete_variable',
+        kind: OperationFailureKind.OPERATION_FAILURE_KIND_WORKER_UNAVAILABLE,
+        diagnosticCode: 'sdk-operator-action-required',
+        workerGeneration: retiredGeneration,
+        executionDisposition:
+          ExecutionDisposition.EXECUTION_DISPOSITION_NOT_STARTED,
+        recoveryGuidance:
+          RecoveryGuidance.RECOVERY_GUIDANCE_OPERATOR_INTERVENTION_REQUIRED,
+        replayGuidance: ReplayGuidance.REPLAY_GUIDANCE_MAY_REPLAY,
+        replaySafety: ReplaySafety.REPLAY_SAFETY_UNSAFE,
+      });
+    };
+    const held = await failure(deleteVariable(client, { name: 'Held' }));
+    assert.equal(held.kind, 'workerUnavailable');
+    assert.equal(held.executionDisposition, 'notStarted');
+    assert.equal(held.diagnosticCode, 'sdk-operator-action-required');
+    assert.equal(held.recoveryGuidance, 'operatorInterventionRequired');
+    assert.equal(held.replayGuidance, 'mayReplay');
+    assert.deepEqual(sentRpcs(transport), ['DeleteVariable']);
+    assert.equal(transport.sdkRequests.length, sdkRequestsAfterStart);
+  } finally {
+    await client.stop();
+  }
+});
 
 void test('a call refused on a retired worker keeps its own typed details', async () => {
   const { client, transport, sdkRequestsAfterStart } = await retiredClient();
