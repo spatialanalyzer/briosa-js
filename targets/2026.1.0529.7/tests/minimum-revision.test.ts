@@ -63,15 +63,30 @@ void test('the README selector chooses a published compatible server', () => {
   const sample = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
   const pin = /^const selection = \{ version: '([^']+)' \};/m.exec(sample)?.[1];
   assert.ok(pin, 'expected a version-only pin, without prerelease opt-in');
-  // Published Server 0.13.0 manifest coordinates for this product.
-  const release = installation(
+  // Published manifest coordinates for both 0.13 releases of this product.
+  const previous = installation(
     '0.13.0',
     3,
     '68c989637d67d1380ccfd9dfb9f2f20db96216d6',
   );
-  const selected = selectInstallation([release], { version: pin });
+  const release = installation(
+    '0.13.1',
+    3,
+    '26f80ca4dee0f377ad52ff68c27f2a089bf878c2',
+  );
+  const choices = [previous, release];
+  const selected = selectInstallation(choices, { version: pin });
   assert.equal(selected.diagnosticCode, null);
   assert.equal(selected.selected?.version, release.version);
+  assert.equal(
+    selectInstallation(choices, { version: previous.version }).selected
+      ?.version,
+    previous.version,
+  );
+  assert.equal(
+    selectInstallation([previous], { version: pin }).diagnosticCode,
+    'server-installation-incompatible',
+  );
 });
 
 void test('installation selection accepts Server 0.10.0 (3.0) and Server 0.10.1 (3.1)', () => {

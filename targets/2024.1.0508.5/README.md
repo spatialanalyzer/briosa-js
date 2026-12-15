@@ -9,7 +9,7 @@ The package does not include SpatialAnalyzer, the SA SDK, or a license. It
 targets SpatialAnalyzer `2024.1.0508.5` exactly. The complete protocol identity
 is pinned in [`protocol.lock.json`](protocol.lock.json).
 
-Client 0.6.0, the next minor release, supports Node.js
+Client 0.6.0 supports Node.js
 `^20.19.0 || ^22.13.0 || >=23.5.0 <27`. ES module imports and CommonJS
 `require('briosa')` load the same build. Client 0.5.x supports Node.js 20.19
 or later with ES module imports only. Read
@@ -23,8 +23,11 @@ The package is named `@spatialanalyzer/briosa-2024.1.0508.5`, while its
 exported Briosa types and functions remain release-neutral. Install it using an npm alias:
 
 ```powershell
-npm install briosa@npm:@spatialanalyzer/briosa-2024.1.0508.5@0.5.3
+npm install --save-exact briosa@npm:@spatialanalyzer/briosa-2024.1.0508.5@0.6.0
 ```
+
+The command pins the exact release. Client 0.5.3 remains installable with
+`@0.5.3` for a Node.js version that Client 0.6.0 leaves out.
 
 To try a local build instead, build it as in [Build and Test](#build-and-test),
 run `npm pack`, and install the archive with `npm install briosa@file:<archive>`.
@@ -89,7 +92,7 @@ Against Server 0.10.0, which publishes no allowance, an omitted budget stays at
 two minutes, as in Client 0.5.0. If you raise that server's
 `Briosa:Worker:StartupTimeout`, `Briosa:Worker:ReadinessProbeTimeout`, or
 `Briosa:SpatialAnalyzer:ApplicationStartupTimeout`, raise the client budget too;
-the [public API contract](https://github.com/spatialanalyzer/briosa-js/blob/v0.5.3/docs/design/v1-public-api-contract.md#startup-and-lifecycle-time-budgets)
+the [public API contract](https://github.com/spatialanalyzer/briosa-js/blob/v0.6.0/docs/design/v1-public-api-contract.md#startup-and-lifecycle-time-budgets)
 shows how to size it. Lifecycle methods add no deadline of their own. If the
 budget expires while the server is starting or connecting the SDK, read the SDK
 state before retrying: the server finishes a step it has accepted
@@ -106,8 +109,22 @@ automatically replays an MP operation.
 
 ## Changes in Client 0.6.0
 
-Client 0.6.0 is the next minor release. Client 0.5.x keeps its published
+Client 0.6.0 follows Client 0.5.3 and keeps every 0.5.3 fix. It pins the
+same protocol artifact and works with the same servers, listed under
+[Server selection](#server-selection). Client 0.5.x keeps its published
 behavior, which is described below where the two differ.
+
+| Area                                              | Client 0.5.3                               | Client 0.6.0                         |
+| ------------------------------------------------- | ------------------------------------------ | ------------------------------------ |
+| Node.js                                           | 20.19 or later                             | A narrower range, listed below       |
+| `import` and `await import('briosa')`             | Supported                                  | Supported, unchanged                 |
+| `require('briosa')`                               | Fails with `ERR_PACKAGE_PATH_NOT_EXPORTED` | Supported                            |
+| `saReportTemplate` in `makeNewSaReport`           | Required                                   | Optional                             |
+| The four lists in `setRelationshipAssociatedData` | All required                               | Each optional, at least one supplied |
+
+To upgrade, check your Node.js version, install the pinned release with the
+command under [Package Identity](#package-identity), and then review the
+calls named under [Optional inputs](#optional-inputs).
 
 ### Node.js versions and CommonJS
 
@@ -141,8 +158,13 @@ With TypeScript 5.6.3 and `NodeNext`, use `await import('briosa')` inside
 an async function. This compiler rejects the synchronous import above in
 `NodeNext`. For a type-only import, use
 `import type { BriosaClient } from 'briosa' with { 'resolution-mode': 'import' };`.
-Our 5.6.3 check used `skipLibCheck` because the protobuf dependency uses
-generic typed arrays. TypeScript 6.0.3 checked those declarations directly.
+The `@bufbuild/protobuf` 2.13.0 declarations use generic typed arrays.
+Upgrade to TypeScript 6.0.3 to check those declarations directly. If you
+stay on 5.6.3, set `skipLibCheck` to `true`. This skips type checking of
+all declaration files.
+
+In an ES module file, TypeScript code keeps
+`import { createBriosaClient } from 'briosa';` as with Client 0.5.x.
 
 Client 0.5.x accepts Node.js 20.19 or later and supports ES module imports
 only. From a CommonJS application, it needs `await import('briosa')` inside an
@@ -152,42 +174,76 @@ async function. Its `require('briosa')` fails with
 **Migrating from 0.5.x.** Code that uses `import` or `await import('briosa')`
 needs no change. Check your Node.js version first. Client 0.6.0 leaves out
 Node.js 21.x, 22.0 through 22.12, 23.0 through 23.4, and 27 or later, all of
-which Client 0.5.x accepts. On 21.x and 22.0, `require` can't load an ES
-module. On 22.12 and 23.0, it loads one with an experimental warning. npm
-warns when it installs Client 0.6.0 on a version outside the range and refuses
-when `engine-strict` is set. Stay on Client 0.5.x until you can move to a
-supported version.
+which Client 0.5.x accepts. For example, in checks with this package,
+Node.js 21.0.0 and 22.0.0 rejected `require('briosa')`. Node.js 22.12.0 and
+23.0.0 loaded it with an experimental warning.
+
+On a Node.js version outside the range, `npm install` prints an
+`EBADENGINE` warning and still installs Client 0.6.0. With npm's
+`engine-strict` setting turned on, the same install stops with an
+`EBADENGINE` error. An install that passed with Client 0.5.3 can therefore
+fail after the upgrade. Stay on Client 0.5.3 until you can move to a
+supported Node.js version.
 
 ### Optional inputs
 
-You can create a report without a template with
-`await makeNewSaReport(briosa, { newSaReportName })`. Server 0.13.0 already
-accepts this request. A supplied `saReportTemplate` still selects that
-template.
+Client 0.6.0 lets you leave out the inputs below. Client 0.5.x requires
+each of them. The server you run decides whether it accepts a request
+without them.
 
-Omitting a relationship list requires the server changes planned for
-Server 0.13.1. Server 0.13.0 requires all four lists. To update only the
+| Input you leave out                                              | Servers that accept the request |
+| ---------------------------------------------------------------- | ------------------------------- |
+| `saReportTemplate` in `makeNewSaReport`                          | 0.10.0 through 0.13.1           |
+| Up to three of the four lists in `setRelationshipAssociatedData` | 0.13.1                          |
+
+To request a report without a template, use
+`await makeNewSaReport(briosa, { newSaReportName })`. A supplied
+`saReportTemplate` still selects that template.
+
+Server 0.13.1 accepts a `setRelationshipAssociatedData` request with
+a relationship name and one or more nonempty lists drawn from
+`individualPoints`, `pointGroups`, `pointClouds` and `objects`. To send only
 point groups, use
 `await setRelationshipAssociatedData(briosa, { relationshipName, pointGroups: [group] })`.
-Supply at least one of `individualPoints`, `pointGroups`, `pointClouds` and
-`objects`. The server rejects an explicit empty list even when
-`ignoreEmptyArguments` is `true` (the default).
+The server sets only the lists you supply. Briosa has not established whether
+SpatialAnalyzer keeps or clears the existing entries of a list you leave out,
+so check the relationship afterward when that matters. The server rejects a
+call that supplies none of the four lists.
 
-Omit an optional property above or pass `undefined` to leave its field out
-of the request. Passing `null` raises a local `TypeError`.
-Client 0.5.x requires the template and all four lists.
+Servers 0.10.0 through 0.13.0 require all four lists, each with at least one
+entry. Even when the server accepts the lists, SpatialAnalyzer can reject
+the update. In licensed checks on a plane-fit relationship on this target,
+individual points, point groups and point clouds each succeeded alone
+(MP code 2). Objects alone, point groups with objects and all four lists
+together returned MP code 3.
 
-**Migrating from 0.5.x.** Existing calls that supply all these arguments
-still work. TypeScript code that reads these properties must check for
-`undefined` before use. Wrappers and test doubles that implement the public
-functions must also accept the wider inputs. See the
+The SpatialAnalyzer 2026.1.0529.7 package also makes `boundingPoints`
+optional in `extractGeometryFromPointClouds`. This target has no such
+operation, so nothing changes here.
+
+The client distinguishes omitted properties, null values and empty lists.
+
+| What you pass                         | What the client does                         |
+| ------------------------------------- | -------------------------------------------- |
+| The property is absent or `undefined` | Leaves the field out of the request          |
+| `null`                                | Raises a local `TypeError` and sends nothing |
+| An empty list such as `[]`            | Sends the list as present and empty          |
+
+Every server from 0.10.0 through 0.13.1 rejects a present, empty list for
+these inputs, even when `ignoreEmptyArguments` is `true` (the default). To
+leave a list out, omit the property.
+
+**Migrating from 0.5.x.** Calls that supply all these arguments keep
+sending the same values. TypeScript code that reads these
+properties must check for `undefined` before use. Wrappers and test doubles
+that implement the public functions must also accept the wider inputs. See the
 [shared client behavior](https://github.com/spatialanalyzer/briosa/blob/main/docs/architecture/client-library-behavioral-contract.md#reviewed-fixed-defaults)
 for the rules on required inputs.
 
 ### Reading relationship data
 
 The new option and reader are available in the development client. Client
-0.5.3 supports only the strict read.
+0.6.0 supports only the strict read.
 
 `getRelationshipAssociatedData` stays strict. Omit `allowPartialResults` or
 pass `false` in the request to require all five outputs. If you can use
@@ -223,9 +279,9 @@ ignore the option can return a `BriosaOperationError` with kind
 
 ## Client 0.5 and Server 0.10.x
 
-Clients 0.5.0 through 0.5.3 work with Briosa
-Server 0.10.0, 0.10.1, 0.10.2, 0.11.0, 0.12.0, and 0.13.0 for this exact SA
-target. Client 0.5.0 was tested with Server 0.10.0. The
+Clients 0.5.0 through 0.6.0 work with Briosa
+Server 0.10.0, 0.10.1, 0.10.2, 0.11.0, 0.12.0, 0.13.0, and 0.13.1 for this
+exact SA target. Client 0.5.0 was tested with Server 0.10.0. The
 [Client 0.5 migration guide](https://github.com/spatialanalyzer/briosa-js/blob/main/docs/client-0.5-migration.md)
 lists every breaking change from Client 0.4.x: the request defaults and argument
 rules that changed, the nine removed operations, and the admission profiles that
@@ -371,8 +427,8 @@ preserve the dynamic import.
   The operation has completed and the client neither returns the outputs
   nor retries the call.
 
-Continue to supply `saReportTemplate` to `makeNewSaReport` and all four
-lists to `setRelationshipAssociatedData`.
+Client 0.5.3 required `saReportTemplate` in `makeNewSaReport` and all four
+lists in `setRelationshipAssociatedData`.
 
 ### Changes in Client 0.5.2
 
@@ -408,9 +464,9 @@ canonical stores, explicit search roots, and supported local layouts. It validat
 receipts and manifests, filters by exact SA target and server compatibility,
 and selects the highest compatible stable release. No internet access is needed.
 
-Clients 0.5.0 through 0.5.3 work with Briosa
-Server 0.10.0, 0.10.1, 0.10.2, 0.11.0, 0.12.0, and 0.13.0 for this exact SA
-target. Client 0.5.3 requires the
+Clients 0.5.0 through 0.6.0 work with Briosa
+Server 0.10.0, 0.10.1, 0.10.2, 0.11.0, 0.12.0, 0.13.0, and 0.13.1 for this
+exact SA target. Client 0.6.0 requires the
 [client behavior](https://github.com/spatialanalyzer/briosa/blob/main/docs/architecture/client-library-behavioral-contract.md)
 introduced in Server 0.10.0. Before launch, the client checks the exact SA
 target and the compatibility the installation declares. It rejects Server
@@ -419,14 +475,14 @@ target and the compatibility the installation declares. It rejects Server
 Server 0.10.0 or later; published Client 0.4.0 rejects Server 0.13.0 before
 launch.
 
-On a fresh start, a 0.5.x client with automatic selection chooses Server 0.13.0
-when it is the newest eligible installation for its target. An explicit version
-or executable path takes precedence.
+On a fresh start, a 0.5.x or 0.6.0 client with automatic selection chooses
+Server 0.13.1 when it is the newest eligible installation for its target. An
+explicit version or executable path takes precedence.
 A version pin requires an exact version match. A path pin considers only
 the installation at that path. Both must satisfy the selection criteria.
-Client 0.5.0 was tested with Server 0.10.0. Clients 0.5.1 through 0.5.3
+Client 0.5.0 was tested with Server 0.10.0. Clients 0.5.1 through 0.6.0
 select Server 0.10.0 installations as well as Server 0.10.1, 0.10.2, 0.11.0,
-0.12.0, 0.13.0, and compatible later releases.
+0.12.0, 0.13.0, 0.13.1, and compatible later releases.
 
 No client release accompanies Server 0.11.0, Server 0.12.0, or Server 0.13.0,
 and no client package changed. Server 0.13.0 (published 2026-12-08) leaves the
@@ -445,6 +501,15 @@ large response. The underlying [issue #450](https://github.com/spatialanalyzer/b
 remains open with Server 0.13.0. The
 [Server 0.13.0 release notes](https://github.com/spatialanalyzer/briosa/releases/tag/v0.13.0)
 record the checks of the published clients against it.
+
+Server 0.13.1 is a patch release on the 0.13 line and keeps working with
+Clients 0.5.0 through 0.5.3. It accepts `setRelationshipAssociatedData`
+with one or more of the four lists. It also exits with code 2 for any
+invalid configuration and with code 3 when it cannot bind its endpoint.
+Client 0.6.0 adds the optional inputs that use the server change, described
+under [Optional inputs](#optional-inputs), and keeps the larger HTTP/2
+receive window introduced in 0.5.2. See the
+[Server 0.13.1 release notes](https://github.com/spatialanalyzer/briosa/releases/tag/v0.13.1).
 
 Starting with Server 0.12.0 (published 2026-12-04), on both targets the server
 reads the connected SpatialAnalyzer version after establishing that the
@@ -515,7 +580,7 @@ distinguishes tested pairs from declared forward compatibility.
 ```ts
 import { discoverInstallations } from 'briosa';
 
-const selection = { version: '0.13.0' };
+const selection = { version: '0.13.1' };
 const report = await discoverInstallations(selection); // no process launch
 await briosa.start({ serverSelection: selection });
 ```
@@ -592,17 +657,18 @@ An early server exit with code 2 reports `server-configuration-invalid`.
 Code 3 reports `server-endpoint-bind-failed`. Other early exits report
 `server-process-exited`. Servers 0.10.0 through 0.13.0 use code 2 only for
 invalid observability settings. A busy port can still give
-`server-process-exited` on those versions. Broader configuration reporting
-and code 3 for bind failures are planned for Server 0.13.1.
+`server-process-exited` on those versions. Server 0.13.1 uses code 2 for
+any malformed or out-of-range setting and for a configuration file it cannot
+read. It uses code 3 when it cannot listen on its endpoint.
 See the [shared startup contract](https://github.com/spatialanalyzer/briosa/blob/main/docs/architecture/client-library-behavioral-contract.md#server-logging-startup-controls)
 and [server observability guide](https://github.com/spatialanalyzer/briosa/blob/main/targets/2024.1.0508.5/docs/operations/server-observability.md).
 
 ## Compatibility and validation
 
 This package pins its generation artifact and tests server compatibility against
-packaged servers. Client 0.5.x rejects the retained Server 0.9.2 baseline (along
-with all Server 0.9.x and earlier releases). Exact SA target, runtime identity,
-capabilities, and readiness still gate MP calls.
+packaged servers. Clients 0.5.x and 0.6.0 reject the retained Server 0.9.2
+baseline (along with all Server 0.9.x and earlier releases). Exact SA target,
+runtime identity, capabilities, and readiness still gate MP calls.
 
 Portable conformance covers lifecycle, identity mismatch, denied capabilities
 with the admission profile and denial reasons, typed MP and output failure, SDK

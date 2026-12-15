@@ -1,11 +1,21 @@
 # Releasing npm clients
 
 Each release publishes two independent exact-SA products. The current package
-version is `0.5.3`; it works with Briosa Server `0.10.0`, `0.10.1`, `0.10.2`,
-`0.11.0`, `0.12.0`, and `0.13.0` (it uses what Server `0.10.1` adds and still
-works with Server `0.10.0`). Package versions stay independent of server versions.
+version is `0.6.0`. It works with Briosa Server `0.10.0`, `0.10.1`, `0.10.2`,
+`0.11.0`, `0.12.0`, `0.13.0`, and `0.13.1` (it uses what Server `0.10.1` adds
+and still works with Server `0.10.0`). Package versions stay independent of
+server versions.
 This procedure does not establish licensed runtime or enterprise Artifactory
 validation, which remain outstanding before v1.0 promotion.
+
+| Item | Current release |
+| --- | --- |
+| Package version | `0.6.0` for both targets |
+| Previous release | `0.5.3` |
+| Node.js | 20.19 or later in 20.x, 22.13 or later in 22.x, 23.5 or later in 23.x, and 24.x through 26.x |
+| Module loading | `import`, `await import('briosa')`, and `require('briosa')` |
+| Briosa Server | `0.10.0` through `0.13.1` |
+| Rejected servers | `0.9.x` and earlier |
 
 ## Registry setup
 
@@ -43,8 +53,11 @@ publishes the draft GitHub release.
      release: its version, the behavioral contract it requires, and the
      servers it rejects;
    - the "Package Identity" install command installs the release version from
-     the registry, `npm install briosa@npm:@spatialanalyzer/briosa-<target>@<version>`,
-     with no local file path.
+     the registry with no local file path and saves the exact version using
+     `npm install --save-exact briosa@npm:@spatialanalyzer/briosa-<target>@<version>`.
+   - when `engines.node` changes, each target README states the new range,
+     the Node.js versions it leaves out, and what an `engine-strict` install
+     does on those versions. The table above carries the new range.
 
    Each target README is that package's npm README, so it ships as written;
    0.4.0 and 0.5.0 both shipped development-checkout wording.
@@ -67,7 +80,9 @@ publishes the draft GitHub release.
    its own successful workflow run. No source build runs in the publishing job.
 5. Verify installation from the actual registry in a clean consumer environment
    for each target. Check package version, exact SA target, and the stable public
-   namespace/import. These checks must not start SpatialAnalyzer.
+   namespace/import. Use a Node.js version that the release's `engines.node`
+   accepts, and load the package with both `import` and `require` when the
+   release supports both. These checks must not start SpatialAnalyzer.
 6. Complete the draft: link both registry packages and record the publishing run
    and clean-consumer verification results. Publishing the draft creates the
    `v<version>` tag at the release commit.
