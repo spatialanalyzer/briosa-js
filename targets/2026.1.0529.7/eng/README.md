@@ -78,8 +78,13 @@ step and uploads them when a job fails. The frozen 0.9.2 runner ignores that
 variable, and its only scenario rejects the installation before any server
 starts.
 `Test-PackageCompatibility.ps1` exercises the actual packed client against both
-rejected versions and the matching server. `Test-PublishedClientConformance.ps1` is also used by the
-server's retained published-client gate: it verifies the package digest and
+rejected versions and the matching server.
+
+The server's retained-client checks call `Test-PublishedClientConformance.ps1`.
+Pass `-RequiredContractMajor` from the tested package's inventory entry.
+For example, use `3` for a published 0.5.x package even when running it
+from this checkout. `Test-PackageCompatibility.ps1` supplies `4` for the new
+local package. The published-client script verifies the package digest and
 identity, creates an isolated consumer, and runs the public-API fixture without
 referencing client runtime source. JSON evidence identifies local versus public
 package origin and records fake-SDK validation separately from licensed SA work.

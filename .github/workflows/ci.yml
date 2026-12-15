@@ -191,6 +191,8 @@ jobs:
 
       - name: Reject Server 0.13.1 before launch
         shell: pwsh
+        env:
+          BRIOSA_CONFORMANCE_DIAGNOSTICS_DIRECTORY: ${{ runner.temp }}/conformance-diagnostics/previous-server
         run: |
           $lock = Get-Content previous-conformance.lock.json -Raw | ConvertFrom-Json
           if ($lock.target.spatial_analyzer -ne '${{ steps.protocol.outputs.spatial_analyzer_target }}') {
