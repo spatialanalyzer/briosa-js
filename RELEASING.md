@@ -1,14 +1,13 @@
 # Releasing npm clients
 
-Each release publishes two independent exact-SA products. The development
-version is `0.7.0`. Server `0.14.0` begins compatibility major 4. Upgrade
-both ends of that connection together. The published Client `0.6.0` supports
-Servers `0.10.0` through `0.13.1`. The development builds reject those
-installations and Server `0.9.2` before launch.
+Client `0.7.0` targets Server `0.14.0` for both SA releases. Upgrade client
+and server together. Client `0.6.0` supports Servers `0.10.0` through
+`0.13.1`. Client `0.7.0` rejects those versions and Server `0.9.2` before
+launch.
 This procedure does not establish licensed runtime or enterprise Artifactory
 validation, which remain outstanding before v1.0 promotion.
 
-| Item | Development release |
+| Item | Client 0.7.0 |
 | --- | --- |
 | Package version | `0.7.0` for both targets |
 | Previous release | `0.6.0` |

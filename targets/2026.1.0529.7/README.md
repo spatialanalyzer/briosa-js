@@ -9,7 +9,7 @@ The package does not include SpatialAnalyzer, the SA SDK, or a license. It
 targets SpatialAnalyzer `2026.1.0529.7` exactly. The complete protocol identity
 is pinned in [`protocol.lock.json`](protocol.lock.json).
 
-## Development Client 0.7.0 and Server 0.14.0
+## Client 0.7.0 and Server 0.14.0
 
 Upgrade to Client 0.7.0 and Server 0.14.0 together for the same exact SpatialAnalyzer release.
 The client requires compatibility major 4, revision 0 or later, both at
@@ -52,22 +52,15 @@ enum values are available as frozen objects, such as `FrameAxis.x` and
 ## Package Identity
 
 The package is named `@spatialanalyzer/briosa-2026.1.0529.7`, while its
-exported Briosa types and functions remain release-neutral. To install the published client for Server 0.13.1, use an npm alias.
+exported Briosa types and functions remain release-neutral. For Server
+0.14.0, install Client 0.7.0 from npm with an exact version and a local alias.
 
 ```powershell
-npm install --save-exact briosa@npm:@spatialanalyzer/briosa-2026.1.0529.7@0.6.0
+npm install --save-exact briosa@npm:@spatialanalyzer/briosa-2026.1.0529.7@0.7.0
 ```
 
-The command pins the exact release. Client 0.5.3 remains installable with
-`@0.5.3` for a Node.js version that Client 0.6.0 leaves out.
-
-For Server 0.14.0, build the development client as in [Build and Test](#build-and-test),
-then run `npm pack`. To install that local build, run this command in the
-consuming project with the path to the archive.
-
-```powershell
-npm install --save-exact "briosa@file:./spatialanalyzer-briosa-2026.1.0529.7-0.7.0.tgz"
-```
+For Server 0.13.1, use `@0.6.0` at the end of the command. If your Node.js
+version requires Client 0.5.3, use `@0.5.3` with Server 0.13.1 and ES modules.
 
 Each exact SpatialAnalyzer target has an independent package. Install the chosen
 package under the local dependency name `briosa` so application imports stay short.
@@ -160,9 +153,12 @@ behavior, which is described below where the two differ.
 | The four lists in `setRelationshipAssociatedData`    | All required                               | Each optional, at least one supplied |
 | `boundingPoints` in `extractGeometryFromPointClouds` | Required                                   | Optional                             |
 
-To upgrade, check your Node.js version, install the pinned release with the
-command under [Package Identity](#package-identity), and then review the
-calls named under [Optional inputs](#optional-inputs).
+To upgrade to Client 0.6.0 on Server 0.13.1, check your Node.js version
+and run the following command. Then review [Optional inputs](#optional-inputs).
+
+```powershell
+npm install --save-exact briosa@npm:@spatialanalyzer/briosa-2026.1.0529.7@0.6.0
+```
 
 ### Node.js versions and CommonJS
 
@@ -283,8 +279,7 @@ for the rules on required inputs.
 
 ## Reading relationship data in Client 0.7.0
 
-The new option and reader are available in the development client. Client
-0.6.0 supports only the strict read.
+Client 0.7.0 adds the opt-in reader. Client 0.6.0 supports only the strict read.
 
 Server 0.14.0 reports `fixturePending` in `validationStatus` for this operation
 while the opt-in case awaits licensed validation. A filter that keeps only
@@ -293,7 +288,7 @@ not change admission.
 
 `getRelationshipAssociatedData` stays strict. Omit `allowPartialResults` or
 pass `false` in the request to require all five outputs. If you can use
-the type and points alone, opt in for one call with the planned Server 0.14.0.
+the type and points alone, opt in for one call on Server 0.14.0.
 
 ```ts
 import { getRelationshipAssociatedDataWithOutputs } from 'briosa';
@@ -509,8 +504,11 @@ canonical stores, explicit search roots, and supported local layouts. It validat
 receipts and manifests, filters by exact SA target and server compatibility,
 and selects the highest compatible stable release. No internet access is needed.
 
-With Client 0.7.0, select the matching Server 0.14.0 build. A version
-pin requires an exact match. A path pin considers only the installation
+Client 0.7.0 uses the `0.14.0-dev.2` protocol checkpoint. Server 0.14.0
+is the matching release. The client requires compatibility major 4 at
+revision 0 or later. It rejects Server 0.13.1 and earlier before launch.
+Live discovery checks compatibility again.
+A version pin requires an exact match. A path pin considers only the installation
 at that path. Both must pass the same target, package and compatibility
 checks. For a development version such as `0.14.0-dev.2`, include the
 suffix in the version pin and set `allowPrerelease: true`.
@@ -613,8 +611,8 @@ The [shared selection contract](https://github.com/spatialanalyzer/briosa/blob/m
 owns these rules and the [compatibility matrix](https://github.com/spatialanalyzer/briosa/blob/main/compatibility/matrix.json)
 distinguishes tested pairs from declared forward compatibility.
 
-This example pins the stable version once it is released. For a development
-package, use its full version and set `allowPrerelease: true`.
+This example selects the stable Server 0.14.0 release. For a prerelease
+server, use its full version and set `allowPrerelease: true`.
 
 ```ts
 import { discoverInstallations } from 'briosa';
