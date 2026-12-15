@@ -115,7 +115,7 @@ void test('caller rules have their own frozen vocabulary', () => {
   assert.ok(Object.isFrozen(CallerPolicyDenialRule));
 });
 
-void test('Server 0.10.0: a policy denial without detail is unchanged and has none', () => {
+void test('a policy denial without detail is unchanged and has none', () => {
   const error = mapped(deniedCall());
   assert.equal(error.policyDenial, null);
   assert.deepEqual(server0100Failure, [
@@ -737,7 +737,7 @@ void test('the client never pre-validates a request from its request options', a
   }
 });
 
-void test('Server 0.10.0 discovery has no denial detail and no request options', async () => {
+void test('discovery preserves absent denial detail and request options', async () => {
   const { client } = await startedClient();
   try {
     const [operation] = (await client.getServerSnapshot()).operations;

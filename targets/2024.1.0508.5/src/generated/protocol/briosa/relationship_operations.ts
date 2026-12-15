@@ -826,6 +826,10 @@ export interface FilterGeometryRelationshipOutlierCloudPointsResult {
   execution?: MpExecutionDetails | undefined;
 }
 
+/**
+ * Supply all eleven fields in a request, including zero distances and false flags.
+ * Each proximity mode must name a supported choice.
+ */
 export interface FilterProximitySettings {
   surfaceInclusionProximity?: number | undefined;
   edgeExclusionProximity?: number | undefined;

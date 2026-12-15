@@ -7,14 +7,16 @@ import {
   legacySource,
 } from '../src/installationPolicy.js';
 
-void test('contract major three is required for runtime selection', () => {
-  assert.equal(briosaProtocolIdentity.compatibilityMajor, 3);
-  // The checkpoint declares 3.3. The client still accepts 3.0 (Server 0.10.0).
-  assert.equal(briosaProtocolIdentity.compatibilityRevision, 3);
+void test('contract major four is required for runtime selection', () => {
+  assert.equal(briosaProtocolIdentity.compatibilityMajor, 4);
+  assert.equal(briosaProtocolIdentity.compatibilityRevision, 0);
   assert.equal(compatible(1, 0, '0.8.0', 'source'), false);
   assert.equal(compatible(2, 0, '0.9.2', 'source'), false);
-  assert.equal(compatible(3, 0, '0.10.0', 'source'), true);
-  assert.equal(compatible(3, 1, '0.10.1', 'source'), true);
-  assert.equal(compatible(4, 0, '1.0.0', 'source'), false);
+  assert.equal(compatible(3, 0, '0.10.0', 'source'), false);
+  assert.equal(compatible(3, 1, '0.10.1', 'source'), false);
+  assert.equal(compatible(3, 3, '0.13.1', 'source'), false);
+  assert.equal(compatible(4, 0, '0.14.0', 'source'), true);
+  assert.equal(compatible(4, 1, '0.14.1', 'source'), true);
+  assert.equal(compatible(5, 0, '1.0.0', 'source'), false);
   assert.equal(compatible(0, 0, legacyVersion, legacySource), false);
 });

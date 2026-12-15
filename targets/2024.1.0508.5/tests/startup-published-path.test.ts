@@ -1,9 +1,9 @@
 /* eslint-disable @typescript-eslint/require-await -- Async test doubles implement the launcher contract. */
 
-// The published-bounds path (Server 0.10.1 and later) through the real gRPC
+// The published-bounds path (with lifecycle bounds) through the real gRPC
 // transport and an in-process loopback server. A fake monotonic clock drives
 // the startup budget, so a step can answer "late" without waiting: its timer
-// never runs unless a test fires it. Each case has a Server 0.10.0 counterpart,
+// never runs unless a test fires it. Each case has a counterpart without published bounds,
 // which must behave as Client 0.5.0 did.
 
 import assert from 'node:assert/strict';
@@ -201,7 +201,7 @@ before(async () => {
         : SpatialAnalyzerExecutionReadinessState.SPATIAL_ANALYZER_EXECUTION_READINESS_STATE_UNVERIFIED,
       targetIsolationMode:
         TargetIsolationMode.TARGET_ISOLATION_MODE_SINGLE_TENANT,
-      compatibility: { major: 3, revision: bounds === undefined ? 0 : 1 },
+      compatibility: { major: 4, revision: bounds === undefined ? 0 : 1 },
       readyForMp: connected,
       ...(bounds === undefined ? {} : { lifecycleBounds: bounds }),
     })),
@@ -356,7 +356,7 @@ void test('a startup that times out after a ready snapshot admits no MP work', a
   await briosa.stop();
 });
 
-void test('Server 0.10.0: the same late snapshot completes as in Client 0.5.0', async () => {
+void test('no published bounds: the same late snapshot completes as in Client 0.5.0', async () => {
   hooks = [{ rpc: 'ListCapabilities', call: 2, answerAt: 181_000 }];
   const briosa = client();
   await briosa.start();
@@ -389,7 +389,7 @@ void test('a launch request built past the deadline is never submitted', async (
   await briosa.stop();
 });
 
-void test('Server 0.10.0: the same launch request is submitted as in Client 0.5.0', async () => {
+void test('no published bounds: the same launch request is submitted as in Client 0.5.0', async () => {
   const briosa = client();
   await briosa.start({ launchOptions: lateLaunchOptions() });
   assert.equal(count('LaunchSpatialAnalyzer'), 1);
@@ -406,7 +406,7 @@ void test('a refresh whose GetServerInfo answers past the deadline submits no Li
   await briosa.stop();
 });
 
-void test('Server 0.10.0: the same refresh submits ListCapabilities as in Client 0.5.0', async () => {
+void test('no published bounds: the same refresh submits ListCapabilities as in Client 0.5.0', async () => {
   hooks = [{ rpc: 'GetServerInfo', call: 2, answerAt: 181_000 }];
   const briosa = client();
   await briosa.start();
@@ -429,7 +429,7 @@ void test('a timer that fires between the two refresh requests stops the second'
 // The launch request's options are read inside the call setup, where Client
 // 0.5.0 read them: after the signal is sampled and inside its error handling.
 
-void test('Server 0.10.0: a getter that aborts the signal still sends one Launch, as in Client 0.5.0', async () => {
+void test('no published bounds: a getter that aborts the signal still sends one Launch, as in Client 0.5.0', async () => {
   const briosa = client();
   await briosa.start({
     startSpatialAnalyzerSdk: false,
@@ -451,7 +451,7 @@ void test('Server 0.10.0: a getter that aborts the signal still sends one Launch
   await briosa.stop();
 });
 
-for (const path of ['Server 0.10.0', 'published bounds'] as const) {
+for (const path of ['no published bounds', 'published bounds'] as const) {
   void test(`${path}: a getter that throws during startup fails the call setup, as in Client 0.5.0`, async () => {
     if (path === 'published bounds') bounds = published;
     const briosa = client();
@@ -509,7 +509,7 @@ for (const [name, hook, failure] of [
     await briosa.stop();
   });
 
-  void test(`Server 0.10.0: Launch failing with ${name} late keeps its own error`, async () => {
+  void test(`no published bounds: Launch failing with ${name} late keeps its own error`, async () => {
     hooks = [
       { rpc: 'LaunchSpatialAnalyzer', call: 1, answerAt: 181_000, ...hook },
     ];

@@ -128,7 +128,7 @@ class BudgetTransport implements ClientTransport {
           SpatialAnalyzerExecutionReadinessState.SPATIAL_ANALYZER_EXECUTION_READINESS_STATE_EXECUTION_READY,
         targetIsolationMode:
           TargetIsolationMode.TARGET_ISOLATION_MODE_SINGLE_TENANT,
-        compatibility: { major: 3, revision: bounds === undefined ? 0 : 1 },
+        compatibility: { major: 4, revision: bounds === undefined ? 0 : 1 },
         readyForMp: this.#connected,
         ...(bounds === undefined ? {} : { lifecycleBounds: bounds }),
       },
@@ -400,7 +400,7 @@ function publish(fields: LifecycleBounds): LifecycleBounds {
 
 const withLaunch300 = publish({ startupWithLaunchMilliseconds: 300_000 });
 
-void test('Server 0.10.0: without published bounds the deadline stays at two minutes', async () => {
+void test('no published bounds: without published bounds the deadline stays at two minutes', async () => {
   const { clock, transport, client } = harness({ hangAt: 'connect-sdk' });
   const started = client.start();
   await until(transport, 'connect-sdk');
@@ -496,7 +496,7 @@ void test('late discovery: a snapshot seen exactly at the deadline expires', asy
   await client.stop();
 });
 
-void test('late discovery against Server 0.10.0 behaves as Client 0.5.0', async () => {
+void test('late discovery without published bounds behaves as Client 0.5.0', async () => {
   // Without bounds nothing is adopted, so the next phase starts and the due
   // timer ends it, as in Client 0.5.0.
   const { clock, transport, client } = harness({
@@ -768,10 +768,10 @@ void test('adoption never revives a finished or expired budget', () => {
   assert.equal(twice.signal.aborted, false);
 });
 
-// Expiry checks with published bounds (Server 0.10.1 and later): the startup
+// Expiry checks with published bounds (with lifecycle bounds): the startup
 // submits no phase and publishes no readiness once its deadline has passed,
 // even when the deadline's timer has not run yet. Without published bounds
-// (Server 0.10.0) the startup keeps Client 0.5.0's timing, checks included.
+// (no published bounds) the startup keeps Client 0.5.0's timing, checks included.
 
 // Allow normal launch scheduling on a busy host. The synchronous snapshot
 // must span the deadline, so expiry is observed specifically during discovery.
@@ -795,7 +795,7 @@ void test('real clock: an explicit budget that expired during discovery submits 
   await client.stop();
 });
 
-void test('real clock, Server 0.10.0: the same expiry keeps Client 0.5.0 timing', async () => {
+void test('real clock, no published bounds: the same expiry keeps Client 0.5.0 timing', async () => {
   // As in Client 0.5.0, the next phase starts before the due timer runs, and
   // the timer then ends it.
   const clock = new FakeClock();
@@ -868,7 +868,7 @@ void test('an answer at exactly the adopted deadline publishes no readiness', as
   await client.stop();
 });
 
-void test('Server 0.10.0: an answer after the deadline keeps Client 0.5.0 behavior', async () => {
+void test('no published bounds: an answer after the deadline keeps Client 0.5.0 behavior', async () => {
   // Client 0.5.0 checks no clock between phases; only its timer ends a
   // startup. A fake timer that never runs therefore lets this one finish.
   const { clock, transport, client } = harness({

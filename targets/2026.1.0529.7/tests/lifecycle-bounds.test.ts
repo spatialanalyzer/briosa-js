@@ -65,7 +65,7 @@ const serverDefaults: LifecycleBounds = {
   },
 };
 
-void test('Server 0.10.0: no bounds and no mode', () => {
+void test('absent fields yield no bounds and no mode', () => {
   const snapshot = snapshotOf({});
   assert.deepEqual(snapshot.lifecycleBounds, unavailable);
   assert.equal(snapshot.configuredSpatialAnalyzerInteractionMode, 'unknown');

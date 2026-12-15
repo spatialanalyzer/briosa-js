@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/require-await -- Async test doubles implement the transport contract. */
 
-// Shared test doubles for the major-3 facade, discovery, and completion tests.
+// Shared test doubles for the current facade, discovery, and completion tests.
 // The transport records every built request with its codecs, so tests can
 // inspect field presence on the encoded wire message.
 

@@ -579,10 +579,13 @@ The [shared selection contract](https://github.com/spatialanalyzer/briosa/blob/m
 owns these rules and the [compatibility matrix](https://github.com/spatialanalyzer/briosa/blob/main/compatibility/matrix.json)
 distinguishes tested pairs from declared forward compatibility.
 
+This example pins the stable version once it is released. For a development
+package, use its full version and set `allowPrerelease: true`.
+
 ```ts
 import { discoverInstallations } from 'briosa';
 
-const selection = { version: '0.13.1' };
+const selection = { version: '0.14.0' };
 const report = await discoverInstallations(selection); // no process launch
 await briosa.start({ serverSelection: selection });
 ```

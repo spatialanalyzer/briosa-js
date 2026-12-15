@@ -189,6 +189,22 @@ jobs:
           -ExpectIncompatible
           -NodeExecutable node
 
+      - name: Reject Server 0.13.1 before launch
+        shell: pwsh
+        run: |
+          $lock = Get-Content previous-conformance.lock.json -Raw | ConvertFrom-Json
+          if ($lock.target.spatial_analyzer -ne '${{ steps.protocol.outputs.spatial_analyzer_target }}') {
+            throw 'The previous server must target the exact SA release under test.'
+          }
+          $base = "https://github.com/spatialanalyzer/briosa/releases/download/v$($lock.artifact.briosa_version)"
+          $name = $lock.artifact.file_name
+          $zip = Join-Path $PWD "artifacts/conformance/$name"
+          Invoke-WebRequest "$base/$name" -OutFile $zip
+          Invoke-WebRequest "$base/$name.sha256" -OutFile "$zip.sha256"
+          ./eng/Test-Conformance.ps1 `
+            -ArtifactPath $zip -LockPath previous-conformance.lock.json `
+            -EvidencePath artifacts/previous-conformance-evidence.json -ExpectIncompatible
+
       - name: Test the contract-aware server from pinned source
         shell: pwsh
         env:
@@ -204,6 +220,7 @@ jobs:
           name: compatibility-${{ matrix.sa-target }}
           path: |
             targets/${{ matrix.sa-target }}/artifacts/legacy-conformance-evidence.json
+            targets/${{ matrix.sa-target }}/artifacts/previous-conformance-evidence.json
             targets/${{ matrix.sa-target }}/artifacts/current-conformance/evidence.json
           if-no-files-found: error
           retention-days: 90
