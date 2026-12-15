@@ -4,14 +4,13 @@
 
 Independent exact-target clients for the [Briosa SpatialAnalyzer bridge](https://github.com/spatialanalyzer/briosa).
 
-| SpatialAnalyzer target | Published product guide | Published version |
-| --- | --- | --- |
-| 2024.1.0508.5 | [SA 2024](https://github.com/spatialanalyzer/briosa-js/blob/v0.6.0/targets/2024.1.0508.5/README.md) | 0.6.0 |
-| 2026.1.0529.7 | [SA 2026](https://github.com/spatialanalyzer/briosa-js/blob/v0.6.0/targets/2026.1.0529.7/README.md) | 0.6.0 |
+| SpatialAnalyzer target | Product guide | Client for Server 0.14.0 | Client for Server 0.13.1 |
+| --- | --- | --- | --- |
+| 2024.1.0508.5 | [SA 2024](targets/2024.1.0508.5/README.md) | 0.7.0 | 0.6.0 |
+| 2026.1.0529.7 | [SA 2026](targets/2026.1.0529.7/README.md) | 0.7.0 | 0.6.0 |
 
-## Development Client 0.7.0 and Server 0.14.0
+## Client 0.7.0 and Server 0.14.0
 
-This checkout builds Client 0.7.0 for the Server 0.14.0 development line.
 Upgrade the client and server together for the same SpatialAnalyzer release.
 The client requires compatibility major 4, revision 0 or later, both at
 installation selection and at live discovery. It rejects Server 0.13.1 and
@@ -38,15 +37,16 @@ Both client versions have the same Node.js and module loading requirements.
   `startedOutcomeUnknown` call before considering a replay. The client
   neither recovers the SDK nor retries a call automatically.
 
-## Published clients
+## Choosing a client version
 
-Choose Client 0.6.0 for your exact SA installation. Check your Node.js
+Match your server version and exact SA release. Check your Node.js
 version against the table below first, and read
 [Changes in Client 0.6.0](#changes-in-client-060) before you upgrade from
 Client 0.5.x.
 
 | Client | Node.js | Module loading | Briosa Server |
 | --- | --- | --- | --- |
+| 0.7.0 | 20.19 or later in 20.x, 22.13 or later in 22.x, 23.5 or later in 23.x, and 24.x through 26.x | `import`, `await import('briosa')`, and `require('briosa')` | 0.14.0 |
 | 0.6.0 | 20.19 or later in 20.x, 22.13 or later in 22.x, 23.5 or later in 23.x, and 24.x through 26.x | `import`, `await import('briosa')`, and `require('briosa')` | 0.10.0 through 0.13.1 |
 | 0.5.0 through 0.5.3 | 20.19 or later | `import` and `await import('briosa')` | 0.10.0 through 0.13.1 |
 
@@ -106,7 +106,7 @@ Server 0.13.0 do, or it can require a client upgrade. Each release's notes
 state which client versions work with it; see the
 [server versioning and compatibility guide](https://github.com/spatialanalyzer/briosa/blob/main/docs/versioning.md).
 
-Each development product pins its own generation artifact and checks that it
+Each 0.7.0 package pins the `0.14.0-dev.2` protocol for its target. CI checks that it
 rejects Server 0.9.2 and Server 0.13.1 before launch. Client package versions are
 independent of the Briosa server version. See [Releasing](RELEASING.md) for
 registry publishing and validation.
@@ -172,10 +172,10 @@ function. Synchronous `require('briosa')` remains unsupported in 0.5.x.
 
 ## Stable imports
 
-Select one target through an npm alias:
+For Server 0.14.0, select one target through an npm alias.
 
 ```sh
-npm install --save-exact briosa@npm:@spatialanalyzer/briosa-2024.1.0508.5@0.6.0
+npm install --save-exact briosa@npm:@spatialanalyzer/briosa-2024.1.0508.5@0.7.0
 ```
 
 ```ts
