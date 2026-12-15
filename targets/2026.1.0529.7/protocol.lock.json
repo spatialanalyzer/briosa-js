@@ -3,9 +3,9 @@
   "artifact": {
     "name": "briosa-protocol-0.14.0-dev.2-sa-2026.1.0529.7",
     "file_name": "briosa-protocol-0.14.0-dev.2-sa-2026.1.0529.7.zip",
-    "sha256": "b8a76232e3b516fee039730f8a11cfd91507396d65b2a00799a960fc148bddc3",
+    "sha256": "bdebe12fa706c12c50f597ce2be745e8137b71b5f1ae8e468f9e7f1eab3baf92",
     "briosa_version": "0.14.0-dev.2",
-    "source_revision": "59f8e695100a033901091cd6646ab07f495d9514",
+    "source_revision": "5693498b076ea80fc56571288ac44de9d3f58117",
     "source_repository": "https://github.com/spatialanalyzer/briosa",
     "source_channel": "source_commit_bootstrap"
   },

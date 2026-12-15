@@ -116,6 +116,7 @@ for (const total of [200, 1000]) {
           ...controlOnly,
           serverSelection: {
             executablePath,
+            allowPrerelease: true,
             spatialAnalyzerExecutablePath: join(
               tmpdir(),
               'absent',

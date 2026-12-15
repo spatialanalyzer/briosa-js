@@ -300,7 +300,7 @@ if (data.pointGroups === undefined) {
 }
 ```
 
-In the [reviewed MP code 2 case](https://github.com/spatialanalyzer/briosa/blob/59f8e695100a033901091cd6646ab07f495d9514/docs/architecture/client-library-behavioral-contract.md#opting-in-to-incomplete-relationship-data),
+In the [reviewed MP code 2 case](https://github.com/spatialanalyzer/briosa/blob/5693498b076ea80fc56571288ac44de9d3f58117/docs/architecture/client-library-behavioral-contract.md#opting-in-to-incomplete-relationship-data),
 the relationship type is nonblank and at least one point was retrieved.
 Each point has a nonblank target name. All three list getters must report
 refusal together for this exception. `pointGroups`, `pointClouds` and

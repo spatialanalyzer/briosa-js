@@ -2,9 +2,9 @@
 // Exact protocol artifact identity used to generate this package.
 export const briosaProtocolIdentity = {
   "artifactName": "briosa-protocol-0.14.0-dev.2-sa-2024.1.0508.5",
-  "artifactSha256": "7f9d6a70c67e2db3b510792d3f280a2bdc9758a0783e8db5839c723288fbbb99",
+  "artifactSha256": "ed498b332c916679f1dd5eea2e511d26cc9d7e841a0c24e5c1f475f19aceba29",
   "briosaVersion": "0.14.0-dev.2",
-  "sourceRevision": "59f8e695100a033901091cd6646ab07f495d9514",
+  "sourceRevision": "5693498b076ea80fc56571288ac44de9d3f58117",
   "compatibilityMajor": 4,
   "compatibilityRevision": 0,
   "protocolSchemaSha256": "88d152947692064b1b544a865ade5efe39160ddf8f962a2632453c8bce03ab61",

@@ -380,7 +380,7 @@ void test('records the pinned 0.14.0-dev.2 checkpoint artifact and generated sem
   );
   assert.equal(
     briosaProtocolIdentity.artifactSha256,
-    'b8a76232e3b516fee039730f8a11cfd91507396d65b2a00799a960fc148bddc3',
+    'bdebe12fa706c12c50f597ce2be745e8137b71b5f1ae8e468f9e7f1eab3baf92',
   );
   assert.equal(
     briosaProtocolIdentity.descriptorSetSha256,
@@ -388,7 +388,7 @@ void test('records the pinned 0.14.0-dev.2 checkpoint artifact and generated sem
   );
   assert.equal(
     briosaProtocolIdentity.sourceRevision,
-    '59f8e695100a033901091cd6646ab07f495d9514',
+    '5693498b076ea80fc56571288ac44de9d3f58117',
   );
   assert.equal(briosaProtocolIdentity.compatibilityMajor, 4);
   assert.equal(briosaProtocolIdentity.compatibilityRevision, 0);
