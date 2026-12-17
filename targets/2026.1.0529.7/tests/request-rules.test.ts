@@ -66,31 +66,43 @@ function point(targetName: string): PointName {
 
 void test('a report template may be omitted but never null', async () => {
   const { client, transport } = await startedClient();
-  const newSaReportName = objectName('Report');
-  const saReportTemplate = objectName('Template');
+  const newSaReportName = {
+    collectionName: 'Inspection',
+    itemName: 'Report',
+    itemType: ItemType.saReport,
+  };
+  const saReportTemplate = {
+    collectionName: 'Inspection',
+    itemName: 'Template',
+    itemType: ItemType.saReportTemplate,
+  };
   try {
     await makeNewSaReport(client, { newSaReportName });
     const untemplated = transport.lastWireRequest<{
-      newSaReportName: CollectionObjectName;
-      saReportTemplate?: CollectionObjectName;
+      newSaReportItem: { itemName: string };
+      saReportTemplateItem?: unknown;
     }>();
-    assert.equal(untemplated.newSaReportName.objectName, 'Report');
-    assert.equal(untemplated.saReportTemplate, undefined);
+    assert.equal(untemplated.newSaReportItem.itemName, 'Report');
+    assert.equal(untemplated.saReportTemplateItem, undefined);
     await makeNewSaReport(client, {
       newSaReportName,
       saReportTemplate: undefined,
     });
-    assert.equal(transport.lastWireRequest<Wire>().saReportTemplate, undefined);
+    assert.equal(
+      transport.lastWireRequest<Wire>().saReportTemplateItem,
+      undefined,
+    );
     await makeNewSaReport(client, { newSaReportName, saReportTemplate });
     assert.equal(
-      transport.lastWireRequest<{ saReportTemplate: CollectionObjectName }>()
-        .saReportTemplate.objectName,
+      transport.lastWireRequest<{
+        saReportTemplateItem: { itemName: string };
+      }>().saReportTemplateItem.itemName,
       'Template',
     );
     await assert.rejects(
       makeNewSaReport(client, {
         newSaReportName,
-        saReportTemplate: null as unknown as CollectionObjectName,
+        saReportTemplate: null as never,
       }),
       { name: 'TypeError', message: 'saReportTemplate cannot be null.' },
     );

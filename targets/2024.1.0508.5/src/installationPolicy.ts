@@ -8,8 +8,9 @@ import {
 export const legacyVersion = '0.6.1';
 export const legacySource = '32a3b56ba4ae31ea5ec6ec3b2aa051eb61c866aa';
 // The imported major and this floor apply to selection and live discovery.
-// Server 0.14.0 starts at 4.0. Discovery must match the selected manifest.
-export const minimumCompatibilityRevision = 0;
+// Revision 1 added the item fields used by these clients. A 4.0 server
+// can ignore them. Discovery must match the selected manifest.
+export const minimumCompatibilityRevision = 1;
 export function compatible(
   major: number,
   revision: number,

@@ -103,6 +103,7 @@ export interface AddNewInstrumentResult {
 }
 
 export interface AddNominalPointToTcpFixtureRequest {
+  /** Legacy object encoding. Supply exactly one fixture reference. */
   tcpFixture?: CollectionObjectName | undefined;
   nominalPointName?: string | undefined;
   nominalPointLocation?: Vector | undefined;
@@ -112,6 +113,7 @@ export interface AddNominalPointToTcpFixtureRequest {
   covarXy?: number | undefined;
   covarXz?: number | undefined;
   covarYz?: number | undefined;
+  tcpFixtureItem?: CollectionItemName | undefined;
 }
 
 export interface AddNominalPointToTcpFixtureResult {
@@ -263,9 +265,11 @@ export interface BuildTargetResult {
 }
 
 export interface CalculateTcpFixtureUncertaintiesRequest {
+  /** Legacy object encoding. Supply exactly one fixture reference. */
   tcpFixture?: CollectionObjectName | undefined;
   tcpInWorking?: Transform | undefined;
   tcpMeasurements?: PointName[] | undefined;
+  tcpFixtureItem?: CollectionItemName | undefined;
 }
 
 export interface CalculateTcpFixtureUncertaintiesResult {
@@ -395,13 +399,23 @@ export interface ConstructPerimetersFromSurfaceFaceListResult {
 }
 
 export interface ConstructTcpFixtureRequest {
+  /** Legacy object encoding. Supply exactly one fixture reference. */
   requestedTcpFixture?: CollectionObjectName | undefined;
   pointMatchThreshold?: number | undefined;
-  replaceExistingTcpFixture?: boolean | undefined;
+  replaceExistingTcpFixture?:
+    | boolean
+    | undefined;
+  /** Contract 4.1. Selects the item result, including ITEM_TYPE_TCP_FIXTURE. */
+  requestedTcpFixtureItem?: CollectionItemName | undefined;
 }
 
 export interface ConstructTcpFixtureResult {
+  /**
+   * Exactly one result matches the request encoding. An item-only type cannot
+   * be delivered to a legacy caller. A completed step must never be replayed.
+   */
   resultingTcpFixture?: CollectionObjectName | undefined;
+  resultingTcpFixtureItem?: CollectionItemName | undefined;
   execution?: MpExecutionDetails | undefined;
 }
 
@@ -766,7 +780,9 @@ export interface GetLastInstrumentIndexResult {
 }
 
 export interface GetLastSolvedTcpFixtureUncertaintyCovarianceMatrixRequest {
+  /** Legacy object encoding. Supply exactly one fixture reference. */
   tcpFixture?: CollectionObjectName | undefined;
+  tcpFixtureItem?: CollectionItemName | undefined;
 }
 
 export interface GetLastSolvedTcpFixtureUncertaintyCovarianceMatrixResult {
@@ -991,7 +1007,11 @@ export interface LocateInstrumentBestFitNominalGeometryRequest {
   allowRz?: boolean | undefined;
   lockDegreesOfFreedom?: boolean | undefined;
   generateEvent?: boolean | undefined;
-  csvReport?: FileReference | undefined;
+  csvReport?:
+    | FileReference
+    | undefined;
+  /** Item list for geometry_relationships. Supply one nonempty list across the two fields. */
+  geometryRelationshipItems?: CollectionItemName[] | undefined;
 }
 
 export interface LocateInstrumentBestFitNominalGeometryResult {
@@ -2327,6 +2347,7 @@ function createBaseAddNominalPointToTcpFixtureRequest(): AddNominalPointToTcpFix
     covarXy: undefined,
     covarXz: undefined,
     covarYz: undefined,
+    tcpFixtureItem: undefined,
   };
 }
 
@@ -2358,6 +2379,9 @@ export const AddNominalPointToTcpFixtureRequest: MessageFns<AddNominalPointToTcp
     }
     if (message.covarYz !== undefined) {
       writer.uint32(73).double(message.covarYz);
+    }
+    if (message.tcpFixtureItem !== undefined) {
+      CollectionItemName.encode(message.tcpFixtureItem, writer.uint32(82).fork()).join();
     }
     return writer;
   },
@@ -2441,6 +2465,14 @@ export const AddNominalPointToTcpFixtureRequest: MessageFns<AddNominalPointToTcp
           message.covarYz = reader.double();
           continue;
         }
+        case 10: {
+          if (tag !== 82) {
+            break;
+          }
+
+          message.tcpFixtureItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -2468,6 +2500,9 @@ export const AddNominalPointToTcpFixtureRequest: MessageFns<AddNominalPointToTcp
     message.covarXy = object.covarXy ?? undefined;
     message.covarXz = object.covarXz ?? undefined;
     message.covarYz = object.covarYz ?? undefined;
+    message.tcpFixtureItem = (object.tcpFixtureItem !== undefined && object.tcpFixtureItem !== null)
+      ? CollectionItemName.fromPartial(object.tcpFixtureItem)
+      : undefined;
     return message;
   },
 };
@@ -4366,7 +4401,7 @@ export const BuildTargetResult: MessageFns<BuildTargetResult> = {
 };
 
 function createBaseCalculateTcpFixtureUncertaintiesRequest(): CalculateTcpFixtureUncertaintiesRequest {
-  return { tcpFixture: undefined, tcpInWorking: undefined, tcpMeasurements: [] };
+  return { tcpFixture: undefined, tcpInWorking: undefined, tcpMeasurements: [], tcpFixtureItem: undefined };
 }
 
 export const CalculateTcpFixtureUncertaintiesRequest: MessageFns<CalculateTcpFixtureUncertaintiesRequest> = {
@@ -4381,6 +4416,9 @@ export const CalculateTcpFixtureUncertaintiesRequest: MessageFns<CalculateTcpFix
       for (const v of message.tcpMeasurements) {
         PointName.encode(v!, writer.uint32(26).fork()).join();
       }
+    }
+    if (message.tcpFixtureItem !== undefined) {
+      CollectionItemName.encode(message.tcpFixtureItem, writer.uint32(34).fork()).join();
     }
     return writer;
   },
@@ -4419,6 +4457,14 @@ export const CalculateTcpFixtureUncertaintiesRequest: MessageFns<CalculateTcpFix
           }
           continue;
         }
+        case 4: {
+          if (tag !== 34) {
+            break;
+          }
+
+          message.tcpFixtureItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -4440,6 +4486,9 @@ export const CalculateTcpFixtureUncertaintiesRequest: MessageFns<CalculateTcpFix
       ? Transform.fromPartial(object.tcpInWorking)
       : undefined;
     message.tcpMeasurements = object.tcpMeasurements?.map((e) => PointName.fromPartial(e)) || [];
+    message.tcpFixtureItem = (object.tcpFixtureItem !== undefined && object.tcpFixtureItem !== null)
+      ? CollectionItemName.fromPartial(object.tcpFixtureItem)
+      : undefined;
     return message;
   },
 };
@@ -5980,7 +6029,12 @@ export const ConstructPerimetersFromSurfaceFaceListResult: MessageFns<ConstructP
 };
 
 function createBaseConstructTcpFixtureRequest(): ConstructTcpFixtureRequest {
-  return { requestedTcpFixture: undefined, pointMatchThreshold: undefined, replaceExistingTcpFixture: undefined };
+  return {
+    requestedTcpFixture: undefined,
+    pointMatchThreshold: undefined,
+    replaceExistingTcpFixture: undefined,
+    requestedTcpFixtureItem: undefined,
+  };
 }
 
 export const ConstructTcpFixtureRequest: MessageFns<ConstructTcpFixtureRequest> = {
@@ -5993,6 +6047,9 @@ export const ConstructTcpFixtureRequest: MessageFns<ConstructTcpFixtureRequest> 
     }
     if (message.replaceExistingTcpFixture !== undefined) {
       writer.uint32(24).bool(message.replaceExistingTcpFixture);
+    }
+    if (message.requestedTcpFixtureItem !== undefined) {
+      CollectionItemName.encode(message.requestedTcpFixtureItem, writer.uint32(34).fork()).join();
     }
     return writer;
   },
@@ -6028,6 +6085,14 @@ export const ConstructTcpFixtureRequest: MessageFns<ConstructTcpFixtureRequest> 
           message.replaceExistingTcpFixture = reader.bool();
           continue;
         }
+        case 4: {
+          if (tag !== 34) {
+            break;
+          }
+
+          message.requestedTcpFixtureItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -6047,18 +6112,25 @@ export const ConstructTcpFixtureRequest: MessageFns<ConstructTcpFixtureRequest> 
       : undefined;
     message.pointMatchThreshold = object.pointMatchThreshold ?? undefined;
     message.replaceExistingTcpFixture = object.replaceExistingTcpFixture ?? undefined;
+    message.requestedTcpFixtureItem =
+      (object.requestedTcpFixtureItem !== undefined && object.requestedTcpFixtureItem !== null)
+        ? CollectionItemName.fromPartial(object.requestedTcpFixtureItem)
+        : undefined;
     return message;
   },
 };
 
 function createBaseConstructTcpFixtureResult(): ConstructTcpFixtureResult {
-  return { resultingTcpFixture: undefined, execution: undefined };
+  return { resultingTcpFixture: undefined, resultingTcpFixtureItem: undefined, execution: undefined };
 }
 
 export const ConstructTcpFixtureResult: MessageFns<ConstructTcpFixtureResult> = {
   encode(message: ConstructTcpFixtureResult, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.resultingTcpFixture !== undefined) {
       CollectionObjectName.encode(message.resultingTcpFixture, writer.uint32(10).fork()).join();
+    }
+    if (message.resultingTcpFixtureItem !== undefined) {
+      CollectionItemName.encode(message.resultingTcpFixtureItem, writer.uint32(18).fork()).join();
     }
     if (message.execution !== undefined) {
       MpExecutionDetails.encode(message.execution, writer.uint32(8002).fork()).join();
@@ -6079,6 +6151,14 @@ export const ConstructTcpFixtureResult: MessageFns<ConstructTcpFixtureResult> = 
           }
 
           message.resultingTcpFixture = CollectionObjectName.decode(reader, reader.uint32());
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.resultingTcpFixtureItem = CollectionItemName.decode(reader, reader.uint32());
           continue;
         }
         case 1000: {
@@ -6106,6 +6186,10 @@ export const ConstructTcpFixtureResult: MessageFns<ConstructTcpFixtureResult> = 
     message.resultingTcpFixture = (object.resultingTcpFixture !== undefined && object.resultingTcpFixture !== null)
       ? CollectionObjectName.fromPartial(object.resultingTcpFixture)
       : undefined;
+    message.resultingTcpFixtureItem =
+      (object.resultingTcpFixtureItem !== undefined && object.resultingTcpFixtureItem !== null)
+        ? CollectionItemName.fromPartial(object.resultingTcpFixtureItem)
+        : undefined;
     message.execution = (object.execution !== undefined && object.execution !== null)
       ? MpExecutionDetails.fromPartial(object.execution)
       : undefined;
@@ -10226,7 +10310,7 @@ export const GetLastInstrumentIndexResult: MessageFns<GetLastInstrumentIndexResu
 };
 
 function createBaseGetLastSolvedTcpFixtureUncertaintyCovarianceMatrixRequest(): GetLastSolvedTcpFixtureUncertaintyCovarianceMatrixRequest {
-  return { tcpFixture: undefined };
+  return { tcpFixture: undefined, tcpFixtureItem: undefined };
 }
 
 export const GetLastSolvedTcpFixtureUncertaintyCovarianceMatrixRequest: MessageFns<
@@ -10238,6 +10322,9 @@ export const GetLastSolvedTcpFixtureUncertaintyCovarianceMatrixRequest: MessageF
   ): BinaryWriter {
     if (message.tcpFixture !== undefined) {
       CollectionObjectName.encode(message.tcpFixture, writer.uint32(10).fork()).join();
+    }
+    if (message.tcpFixtureItem !== undefined) {
+      CollectionItemName.encode(message.tcpFixtureItem, writer.uint32(18).fork()).join();
     }
     return writer;
   },
@@ -10255,6 +10342,14 @@ export const GetLastSolvedTcpFixtureUncertaintyCovarianceMatrixRequest: MessageF
           }
 
           message.tcpFixture = CollectionObjectName.decode(reader, reader.uint32());
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.tcpFixtureItem = CollectionItemName.decode(reader, reader.uint32());
           continue;
         }
       }
@@ -10277,6 +10372,9 @@ export const GetLastSolvedTcpFixtureUncertaintyCovarianceMatrixRequest: MessageF
     const message = createBaseGetLastSolvedTcpFixtureUncertaintyCovarianceMatrixRequest();
     message.tcpFixture = (object.tcpFixture !== undefined && object.tcpFixture !== null)
       ? CollectionObjectName.fromPartial(object.tcpFixture)
+      : undefined;
+    message.tcpFixtureItem = (object.tcpFixtureItem !== undefined && object.tcpFixtureItem !== null)
+      ? CollectionItemName.fromPartial(object.tcpFixtureItem)
       : undefined;
     return message;
   },
@@ -12831,6 +12929,7 @@ function createBaseLocateInstrumentBestFitNominalGeometryRequest(): LocateInstru
     lockDegreesOfFreedom: undefined,
     generateEvent: undefined,
     csvReport: undefined,
+    geometryRelationshipItems: [],
   };
 }
 
@@ -12886,6 +12985,11 @@ export const LocateInstrumentBestFitNominalGeometryRequest: MessageFns<LocateIns
       }
       if (message.csvReport !== undefined) {
         FileReference.encode(message.csvReport, writer.uint32(122).fork()).join();
+      }
+      if (message.geometryRelationshipItems !== undefined && message.geometryRelationshipItems.length !== 0) {
+        for (const v of message.geometryRelationshipItems) {
+          CollectionItemName.encode(v!, writer.uint32(130).fork()).join();
+        }
       }
       return writer;
     },
@@ -13020,6 +13124,17 @@ export const LocateInstrumentBestFitNominalGeometryRequest: MessageFns<LocateIns
             message.csvReport = FileReference.decode(reader, reader.uint32());
             continue;
           }
+          case 16: {
+            if (tag !== 130) {
+              break;
+            }
+
+            const el = CollectionItemName.decode(reader, reader.uint32());
+            if (el !== undefined) {
+              message.geometryRelationshipItems!.push(el);
+            }
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -13058,6 +13173,8 @@ export const LocateInstrumentBestFitNominalGeometryRequest: MessageFns<LocateIns
       message.csvReport = (object.csvReport !== undefined && object.csvReport !== null)
         ? FileReference.fromPartial(object.csvReport)
         : undefined;
+      message.geometryRelationshipItems =
+        object.geometryRelationshipItems?.map((e) => CollectionItemName.fromPartial(e)) || [];
       return message;
     },
   };

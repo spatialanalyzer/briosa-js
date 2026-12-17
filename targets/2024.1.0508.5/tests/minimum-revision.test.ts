@@ -44,14 +44,15 @@ function installation(
   };
 }
 
-void test('compatibility 4.0 starts a new revision sequence', () => {
+void test('the client requires compatibility 4.1 or later in major 4', () => {
   assert.equal(briosaProtocolIdentity.compatibilityMajor, 4);
-  assert.equal(briosaProtocolIdentity.compatibilityRevision, 0);
-  assert.equal(minimumCompatibilityRevision, 0);
+  assert.equal(briosaProtocolIdentity.compatibilityRevision, 1);
+  assert.equal(minimumCompatibilityRevision, 1);
   assert.equal(compatible(3, 3, '0.13.1', 'source'), false);
-  assert.equal(compatible(4, 0, '0.14.0', 'source'), true);
-  assert.equal(compatible(4, 1, '0.14.1', 'source'), true);
-  assert.equal(compatible(5, 0, '1.0.0', 'source'), false);
+  assert.equal(compatible(4, 0, '0.14.0-dev.2', 'source'), false);
+  assert.equal(compatible(4, 1, '0.14.0', 'source'), true);
+  assert.equal(compatible(4, 2, '0.14.1', 'source'), true);
+  assert.equal(compatible(5, 1, '1.0.0', 'source'), false);
 });
 
 void test('the README selector pins only the intended stable server', () => {
@@ -62,8 +63,8 @@ void test('the README selector pins only the intended stable server', () => {
     installation('0.13.0', 3, '68c989637d67d1380ccfd9dfb9f2f20db96216d6', 3),
     installation('0.13.1', 3, '26f80ca4dee0f377ad52ff68c27f2a089bf878c2', 3),
   ];
-  const first = installation('0.14.0', 0);
-  const next = installation('0.14.1', 1);
+  const first = installation('0.14.0', 1);
+  const next = installation('0.14.1', 2);
   const choices = [...oldServers, first, next];
   assert.equal(selectInstallation(choices, {}).selected, next);
   assert.equal(selectInstallation(choices, { version: pin }).selected, first);
@@ -80,7 +81,7 @@ void test('the README selector pins only the intended stable server', () => {
 });
 
 void test('prereleases require explicit opt-in even with only older releases installed', () => {
-  const candidate = installation(briosaProtocolIdentity.briosaVersion, 0);
+  const candidate = installation(briosaProtocolIdentity.briosaVersion, 1);
   const choices = [
     installation('0.10.0', 0, 'a'.repeat(40), 3),
     installation('0.10.1', 1, 'b'.repeat(40), 3),
@@ -96,8 +97,30 @@ void test('prereleases require explicit opt-in even with only older releases ins
   );
 });
 
-void test('live discovery accepts 4.0 and 4.1 and refuses earlier majors', () => {
-  for (const revision of [0, 1]) {
+void test('selection skips a 4.0 server and refuses a pin to it', () => {
+  const old = installation('0.14.0-dev.2', 0);
+  const current = installation('0.14.0-dev.4', 1);
+  // A higher version does not make up for the missing revision.
+  const misleading = installation('0.14.9', 0);
+  const options = { allowPrerelease: true };
+  assert.equal(
+    selectInstallation([misleading, old, current], options).selected,
+    current,
+  );
+  for (const pin of [
+    { version: old.version },
+    { installationId: old.installationId },
+    { executablePath: old.executablePath },
+  ]) {
+    assert.deepEqual(
+      selectInstallation([old, current], { ...options, ...pin }),
+      { selected: null, diagnosticCode: 'server-installation-incompatible' },
+    );
+  }
+});
+
+void test('live discovery accepts 4.1 and later and refuses 4.0 and other majors', () => {
+  for (const revision of [1, 2]) {
     assert.doesNotThrow(() =>
       validateBriosaCompatibility(
         { ...serverInfo(false), compatibility: { major: 4, revision } },
@@ -108,6 +131,9 @@ void test('live discovery accepts 4.0 and 4.1 and refuses earlier majors', () =>
   for (const compatibility of [
     { major: 2, revision: 1 },
     { major: 3, revision: 3 },
+    { major: 4, revision: 0 },
+    { major: 4 },
+    { major: 5, revision: 1 },
   ]) {
     assert.throws(
       () =>
@@ -129,11 +155,11 @@ void test('live coordinates must still match the selected installation', () => {
   });
   const selected = (revision: number) =>
     installation(briosaProtocolIdentity.briosaVersion, revision);
-  assert.doesNotThrow(() => validateInstallation(live(0), selected(0)));
+  assert.doesNotThrow(() => validateInstallation(live(2), selected(2)));
   assert.doesNotThrow(() => validateInstallation(live(1), selected(1)));
   for (const [server, manifest] of [
-    [1, 0],
-    [0, 1],
+    [2, 1],
+    [1, 2],
   ] as const) {
     assert.throws(
       () => validateInstallation(live(server), selected(manifest)),
@@ -156,7 +182,7 @@ class InstalledLauncher implements ServerLauncher {
   }
 }
 
-for (const revision of [0, 1]) {
+for (const revision of [1, 2]) {
   void test(`start() succeeds against a selected server declaring 4.${revision}`, async () => {
     const transport = new ScriptedTransport();
     transport.serverInfoFields = { compatibility: { major: 4, revision } };
@@ -178,7 +204,26 @@ for (const revision of [0, 1]) {
 
 void test('start() rejects a live server whose revision differs from its installation', async () => {
   const transport = new ScriptedTransport();
-  transport.serverInfoFields = { compatibility: { major: 4, revision: 1 } };
+  transport.serverInfoFields = { compatibility: { major: 4, revision: 2 } };
+  const client = new BriosaClientImplementation(
+    {},
+    new InstalledLauncher(
+      installation(briosaProtocolIdentity.briosaVersion, 1),
+    ),
+    () => transport,
+  );
+  await assert.rejects(
+    client.start(),
+    (error: unknown) =>
+      error instanceof BriosaCompatibilityError &&
+      error.diagnosticCode === 'server-installation-identity-mismatch',
+  );
+  await client.stop();
+});
+
+void test('start() rejects a 4.0 server even when its installation agrees', async () => {
+  const transport = new ScriptedTransport();
+  transport.serverInfoFields = { compatibility: { major: 4, revision: 0 } };
   const client = new BriosaClientImplementation(
     {},
     new InstalledLauncher(
@@ -190,7 +235,8 @@ void test('start() rejects a live server whose revision differs from its install
     client.start(),
     (error: unknown) =>
       error instanceof BriosaCompatibilityError &&
-      error.diagnosticCode === 'server-installation-identity-mismatch',
+      error.diagnosticCode === 'server-contract-incompatible',
   );
+  assert.equal(transport.operations.length, 0);
   await client.stop();
 });

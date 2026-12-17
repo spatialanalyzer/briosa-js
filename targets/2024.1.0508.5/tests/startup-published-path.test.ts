@@ -201,7 +201,7 @@ before(async () => {
         : SpatialAnalyzerExecutionReadinessState.SPATIAL_ANALYZER_EXECUTION_READINESS_STATE_UNVERIFIED,
       targetIsolationMode:
         TargetIsolationMode.TARGET_ISOLATION_MODE_SINGLE_TENANT,
-      compatibility: { major: 4, revision: bounds === undefined ? 0 : 1 },
+      compatibility: { major: 4, revision: 1 },
       readyForMp: connected,
       ...(bounds === undefined ? {} : { lifecycleBounds: bounds }),
     })),

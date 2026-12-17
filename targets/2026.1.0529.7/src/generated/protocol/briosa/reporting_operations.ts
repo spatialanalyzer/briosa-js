@@ -96,7 +96,15 @@ export interface AddItemToSaReportAtLocationRequest {
   pageNumber?: number | undefined;
   horizontalLocation?: number | undefined;
   verticalLocation?: number | undefined;
-  showReport?: boolean | undefined;
+  showReport?:
+    | boolean
+    | undefined;
+  /** Item alternative to report_name. Supply exactly one of the two fields. */
+  reportItem?:
+    | CollectionItemName
+    | undefined;
+  /** Item alternative to item_name. Supply exactly one of the two fields. */
+  item?: CollectionItemName | undefined;
 }
 
 export interface AddItemToSaReportAtLocationResult {
@@ -134,7 +142,15 @@ export interface AppendItemsToSaReportRequest {
   reportName?: CollectionObjectName | undefined;
   itemsToReport?: CollectionObjectName[] | undefined;
   showReport?: boolean | undefined;
-  beginOnNewPage?: boolean | undefined;
+  beginOnNewPage?:
+    | boolean
+    | undefined;
+  /** Item alternative to report_name. Supply exactly one of the two fields. */
+  reportItem?:
+    | CollectionItemName
+    | undefined;
+  /** Item list for items_to_report. Supply one nonempty list across the two fields. */
+  reportItems?: CollectionItemName[] | undefined;
 }
 
 export interface AppendItemsToSaReportResult {
@@ -184,7 +200,11 @@ export interface CloseHtmlDisplayBoardResult {
 export interface CombineSaReportsRequest {
   saReportsToCombine?: CollectionItemName[] | undefined;
   outputSaReportName?: CollectionObjectName | undefined;
-  showReport?: boolean | undefined;
+  showReport?:
+    | boolean
+    | undefined;
+  /** Item alternative to output_sa_report_name. Supply exactly one of the two fields. */
+  outputSaReportItem?: CollectionItemName | undefined;
 }
 
 export interface CombineSaReportsResult {
@@ -232,7 +252,11 @@ export interface DefineReportTemplateResult {
 }
 
 export interface DeleteChartRequest {
-  chartName?: CollectionObjectName | undefined;
+  chartName?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to chart_name. Supply exactly one of the two fields. */
+  chartItem?: CollectionItemName | undefined;
 }
 
 export interface DeleteChartResult {
@@ -264,7 +288,11 @@ export interface DeleteSaDocResult {
 }
 
 export interface DeleteSaReportRequest {
-  reportName?: CollectionObjectName | undefined;
+  reportName?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to report_name. Supply exactly one of the two fields. */
+  reportItem?: CollectionItemName | undefined;
 }
 
 export interface DeleteSaReportResult {
@@ -272,7 +300,11 @@ export interface DeleteSaReportResult {
 }
 
 export interface DeleteSaReportTemplateRequest {
-  reportTemplateName?: CollectionObjectName | undefined;
+  reportTemplateName?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to report_template_name. Supply exactly one of the two fields. */
+  reportTemplateItem?: CollectionItemName | undefined;
 }
 
 export interface DeleteSaReportTemplateResult {
@@ -298,7 +330,11 @@ export interface GenerateStandardHtmlReportResult {
 }
 
 export interface GenerateUpdateTemplatedReportRequest {
-  reportTemplate?: CollectionObjectName | undefined;
+  reportTemplate?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to report_template. Supply exactly one of the two fields. */
+  reportTemplateItem?: CollectionItemName | undefined;
 }
 
 export interface GenerateUpdateTemplatedReportResult {
@@ -370,7 +406,15 @@ export interface MakeNewSaReportRequest {
     | CollectionObjectName
     | undefined;
   /** Optional in the MP editor; the existing API presence and omission behavior is unchanged. */
-  saReportTemplate?: CollectionObjectName | undefined;
+  saReportTemplate?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to new_sa_report_name. Supply exactly one of the two fields. */
+  newSaReportItem?:
+    | CollectionItemName
+    | undefined;
+  /** Optional item alternative to sa_report_template. Omit both to skip this argument. */
+  saReportTemplateItem?: CollectionItemName | undefined;
 }
 
 export interface MakeNewSaReportResult {
@@ -437,7 +481,11 @@ export interface NotifyUserTextArrayResult {
 export interface OutputSaReportToExcelRequest {
   reportName?: CollectionObjectName | undefined;
   fileName?: FileReference | undefined;
-  showFile?: boolean | undefined;
+  showFile?:
+    | boolean
+    | undefined;
+  /** Item alternative to report_name. Supply exactly one of the two fields. */
+  reportItem?: CollectionItemName | undefined;
 }
 
 export interface OutputSaReportToExcelResult {
@@ -447,7 +495,11 @@ export interface OutputSaReportToExcelResult {
 export interface OutputSaReportToPdfRequest {
   reportName?: CollectionObjectName | undefined;
   fileName?: FileReference | undefined;
-  showPdf?: boolean | undefined;
+  showPdf?:
+    | boolean
+    | undefined;
+  /** Item alternative to report_name. Supply exactly one of the two fields. */
+  reportItem?: CollectionItemName | undefined;
 }
 
 export interface OutputSaReportToPdfResult {
@@ -460,7 +512,11 @@ export interface QuickReportRequest {
     | undefined;
   /** Optional in the MP editor; the existing API presence and omission behavior is unchanged. */
   reportName?: string | undefined;
-  openReport?: boolean | undefined;
+  openReport?:
+    | boolean
+    | undefined;
+  /** Item alternative to item_name. Supply exactly one of the two fields. */
+  item?: CollectionItemName | undefined;
 }
 
 export interface QuickReportResult {
@@ -629,7 +685,11 @@ export interface SetPointGroupReportOptionsResult {
 
 export interface SetRelationshipReportOptionsRequest {
   relationshipName?: CollectionObjectName | undefined;
-  reportOptions?: PointDeltaReportOptions | undefined;
+  reportOptions?:
+    | PointDeltaReportOptions
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface SetRelationshipReportOptionsResult {
@@ -1382,6 +1442,8 @@ function createBaseAddItemToSaReportAtLocationRequest(): AddItemToSaReportAtLoca
     horizontalLocation: undefined,
     verticalLocation: undefined,
     showReport: undefined,
+    reportItem: undefined,
+    item: undefined,
   };
 }
 
@@ -1404,6 +1466,12 @@ export const AddItemToSaReportAtLocationRequest: MessageFns<AddItemToSaReportAtL
     }
     if (message.showReport !== undefined) {
       writer.uint32(48).bool(message.showReport);
+    }
+    if (message.reportItem !== undefined) {
+      CollectionItemName.encode(message.reportItem, writer.uint32(58).fork()).join();
+    }
+    if (message.item !== undefined) {
+      CollectionItemName.encode(message.item, writer.uint32(66).fork()).join();
     }
     return writer;
   },
@@ -1463,6 +1531,22 @@ export const AddItemToSaReportAtLocationRequest: MessageFns<AddItemToSaReportAtL
           message.showReport = reader.bool();
           continue;
         }
+        case 7: {
+          if (tag !== 58) {
+            break;
+          }
+
+          message.reportItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
+        case 8: {
+          if (tag !== 66) {
+            break;
+          }
+
+          message.item = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1487,6 +1571,12 @@ export const AddItemToSaReportAtLocationRequest: MessageFns<AddItemToSaReportAtL
     message.horizontalLocation = object.horizontalLocation ?? undefined;
     message.verticalLocation = object.verticalLocation ?? undefined;
     message.showReport = object.showReport ?? undefined;
+    message.reportItem = (object.reportItem !== undefined && object.reportItem !== null)
+      ? CollectionItemName.fromPartial(object.reportItem)
+      : undefined;
+    message.item = (object.item !== undefined && object.item !== null)
+      ? CollectionItemName.fromPartial(object.item)
+      : undefined;
     return message;
   },
 };
@@ -1873,7 +1963,14 @@ export const AddRelationshipsToReportBarResult: MessageFns<AddRelationshipsToRep
 };
 
 function createBaseAppendItemsToSaReportRequest(): AppendItemsToSaReportRequest {
-  return { reportName: undefined, itemsToReport: [], showReport: undefined, beginOnNewPage: undefined };
+  return {
+    reportName: undefined,
+    itemsToReport: [],
+    showReport: undefined,
+    beginOnNewPage: undefined,
+    reportItem: undefined,
+    reportItems: [],
+  };
 }
 
 export const AppendItemsToSaReportRequest: MessageFns<AppendItemsToSaReportRequest> = {
@@ -1891,6 +1988,14 @@ export const AppendItemsToSaReportRequest: MessageFns<AppendItemsToSaReportReque
     }
     if (message.beginOnNewPage !== undefined) {
       writer.uint32(32).bool(message.beginOnNewPage);
+    }
+    if (message.reportItem !== undefined) {
+      CollectionItemName.encode(message.reportItem, writer.uint32(42).fork()).join();
+    }
+    if (message.reportItems !== undefined && message.reportItems.length !== 0) {
+      for (const v of message.reportItems) {
+        CollectionItemName.encode(v!, writer.uint32(50).fork()).join();
+      }
     }
     return writer;
   },
@@ -1937,6 +2042,25 @@ export const AppendItemsToSaReportRequest: MessageFns<AppendItemsToSaReportReque
           message.beginOnNewPage = reader.bool();
           continue;
         }
+        case 5: {
+          if (tag !== 42) {
+            break;
+          }
+
+          message.reportItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
+        case 6: {
+          if (tag !== 50) {
+            break;
+          }
+
+          const el = CollectionItemName.decode(reader, reader.uint32());
+          if (el !== undefined) {
+            message.reportItems!.push(el);
+          }
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1957,6 +2081,10 @@ export const AppendItemsToSaReportRequest: MessageFns<AppendItemsToSaReportReque
     message.itemsToReport = object.itemsToReport?.map((e) => CollectionObjectName.fromPartial(e)) || [];
     message.showReport = object.showReport ?? undefined;
     message.beginOnNewPage = object.beginOnNewPage ?? undefined;
+    message.reportItem = (object.reportItem !== undefined && object.reportItem !== null)
+      ? CollectionItemName.fromPartial(object.reportItem)
+      : undefined;
+    message.reportItems = object.reportItems?.map((e) => CollectionItemName.fromPartial(e)) || [];
     return message;
   },
 };
@@ -2466,7 +2594,12 @@ export const CloseHtmlDisplayBoardResult: MessageFns<CloseHtmlDisplayBoardResult
 };
 
 function createBaseCombineSaReportsRequest(): CombineSaReportsRequest {
-  return { saReportsToCombine: [], outputSaReportName: undefined, showReport: undefined };
+  return {
+    saReportsToCombine: [],
+    outputSaReportName: undefined,
+    showReport: undefined,
+    outputSaReportItem: undefined,
+  };
 }
 
 export const CombineSaReportsRequest: MessageFns<CombineSaReportsRequest> = {
@@ -2481,6 +2614,9 @@ export const CombineSaReportsRequest: MessageFns<CombineSaReportsRequest> = {
     }
     if (message.showReport !== undefined) {
       writer.uint32(24).bool(message.showReport);
+    }
+    if (message.outputSaReportItem !== undefined) {
+      CollectionItemName.encode(message.outputSaReportItem, writer.uint32(34).fork()).join();
     }
     return writer;
   },
@@ -2519,6 +2655,14 @@ export const CombineSaReportsRequest: MessageFns<CombineSaReportsRequest> = {
           message.showReport = reader.bool();
           continue;
         }
+        case 4: {
+          if (tag !== 34) {
+            break;
+          }
+
+          message.outputSaReportItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -2538,6 +2682,9 @@ export const CombineSaReportsRequest: MessageFns<CombineSaReportsRequest> = {
       ? CollectionObjectName.fromPartial(object.outputSaReportName)
       : undefined;
     message.showReport = object.showReport ?? undefined;
+    message.outputSaReportItem = (object.outputSaReportItem !== undefined && object.outputSaReportItem !== null)
+      ? CollectionItemName.fromPartial(object.outputSaReportItem)
+      : undefined;
     return message;
   },
 };
@@ -3010,13 +3157,16 @@ export const DefineReportTemplateResult: MessageFns<DefineReportTemplateResult> 
 };
 
 function createBaseDeleteChartRequest(): DeleteChartRequest {
-  return { chartName: undefined };
+  return { chartName: undefined, chartItem: undefined };
 }
 
 export const DeleteChartRequest: MessageFns<DeleteChartRequest> = {
   encode(message: DeleteChartRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.chartName !== undefined) {
       CollectionObjectName.encode(message.chartName, writer.uint32(10).fork()).join();
+    }
+    if (message.chartItem !== undefined) {
+      CollectionItemName.encode(message.chartItem, writer.uint32(18).fork()).join();
     }
     return writer;
   },
@@ -3036,6 +3186,14 @@ export const DeleteChartRequest: MessageFns<DeleteChartRequest> = {
           message.chartName = CollectionObjectName.decode(reader, reader.uint32());
           continue;
         }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.chartItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -3052,6 +3210,9 @@ export const DeleteChartRequest: MessageFns<DeleteChartRequest> = {
     const message = createBaseDeleteChartRequest();
     message.chartName = (object.chartName !== undefined && object.chartName !== null)
       ? CollectionObjectName.fromPartial(object.chartName)
+      : undefined;
+    message.chartItem = (object.chartItem !== undefined && object.chartItem !== null)
+      ? CollectionItemName.fromPartial(object.chartItem)
       : undefined;
     return message;
   },
@@ -3394,13 +3555,16 @@ export const DeleteSaDocResult: MessageFns<DeleteSaDocResult> = {
 };
 
 function createBaseDeleteSaReportRequest(): DeleteSaReportRequest {
-  return { reportName: undefined };
+  return { reportName: undefined, reportItem: undefined };
 }
 
 export const DeleteSaReportRequest: MessageFns<DeleteSaReportRequest> = {
   encode(message: DeleteSaReportRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.reportName !== undefined) {
       CollectionObjectName.encode(message.reportName, writer.uint32(10).fork()).join();
+    }
+    if (message.reportItem !== undefined) {
+      CollectionItemName.encode(message.reportItem, writer.uint32(18).fork()).join();
     }
     return writer;
   },
@@ -3420,6 +3584,14 @@ export const DeleteSaReportRequest: MessageFns<DeleteSaReportRequest> = {
           message.reportName = CollectionObjectName.decode(reader, reader.uint32());
           continue;
         }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.reportItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -3436,6 +3608,9 @@ export const DeleteSaReportRequest: MessageFns<DeleteSaReportRequest> = {
     const message = createBaseDeleteSaReportRequest();
     message.reportName = (object.reportName !== undefined && object.reportName !== null)
       ? CollectionObjectName.fromPartial(object.reportName)
+      : undefined;
+    message.reportItem = (object.reportItem !== undefined && object.reportItem !== null)
+      ? CollectionItemName.fromPartial(object.reportItem)
       : undefined;
     return message;
   },
@@ -3490,13 +3665,16 @@ export const DeleteSaReportResult: MessageFns<DeleteSaReportResult> = {
 };
 
 function createBaseDeleteSaReportTemplateRequest(): DeleteSaReportTemplateRequest {
-  return { reportTemplateName: undefined };
+  return { reportTemplateName: undefined, reportTemplateItem: undefined };
 }
 
 export const DeleteSaReportTemplateRequest: MessageFns<DeleteSaReportTemplateRequest> = {
   encode(message: DeleteSaReportTemplateRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.reportTemplateName !== undefined) {
       CollectionObjectName.encode(message.reportTemplateName, writer.uint32(10).fork()).join();
+    }
+    if (message.reportTemplateItem !== undefined) {
+      CollectionItemName.encode(message.reportTemplateItem, writer.uint32(18).fork()).join();
     }
     return writer;
   },
@@ -3516,6 +3694,14 @@ export const DeleteSaReportTemplateRequest: MessageFns<DeleteSaReportTemplateReq
           message.reportTemplateName = CollectionObjectName.decode(reader, reader.uint32());
           continue;
         }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.reportTemplateItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -3532,6 +3718,9 @@ export const DeleteSaReportTemplateRequest: MessageFns<DeleteSaReportTemplateReq
     const message = createBaseDeleteSaReportTemplateRequest();
     message.reportTemplateName = (object.reportTemplateName !== undefined && object.reportTemplateName !== null)
       ? CollectionObjectName.fromPartial(object.reportTemplateName)
+      : undefined;
+    message.reportTemplateItem = (object.reportTemplateItem !== undefined && object.reportTemplateItem !== null)
+      ? CollectionItemName.fromPartial(object.reportTemplateItem)
       : undefined;
     return message;
   },
@@ -3802,13 +3991,16 @@ export const GenerateStandardHtmlReportResult: MessageFns<GenerateStandardHtmlRe
 };
 
 function createBaseGenerateUpdateTemplatedReportRequest(): GenerateUpdateTemplatedReportRequest {
-  return { reportTemplate: undefined };
+  return { reportTemplate: undefined, reportTemplateItem: undefined };
 }
 
 export const GenerateUpdateTemplatedReportRequest: MessageFns<GenerateUpdateTemplatedReportRequest> = {
   encode(message: GenerateUpdateTemplatedReportRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.reportTemplate !== undefined) {
       CollectionObjectName.encode(message.reportTemplate, writer.uint32(10).fork()).join();
+    }
+    if (message.reportTemplateItem !== undefined) {
+      CollectionItemName.encode(message.reportTemplateItem, writer.uint32(18).fork()).join();
     }
     return writer;
   },
@@ -3828,6 +4020,14 @@ export const GenerateUpdateTemplatedReportRequest: MessageFns<GenerateUpdateTemp
           message.reportTemplate = CollectionObjectName.decode(reader, reader.uint32());
           continue;
         }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.reportTemplateItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -3844,6 +4044,9 @@ export const GenerateUpdateTemplatedReportRequest: MessageFns<GenerateUpdateTemp
     const message = createBaseGenerateUpdateTemplatedReportRequest();
     message.reportTemplate = (object.reportTemplate !== undefined && object.reportTemplate !== null)
       ? CollectionObjectName.fromPartial(object.reportTemplate)
+      : undefined;
+    message.reportTemplateItem = (object.reportTemplateItem !== undefined && object.reportTemplateItem !== null)
+      ? CollectionItemName.fromPartial(object.reportTemplateItem)
       : undefined;
     return message;
   },
@@ -4612,7 +4815,12 @@ export const MakeCustomTableResult: MessageFns<MakeCustomTableResult> = {
 };
 
 function createBaseMakeNewSaReportRequest(): MakeNewSaReportRequest {
-  return { newSaReportName: undefined, saReportTemplate: undefined };
+  return {
+    newSaReportName: undefined,
+    saReportTemplate: undefined,
+    newSaReportItem: undefined,
+    saReportTemplateItem: undefined,
+  };
 }
 
 export const MakeNewSaReportRequest: MessageFns<MakeNewSaReportRequest> = {
@@ -4622,6 +4830,12 @@ export const MakeNewSaReportRequest: MessageFns<MakeNewSaReportRequest> = {
     }
     if (message.saReportTemplate !== undefined) {
       CollectionObjectName.encode(message.saReportTemplate, writer.uint32(18).fork()).join();
+    }
+    if (message.newSaReportItem !== undefined) {
+      CollectionItemName.encode(message.newSaReportItem, writer.uint32(26).fork()).join();
+    }
+    if (message.saReportTemplateItem !== undefined) {
+      CollectionItemName.encode(message.saReportTemplateItem, writer.uint32(34).fork()).join();
     }
     return writer;
   },
@@ -4649,6 +4863,22 @@ export const MakeNewSaReportRequest: MessageFns<MakeNewSaReportRequest> = {
           message.saReportTemplate = CollectionObjectName.decode(reader, reader.uint32());
           continue;
         }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.newSaReportItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
+        case 4: {
+          if (tag !== 34) {
+            break;
+          }
+
+          message.saReportTemplateItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -4668,6 +4898,12 @@ export const MakeNewSaReportRequest: MessageFns<MakeNewSaReportRequest> = {
       : undefined;
     message.saReportTemplate = (object.saReportTemplate !== undefined && object.saReportTemplate !== null)
       ? CollectionObjectName.fromPartial(object.saReportTemplate)
+      : undefined;
+    message.newSaReportItem = (object.newSaReportItem !== undefined && object.newSaReportItem !== null)
+      ? CollectionItemName.fromPartial(object.newSaReportItem)
+      : undefined;
+    message.saReportTemplateItem = (object.saReportTemplateItem !== undefined && object.saReportTemplateItem !== null)
+      ? CollectionItemName.fromPartial(object.saReportTemplateItem)
       : undefined;
     return message;
   },
@@ -5421,7 +5657,7 @@ export const NotifyUserTextArrayResult: MessageFns<NotifyUserTextArrayResult> = 
 };
 
 function createBaseOutputSaReportToExcelRequest(): OutputSaReportToExcelRequest {
-  return { reportName: undefined, fileName: undefined, showFile: undefined };
+  return { reportName: undefined, fileName: undefined, showFile: undefined, reportItem: undefined };
 }
 
 export const OutputSaReportToExcelRequest: MessageFns<OutputSaReportToExcelRequest> = {
@@ -5434,6 +5670,9 @@ export const OutputSaReportToExcelRequest: MessageFns<OutputSaReportToExcelReque
     }
     if (message.showFile !== undefined) {
       writer.uint32(24).bool(message.showFile);
+    }
+    if (message.reportItem !== undefined) {
+      CollectionItemName.encode(message.reportItem, writer.uint32(34).fork()).join();
     }
     return writer;
   },
@@ -5469,6 +5708,14 @@ export const OutputSaReportToExcelRequest: MessageFns<OutputSaReportToExcelReque
           message.showFile = reader.bool();
           continue;
         }
+        case 4: {
+          if (tag !== 34) {
+            break;
+          }
+
+          message.reportItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -5490,6 +5737,9 @@ export const OutputSaReportToExcelRequest: MessageFns<OutputSaReportToExcelReque
       ? FileReference.fromPartial(object.fileName)
       : undefined;
     message.showFile = object.showFile ?? undefined;
+    message.reportItem = (object.reportItem !== undefined && object.reportItem !== null)
+      ? CollectionItemName.fromPartial(object.reportItem)
+      : undefined;
     return message;
   },
 };
@@ -5543,7 +5793,7 @@ export const OutputSaReportToExcelResult: MessageFns<OutputSaReportToExcelResult
 };
 
 function createBaseOutputSaReportToPdfRequest(): OutputSaReportToPdfRequest {
-  return { reportName: undefined, fileName: undefined, showPdf: undefined };
+  return { reportName: undefined, fileName: undefined, showPdf: undefined, reportItem: undefined };
 }
 
 export const OutputSaReportToPdfRequest: MessageFns<OutputSaReportToPdfRequest> = {
@@ -5556,6 +5806,9 @@ export const OutputSaReportToPdfRequest: MessageFns<OutputSaReportToPdfRequest> 
     }
     if (message.showPdf !== undefined) {
       writer.uint32(24).bool(message.showPdf);
+    }
+    if (message.reportItem !== undefined) {
+      CollectionItemName.encode(message.reportItem, writer.uint32(34).fork()).join();
     }
     return writer;
   },
@@ -5591,6 +5844,14 @@ export const OutputSaReportToPdfRequest: MessageFns<OutputSaReportToPdfRequest> 
           message.showPdf = reader.bool();
           continue;
         }
+        case 4: {
+          if (tag !== 34) {
+            break;
+          }
+
+          message.reportItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -5612,6 +5873,9 @@ export const OutputSaReportToPdfRequest: MessageFns<OutputSaReportToPdfRequest> 
       ? FileReference.fromPartial(object.fileName)
       : undefined;
     message.showPdf = object.showPdf ?? undefined;
+    message.reportItem = (object.reportItem !== undefined && object.reportItem !== null)
+      ? CollectionItemName.fromPartial(object.reportItem)
+      : undefined;
     return message;
   },
 };
@@ -5665,7 +5929,7 @@ export const OutputSaReportToPdfResult: MessageFns<OutputSaReportToPdfResult> = 
 };
 
 function createBaseQuickReportRequest(): QuickReportRequest {
-  return { itemName: undefined, reportName: undefined, openReport: undefined };
+  return { itemName: undefined, reportName: undefined, openReport: undefined, item: undefined };
 }
 
 export const QuickReportRequest: MessageFns<QuickReportRequest> = {
@@ -5678,6 +5942,9 @@ export const QuickReportRequest: MessageFns<QuickReportRequest> = {
     }
     if (message.openReport !== undefined) {
       writer.uint32(24).bool(message.openReport);
+    }
+    if (message.item !== undefined) {
+      CollectionItemName.encode(message.item, writer.uint32(34).fork()).join();
     }
     return writer;
   },
@@ -5713,6 +5980,14 @@ export const QuickReportRequest: MessageFns<QuickReportRequest> = {
           message.openReport = reader.bool();
           continue;
         }
+        case 4: {
+          if (tag !== 34) {
+            break;
+          }
+
+          message.item = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -5732,6 +6007,9 @@ export const QuickReportRequest: MessageFns<QuickReportRequest> = {
       : undefined;
     message.reportName = object.reportName ?? undefined;
     message.openReport = object.openReport ?? undefined;
+    message.item = (object.item !== undefined && object.item !== null)
+      ? CollectionItemName.fromPartial(object.item)
+      : undefined;
     return message;
   },
 };
@@ -7641,7 +7919,7 @@ export const SetPointGroupReportOptionsResult: MessageFns<SetPointGroupReportOpt
 };
 
 function createBaseSetRelationshipReportOptionsRequest(): SetRelationshipReportOptionsRequest {
-  return { relationshipName: undefined, reportOptions: undefined };
+  return { relationshipName: undefined, reportOptions: undefined, relationshipItem: undefined };
 }
 
 export const SetRelationshipReportOptionsRequest: MessageFns<SetRelationshipReportOptionsRequest> = {
@@ -7651,6 +7929,9 @@ export const SetRelationshipReportOptionsRequest: MessageFns<SetRelationshipRepo
     }
     if (message.reportOptions !== undefined) {
       PointDeltaReportOptions.encode(message.reportOptions, writer.uint32(18).fork()).join();
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(26).fork()).join();
     }
     return writer;
   },
@@ -7678,6 +7959,14 @@ export const SetRelationshipReportOptionsRequest: MessageFns<SetRelationshipRepo
           message.reportOptions = PointDeltaReportOptions.decode(reader, reader.uint32());
           continue;
         }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -7697,6 +7986,9 @@ export const SetRelationshipReportOptionsRequest: MessageFns<SetRelationshipRepo
       : undefined;
     message.reportOptions = (object.reportOptions !== undefined && object.reportOptions !== null)
       ? PointDeltaReportOptions.fromPartial(object.reportOptions)
+      : undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
       : undefined;
     return message;
   },

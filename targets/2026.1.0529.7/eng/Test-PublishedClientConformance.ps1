@@ -10,6 +10,8 @@ param(
     [ValidatePattern('^[0-9a-f]{40}$')][string]$ClientSourceRevision,
     [switch]$ExpectIncompatible,
     [Parameter(Mandatory)][ValidateRange(1, 1000)][int]$RequiredContractMajor,
+    # Retained clients whose fixtures predate this parameter require revision zero.
+    [uint32]$MinimumContractRevision = 0,
     [string]$FixtureExecutable = 'node'
 )
 Set-StrictMode -Version Latest
@@ -47,6 +49,7 @@ try {
     $arguments = @{
         ExpectIncompatible = $ExpectIncompatible
         RequiredContractMajor = $RequiredContractMajor
+        MinimumContractRevision = $MinimumContractRevision
         ArtifactPath = $ArtifactPath; LockPath = $LockPath; EvidencePath = $EvidencePath
         FixturePath = $fixture
         ClientPackage = @{

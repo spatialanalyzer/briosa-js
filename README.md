@@ -37,6 +37,17 @@ Both client versions have the same Node.js and module loading requirements.
   `startedOutcomeUnknown` call before considering a replay. The client
   neither recovers the SDK nor retries a call automatically.
 
+## Next release: item references
+
+The client release after 0.7.0 changes 95 inputs from `CollectionObjectName` to
+`CollectionItemName`. They name relationships, reports, charts, events,
+dimensions, scale bars, calibration appliance nodes and TCP fixtures.
+`constructTcpFixture` also returns an item. Method and property names stay the
+same. The release requires compatibility major 4, revision 1 or later, so it
+works with Server 0.14.0 and rejects `0.14.0-dev.2`. See
+[Migrating item references](docs/item-reference-migration.md) and
+[Migrating TCP fixture references](docs/tcp-fixture-item-migration.md).
+
 ## Choosing a client version
 
 Match your server version and exact SA release. Check your Node.js

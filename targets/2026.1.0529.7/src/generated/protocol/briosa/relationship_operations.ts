@@ -129,7 +129,11 @@ export interface GeomRelationshipIgnoreInputPointsResult {
 }
 
 export interface GeomRelationshipReuseIgnoredInputPointsRequest {
-  relationshipName?: CollectionObjectName | undefined;
+  relationshipName?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface GeomRelationshipReuseIgnoredInputPointsResult {
@@ -137,7 +141,11 @@ export interface GeomRelationshipReuseIgnoredInputPointsResult {
 }
 
 export interface GetGeomRelationshipAutoVectorsRequest {
-  relationshipName?: CollectionObjectName | undefined;
+  relationshipName?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface GetGeomRelationshipAutoVectorsResult {
@@ -160,7 +168,11 @@ export interface GetGeomRelationshipAutoVectorsResult {
 }
 
 export interface GetGeomRelationshipCardinalPointsRequest {
-  relationshipName?: CollectionObjectName | undefined;
+  relationshipName?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface GetGeomRelationshipCardinalPointsResult {
@@ -170,7 +182,11 @@ export interface GetGeomRelationshipCardinalPointsResult {
 
 export interface GetGeomRelationshipCriteriaRequest {
   relationshipName?: CollectionObjectName | undefined;
-  criteria?: string | undefined;
+  criteria?:
+    | string
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface GetGeomRelationshipCriteriaResult {
@@ -188,7 +204,11 @@ export interface GetGeomRelationshipCriteriaResult {
 }
 
 export interface GetGeomRelationshipMeasuredAvgPointRequest {
-  relationshipName?: CollectionObjectName | undefined;
+  relationshipName?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface GetGeomRelationshipMeasuredAvgPointResult {
@@ -197,7 +217,11 @@ export interface GetGeomRelationshipMeasuredAvgPointResult {
 }
 
 export interface GetGeomRelationshipMeasuredGeometryRequest {
-  relationshipName?: CollectionObjectName | undefined;
+  relationshipName?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface GetGeomRelationshipMeasuredGeometryResult {
@@ -206,7 +230,11 @@ export interface GetGeomRelationshipMeasuredGeometryResult {
 }
 
 export interface GetGeomRelationshipNominalAvgPointRequest {
-  relationshipName?: CollectionObjectName | undefined;
+  relationshipName?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface GetGeomRelationshipNominalAvgPointResult {
@@ -215,7 +243,11 @@ export interface GetGeomRelationshipNominalAvgPointResult {
 }
 
 export interface GetGeomRelationshipNominalGeometryRequest {
-  relationshipName?: CollectionObjectName | undefined;
+  relationshipName?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface GetGeomRelationshipNominalGeometryResult {
@@ -224,7 +256,11 @@ export interface GetGeomRelationshipNominalGeometryResult {
 }
 
 export interface GetGeomRelationshipPointListRequest {
-  relationshipName?: CollectionObjectName | undefined;
+  relationshipName?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface GetGeomRelationshipPointListResult {
@@ -235,7 +271,11 @@ export interface GetGeomRelationshipPointListResult {
 }
 
 export interface GetGeomRelationshipProjectionPlaneRequest {
-  relationshipName?: CollectionObjectName | undefined;
+  relationshipName?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface GetGeomRelationshipProjectionPlaneResult {
@@ -244,7 +284,11 @@ export interface GetGeomRelationshipProjectionPlaneResult {
 }
 
 export interface GetPipeRelationshipCutStatusRequest {
-  relationshipName?: CollectionObjectName | undefined;
+  relationshipName?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface GetPipeRelationshipCutStatusResult {
@@ -256,7 +300,11 @@ export interface GetPipeRelationshipCutStatusResult {
 }
 
 export interface GetPipeRelationshipPropertiesRequest {
-  relationshipName?: CollectionObjectName | undefined;
+  relationshipName?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface GetPipeRelationshipPropertiesResult {
@@ -274,7 +322,11 @@ export interface GetPipeRelationshipPropertiesResult {
 }
 
 export interface GetPipeRelationshipWeightsRequest {
-  relationshipName?: CollectionObjectName | undefined;
+  relationshipName?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface GetPipeRelationshipWeightsResult {
@@ -315,7 +367,11 @@ export interface GetRelationshipOutlierRejectionScalarTypeResult {
 }
 
 export interface GetRelationshipProjectionOptionsRequest {
-  relationshipName?: CollectionObjectName | undefined;
+  relationshipName?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface GetRelationshipProjectionOptionsResult {
@@ -328,7 +384,11 @@ export interface GetRelationshipProjectionOptionsResult {
 }
 
 export interface GetRelationshipReportingFrameRequest {
-  relationshipName?: CollectionObjectName | undefined;
+  relationshipName?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface GetRelationshipReportingFrameResult {
@@ -337,7 +397,11 @@ export interface GetRelationshipReportingFrameResult {
 }
 
 export interface GetRelationshipSubSamplingOptionsRequest {
-  relationshipName?: CollectionObjectName | undefined;
+  relationshipName?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface GetRelationshipSubSamplingOptionsResult {
@@ -349,7 +413,11 @@ export interface GetRelationshipSubSamplingOptionsResult {
 }
 
 export interface GetRelationshipToleranceScalarTypeRequest {
-  relationshipName?: CollectionObjectName | undefined;
+  relationshipName?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface GetRelationshipToleranceScalarTypeResult {
@@ -362,7 +430,11 @@ export interface GetRelationshipToleranceScalarTypeResult {
 }
 
 export interface GetRelationshipToleranceVectorTypeRequest {
-  relationshipName?: CollectionObjectName | undefined;
+  relationshipName?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface GetRelationshipToleranceVectorTypeResult {
@@ -387,7 +459,11 @@ export interface GetRelationshipToleranceVectorTypeResult {
 }
 
 export interface GetRelationshipTypeRequest {
-  relationshipName?: CollectionObjectName | undefined;
+  relationshipName?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface GetRelationshipTypeResult {
@@ -396,7 +472,11 @@ export interface GetRelationshipTypeResult {
 }
 
 export interface GetRelationshipWeightingRequest {
-  relationshipName?: CollectionObjectName | undefined;
+  relationshipName?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface GetRelationshipWeightingResult {
@@ -407,7 +487,11 @@ export interface GetRelationshipWeightingResult {
 export interface MakePipeFittingRelationshipRequest {
   relationshipName?: CollectionObjectName | undefined;
   pipe1ObjectName?: CollectionObjectName | undefined;
-  pipe2ObjectName?: CollectionObjectName | undefined;
+  pipe2ObjectName?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface MakePipeFittingRelationshipResult {
@@ -421,7 +505,11 @@ export interface MakePipeRelationshipCutRequest {
   pipe1FrameName?: CollectionObjectName | undefined;
   pipe2MakeCut?: boolean | undefined;
   pipe2CreateFrame?: boolean | undefined;
-  pipe2FrameName?: CollectionObjectName | undefined;
+  pipe2FrameName?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface MakePipeRelationshipCutResult {
@@ -433,7 +521,11 @@ export interface PipeRelationshipForceCutToFrameRequest {
   pipe1ForceCutToFrame?: boolean | undefined;
   pipe1FrameName?: CollectionObjectName | undefined;
   pipe2ForceCutToFrame?: boolean | undefined;
-  pipe2FrameName?: CollectionObjectName | undefined;
+  pipe2FrameName?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface PipeRelationshipForceCutToFrameResult {
@@ -459,7 +551,11 @@ export interface SetGeomRelationshipAutoVectorsNominalAvnRequest {
   createAutoVectorsAvn?: boolean | undefined;
   pointsType?: PointFilterInputType | undefined;
   useVectorGroupCustomPrefix?: boolean | undefined;
-  vectorGroupCustomPrefix?: string | undefined;
+  vectorGroupCustomPrefix?:
+    | string
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface SetGeomRelationshipAutoVectorsNominalAvnResult {
@@ -470,7 +566,11 @@ export interface SetGeomRelationshipCardinalPointsRequest {
   relationshipName?: CollectionObjectName | undefined;
   createCardinalPtsWhenFitting?: boolean | undefined;
   prefixCardinalPtsNameWithRelName?: boolean | undefined;
-  cardinalPtsGroupName?: string | undefined;
+  cardinalPtsGroupName?:
+    | string
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface SetGeomRelationshipCardinalPointsResult {
@@ -483,7 +583,11 @@ export interface SetGeomRelationshipCriteriaRequest {
   showInReport?: boolean | undefined;
   toleranceOptions?: ToleranceScalarOptions | undefined;
   optimizationDeltaWeight?: number | undefined;
-  optimizationOutOfToleranceWeight?: number | undefined;
+  optimizationOutOfToleranceWeight?:
+    | number
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface SetGeomRelationshipCriteriaResult {
@@ -492,7 +596,11 @@ export interface SetGeomRelationshipCriteriaResult {
 
 export interface SetGeomRelationshipMeasuredGeometryRequest {
   relationshipName?: CollectionObjectName | undefined;
-  measuredGeometry?: CollectionObjectName | undefined;
+  measuredGeometry?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface SetGeomRelationshipMeasuredGeometryResult {
@@ -512,7 +620,11 @@ export interface SetGeomRelationshipNominalAvgPointResult {
 export interface SetGeomRelationshipNominalGeometryRequest {
   relationshipName?: CollectionObjectName | undefined;
   compareToNominal?: boolean | undefined;
-  nominalGeometry?: CollectionObjectName | undefined;
+  nominalGeometry?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface SetGeomRelationshipNominalGeometryResult {
@@ -522,7 +634,11 @@ export interface SetGeomRelationshipNominalGeometryResult {
 export interface SetGeomRelationshipProjectionPlaneRequest {
   relationshipName?: CollectionObjectName | undefined;
   projectToPlane?: boolean | undefined;
-  projectionPlaneName?: CollectionObjectName | undefined;
+  projectionPlaneName?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface SetGeomRelationshipProjectionPlaneResult {
@@ -532,7 +648,11 @@ export interface SetGeomRelationshipProjectionPlaneResult {
 export interface SetObjectToObjectDirectionRelationshipFitConstraintsRequest {
   relationshipName?: CollectionObjectName | undefined;
   angleBetweenVectorsFitConstraints?: FitConstraintScalarOptions | undefined;
-  mutualPerpendicularLengthFitConstraints?: FitConstraintScalarOptions | undefined;
+  mutualPerpendicularLengthFitConstraints?:
+    | FitConstraintScalarOptions
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface SetObjectToObjectDirectionRelationshipFitConstraintsResult {
@@ -548,7 +668,11 @@ export interface SetPipeRelationshipSegmentPropertiesRequest {
   pipe2InnerDiameter?: number | undefined;
   pipe2OuterDiameter?: number | undefined;
   pipe2CutBegin?: number | undefined;
-  pipe2CutEnd?: number | undefined;
+  pipe2CutEnd?:
+    | number
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface SetPipeRelationshipSegmentPropertiesResult {
@@ -575,7 +699,11 @@ export interface SetRelationshipAutoVectorsFitAvfRequest {
   relationshipName?: CollectionObjectName | undefined;
   createAutoVectorsAvf?: boolean | undefined;
   useVectorGroupCustomPrefix?: boolean | undefined;
-  vectorGroupCustomPrefix?: string | undefined;
+  vectorGroupCustomPrefix?:
+    | string
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface SetRelationshipAutoVectorsFitAvfResult {
@@ -594,7 +722,11 @@ export interface SetRelationshipAutoVectorsGroupDefaultPrefixResult {
 
 export interface SetRelationshipDesiredMeasCountRequest {
   relationshipName?: CollectionObjectName | undefined;
-  desiredMeasurementCount?: number | undefined;
+  desiredMeasurementCount?:
+    | number
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface SetRelationshipDesiredMeasCountResult {
@@ -612,7 +744,11 @@ export interface SetRelationshipDormantStatusResult {
 
 export interface SetRelationshipFitConstraintsScalarTypeRequest {
   relationshipName?: CollectionObjectName | undefined;
-  fitConstraintOptions?: FitConstraintScalarOptions | undefined;
+  fitConstraintOptions?:
+    | FitConstraintScalarOptions
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface SetRelationshipFitConstraintsScalarTypeResult {
@@ -621,7 +757,11 @@ export interface SetRelationshipFitConstraintsScalarTypeResult {
 
 export interface SetRelationshipOrientationFitConstraintsVectorTypeRequest {
   relationshipName?: CollectionObjectName | undefined;
-  orientationVectorConstraint?: ToleranceVectorOptions | undefined;
+  orientationVectorConstraint?:
+    | ToleranceVectorOptions
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface SetRelationshipOrientationFitConstraintsVectorTypeResult {
@@ -638,7 +778,11 @@ export interface SetRelationshipOutlierRejectionScalarTypeResult {
 
 export interface SetRelationshipPositionFitConstraintsVectorTypeRequest {
   relationshipName?: CollectionObjectName | undefined;
-  positionVectorConstraint?: ToleranceVectorOptions | undefined;
+  positionVectorConstraint?:
+    | ToleranceVectorOptions
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface SetRelationshipPositionFitConstraintsVectorTypeResult {
@@ -647,7 +791,11 @@ export interface SetRelationshipPositionFitConstraintsVectorTypeResult {
 
 export interface SetRelationshipProjectionOptionsRequest {
   relationshipName?: CollectionObjectName | undefined;
-  projectionOptions?: ProjectionOptions | undefined;
+  projectionOptions?:
+    | ProjectionOptions
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface SetRelationshipProjectionOptionsResult {
@@ -656,7 +804,11 @@ export interface SetRelationshipProjectionOptionsResult {
 
 export interface SetRelationshipReportingFrameRequest {
   relationshipName?: CollectionObjectName | undefined;
-  reportingFrame?: CollectionObjectName | undefined;
+  reportingFrame?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface SetRelationshipReportingFrameResult {
@@ -677,7 +829,11 @@ export interface SetRelationshipSubSamplingOptionsRequest {
   useEveryIthPoint?: boolean | undefined;
   iValue?: number | undefined;
   useNoMoreThanNPoints?: boolean | undefined;
-  nValue?: number | undefined;
+  nValue?:
+    | number
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface SetRelationshipSubSamplingOptionsResult {
@@ -686,7 +842,11 @@ export interface SetRelationshipSubSamplingOptionsResult {
 
 export interface SetRelationshipToleranceScalarTypeRequest {
   relationshipName?: CollectionObjectName | undefined;
-  toleranceOptions?: ToleranceScalarOptions | undefined;
+  toleranceOptions?:
+    | ToleranceScalarOptions
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface SetRelationshipToleranceScalarTypeResult {
@@ -695,7 +855,11 @@ export interface SetRelationshipToleranceScalarTypeResult {
 
 export interface SetRelationshipToleranceVectorTypeRequest {
   relationshipName?: CollectionObjectName | undefined;
-  vectorTolerance?: ToleranceVectorOptions | undefined;
+  vectorTolerance?:
+    | ToleranceVectorOptions
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface SetRelationshipToleranceVectorTypeResult {
@@ -716,7 +880,11 @@ export interface SetRelationshipVoxelCloudDisplayRequest {
   voxelRenderingDiameter?: number | undefined;
   surfaceAnalysisMode?: SurfaceAnalysisMode | undefined;
   colorizationOptions?: ColorizationOptions | undefined;
-  showColorBarInView?: boolean | undefined;
+  showColorBarInView?:
+    | boolean
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface SetRelationshipVoxelCloudDisplayResult {
@@ -725,7 +893,11 @@ export interface SetRelationshipVoxelCloudDisplayResult {
 
 export interface SetRelationshipWeightingRequest {
   relationshipName?: CollectionObjectName | undefined;
-  weight?: number | undefined;
+  weight?:
+    | number
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?: CollectionItemName | undefined;
 }
 
 export interface SetRelationshipWeightingResult {
@@ -1728,7 +1900,7 @@ export const GeomRelationshipIgnoreInputPointsResult: MessageFns<GeomRelationshi
 };
 
 function createBaseGeomRelationshipReuseIgnoredInputPointsRequest(): GeomRelationshipReuseIgnoredInputPointsRequest {
-  return { relationshipName: undefined };
+  return { relationshipName: undefined, relationshipItem: undefined };
 }
 
 export const GeomRelationshipReuseIgnoredInputPointsRequest: MessageFns<
@@ -1740,6 +1912,9 @@ export const GeomRelationshipReuseIgnoredInputPointsRequest: MessageFns<
   ): BinaryWriter {
     if (message.relationshipName !== undefined) {
       CollectionObjectName.encode(message.relationshipName, writer.uint32(10).fork()).join();
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(18).fork()).join();
     }
     return writer;
   },
@@ -1757,6 +1932,14 @@ export const GeomRelationshipReuseIgnoredInputPointsRequest: MessageFns<
           }
 
           message.relationshipName = CollectionObjectName.decode(reader, reader.uint32());
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
           continue;
         }
       }
@@ -1779,6 +1962,9 @@ export const GeomRelationshipReuseIgnoredInputPointsRequest: MessageFns<
     const message = createBaseGeomRelationshipReuseIgnoredInputPointsRequest();
     message.relationshipName = (object.relationshipName !== undefined && object.relationshipName !== null)
       ? CollectionObjectName.fromPartial(object.relationshipName)
+      : undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
       : undefined;
     return message;
   },
@@ -1841,13 +2027,16 @@ export const GeomRelationshipReuseIgnoredInputPointsResult: MessageFns<GeomRelat
   };
 
 function createBaseGetGeomRelationshipAutoVectorsRequest(): GetGeomRelationshipAutoVectorsRequest {
-  return { relationshipName: undefined };
+  return { relationshipName: undefined, relationshipItem: undefined };
 }
 
 export const GetGeomRelationshipAutoVectorsRequest: MessageFns<GetGeomRelationshipAutoVectorsRequest> = {
   encode(message: GetGeomRelationshipAutoVectorsRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.relationshipName !== undefined) {
       CollectionObjectName.encode(message.relationshipName, writer.uint32(10).fork()).join();
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(18).fork()).join();
     }
     return writer;
   },
@@ -1867,6 +2056,14 @@ export const GetGeomRelationshipAutoVectorsRequest: MessageFns<GetGeomRelationsh
           message.relationshipName = CollectionObjectName.decode(reader, reader.uint32());
           continue;
         }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1883,6 +2080,9 @@ export const GetGeomRelationshipAutoVectorsRequest: MessageFns<GetGeomRelationsh
     const message = createBaseGetGeomRelationshipAutoVectorsRequest();
     message.relationshipName = (object.relationshipName !== undefined && object.relationshipName !== null)
       ? CollectionObjectName.fromPartial(object.relationshipName)
+      : undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
       : undefined;
     return message;
   },
@@ -2009,13 +2209,16 @@ export const GetGeomRelationshipAutoVectorsResult: MessageFns<GetGeomRelationshi
 };
 
 function createBaseGetGeomRelationshipCardinalPointsRequest(): GetGeomRelationshipCardinalPointsRequest {
-  return { relationshipName: undefined };
+  return { relationshipName: undefined, relationshipItem: undefined };
 }
 
 export const GetGeomRelationshipCardinalPointsRequest: MessageFns<GetGeomRelationshipCardinalPointsRequest> = {
   encode(message: GetGeomRelationshipCardinalPointsRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.relationshipName !== undefined) {
       CollectionObjectName.encode(message.relationshipName, writer.uint32(10).fork()).join();
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(18).fork()).join();
     }
     return writer;
   },
@@ -2035,6 +2238,14 @@ export const GetGeomRelationshipCardinalPointsRequest: MessageFns<GetGeomRelatio
           message.relationshipName = CollectionObjectName.decode(reader, reader.uint32());
           continue;
         }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -2051,6 +2262,9 @@ export const GetGeomRelationshipCardinalPointsRequest: MessageFns<GetGeomRelatio
     const message = createBaseGetGeomRelationshipCardinalPointsRequest();
     message.relationshipName = (object.relationshipName !== undefined && object.relationshipName !== null)
       ? CollectionObjectName.fromPartial(object.relationshipName)
+      : undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
       : undefined;
     return message;
   },
@@ -2122,7 +2336,7 @@ export const GetGeomRelationshipCardinalPointsResult: MessageFns<GetGeomRelation
 };
 
 function createBaseGetGeomRelationshipCriteriaRequest(): GetGeomRelationshipCriteriaRequest {
-  return { relationshipName: undefined, criteria: undefined };
+  return { relationshipName: undefined, criteria: undefined, relationshipItem: undefined };
 }
 
 export const GetGeomRelationshipCriteriaRequest: MessageFns<GetGeomRelationshipCriteriaRequest> = {
@@ -2132,6 +2346,9 @@ export const GetGeomRelationshipCriteriaRequest: MessageFns<GetGeomRelationshipC
     }
     if (message.criteria !== undefined) {
       writer.uint32(18).string(message.criteria);
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(26).fork()).join();
     }
     return writer;
   },
@@ -2159,6 +2376,14 @@ export const GetGeomRelationshipCriteriaRequest: MessageFns<GetGeomRelationshipC
           message.criteria = reader.string();
           continue;
         }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -2177,6 +2402,9 @@ export const GetGeomRelationshipCriteriaRequest: MessageFns<GetGeomRelationshipC
       ? CollectionObjectName.fromPartial(object.relationshipName)
       : undefined;
     message.criteria = object.criteria ?? undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
+      : undefined;
     return message;
   },
 };
@@ -2362,13 +2590,16 @@ export const GetGeomRelationshipCriteriaResult: MessageFns<GetGeomRelationshipCr
 };
 
 function createBaseGetGeomRelationshipMeasuredAvgPointRequest(): GetGeomRelationshipMeasuredAvgPointRequest {
-  return { relationshipName: undefined };
+  return { relationshipName: undefined, relationshipItem: undefined };
 }
 
 export const GetGeomRelationshipMeasuredAvgPointRequest: MessageFns<GetGeomRelationshipMeasuredAvgPointRequest> = {
   encode(message: GetGeomRelationshipMeasuredAvgPointRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.relationshipName !== undefined) {
       CollectionObjectName.encode(message.relationshipName, writer.uint32(10).fork()).join();
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(18).fork()).join();
     }
     return writer;
   },
@@ -2386,6 +2617,14 @@ export const GetGeomRelationshipMeasuredAvgPointRequest: MessageFns<GetGeomRelat
           }
 
           message.relationshipName = CollectionObjectName.decode(reader, reader.uint32());
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
           continue;
         }
       }
@@ -2406,6 +2645,9 @@ export const GetGeomRelationshipMeasuredAvgPointRequest: MessageFns<GetGeomRelat
     const message = createBaseGetGeomRelationshipMeasuredAvgPointRequest();
     message.relationshipName = (object.relationshipName !== undefined && object.relationshipName !== null)
       ? CollectionObjectName.fromPartial(object.relationshipName)
+      : undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
       : undefined;
     return message;
   },
@@ -2476,13 +2718,16 @@ export const GetGeomRelationshipMeasuredAvgPointResult: MessageFns<GetGeomRelati
 };
 
 function createBaseGetGeomRelationshipMeasuredGeometryRequest(): GetGeomRelationshipMeasuredGeometryRequest {
-  return { relationshipName: undefined };
+  return { relationshipName: undefined, relationshipItem: undefined };
 }
 
 export const GetGeomRelationshipMeasuredGeometryRequest: MessageFns<GetGeomRelationshipMeasuredGeometryRequest> = {
   encode(message: GetGeomRelationshipMeasuredGeometryRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.relationshipName !== undefined) {
       CollectionObjectName.encode(message.relationshipName, writer.uint32(10).fork()).join();
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(18).fork()).join();
     }
     return writer;
   },
@@ -2500,6 +2745,14 @@ export const GetGeomRelationshipMeasuredGeometryRequest: MessageFns<GetGeomRelat
           }
 
           message.relationshipName = CollectionObjectName.decode(reader, reader.uint32());
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
           continue;
         }
       }
@@ -2520,6 +2773,9 @@ export const GetGeomRelationshipMeasuredGeometryRequest: MessageFns<GetGeomRelat
     const message = createBaseGetGeomRelationshipMeasuredGeometryRequest();
     message.relationshipName = (object.relationshipName !== undefined && object.relationshipName !== null)
       ? CollectionObjectName.fromPartial(object.relationshipName)
+      : undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
       : undefined;
     return message;
   },
@@ -2590,13 +2846,16 @@ export const GetGeomRelationshipMeasuredGeometryResult: MessageFns<GetGeomRelati
 };
 
 function createBaseGetGeomRelationshipNominalAvgPointRequest(): GetGeomRelationshipNominalAvgPointRequest {
-  return { relationshipName: undefined };
+  return { relationshipName: undefined, relationshipItem: undefined };
 }
 
 export const GetGeomRelationshipNominalAvgPointRequest: MessageFns<GetGeomRelationshipNominalAvgPointRequest> = {
   encode(message: GetGeomRelationshipNominalAvgPointRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.relationshipName !== undefined) {
       CollectionObjectName.encode(message.relationshipName, writer.uint32(10).fork()).join();
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(18).fork()).join();
     }
     return writer;
   },
@@ -2614,6 +2873,14 @@ export const GetGeomRelationshipNominalAvgPointRequest: MessageFns<GetGeomRelati
           }
 
           message.relationshipName = CollectionObjectName.decode(reader, reader.uint32());
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
           continue;
         }
       }
@@ -2634,6 +2901,9 @@ export const GetGeomRelationshipNominalAvgPointRequest: MessageFns<GetGeomRelati
     const message = createBaseGetGeomRelationshipNominalAvgPointRequest();
     message.relationshipName = (object.relationshipName !== undefined && object.relationshipName !== null)
       ? CollectionObjectName.fromPartial(object.relationshipName)
+      : undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
       : undefined;
     return message;
   },
@@ -2702,13 +2972,16 @@ export const GetGeomRelationshipNominalAvgPointResult: MessageFns<GetGeomRelatio
 };
 
 function createBaseGetGeomRelationshipNominalGeometryRequest(): GetGeomRelationshipNominalGeometryRequest {
-  return { relationshipName: undefined };
+  return { relationshipName: undefined, relationshipItem: undefined };
 }
 
 export const GetGeomRelationshipNominalGeometryRequest: MessageFns<GetGeomRelationshipNominalGeometryRequest> = {
   encode(message: GetGeomRelationshipNominalGeometryRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.relationshipName !== undefined) {
       CollectionObjectName.encode(message.relationshipName, writer.uint32(10).fork()).join();
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(18).fork()).join();
     }
     return writer;
   },
@@ -2726,6 +2999,14 @@ export const GetGeomRelationshipNominalGeometryRequest: MessageFns<GetGeomRelati
           }
 
           message.relationshipName = CollectionObjectName.decode(reader, reader.uint32());
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
           continue;
         }
       }
@@ -2746,6 +3027,9 @@ export const GetGeomRelationshipNominalGeometryRequest: MessageFns<GetGeomRelati
     const message = createBaseGetGeomRelationshipNominalGeometryRequest();
     message.relationshipName = (object.relationshipName !== undefined && object.relationshipName !== null)
       ? CollectionObjectName.fromPartial(object.relationshipName)
+      : undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
       : undefined;
     return message;
   },
@@ -2814,13 +3098,16 @@ export const GetGeomRelationshipNominalGeometryResult: MessageFns<GetGeomRelatio
 };
 
 function createBaseGetGeomRelationshipPointListRequest(): GetGeomRelationshipPointListRequest {
-  return { relationshipName: undefined };
+  return { relationshipName: undefined, relationshipItem: undefined };
 }
 
 export const GetGeomRelationshipPointListRequest: MessageFns<GetGeomRelationshipPointListRequest> = {
   encode(message: GetGeomRelationshipPointListRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.relationshipName !== undefined) {
       CollectionObjectName.encode(message.relationshipName, writer.uint32(10).fork()).join();
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(18).fork()).join();
     }
     return writer;
   },
@@ -2840,6 +3127,14 @@ export const GetGeomRelationshipPointListRequest: MessageFns<GetGeomRelationship
           message.relationshipName = CollectionObjectName.decode(reader, reader.uint32());
           continue;
         }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -2856,6 +3151,9 @@ export const GetGeomRelationshipPointListRequest: MessageFns<GetGeomRelationship
     const message = createBaseGetGeomRelationshipPointListRequest();
     message.relationshipName = (object.relationshipName !== undefined && object.relationshipName !== null)
       ? CollectionObjectName.fromPartial(object.relationshipName)
+      : undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
       : undefined;
     return message;
   },
@@ -2961,13 +3259,16 @@ export const GetGeomRelationshipPointListResult: MessageFns<GetGeomRelationshipP
 };
 
 function createBaseGetGeomRelationshipProjectionPlaneRequest(): GetGeomRelationshipProjectionPlaneRequest {
-  return { relationshipName: undefined };
+  return { relationshipName: undefined, relationshipItem: undefined };
 }
 
 export const GetGeomRelationshipProjectionPlaneRequest: MessageFns<GetGeomRelationshipProjectionPlaneRequest> = {
   encode(message: GetGeomRelationshipProjectionPlaneRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.relationshipName !== undefined) {
       CollectionObjectName.encode(message.relationshipName, writer.uint32(10).fork()).join();
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(18).fork()).join();
     }
     return writer;
   },
@@ -2985,6 +3286,14 @@ export const GetGeomRelationshipProjectionPlaneRequest: MessageFns<GetGeomRelati
           }
 
           message.relationshipName = CollectionObjectName.decode(reader, reader.uint32());
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
           continue;
         }
       }
@@ -3005,6 +3314,9 @@ export const GetGeomRelationshipProjectionPlaneRequest: MessageFns<GetGeomRelati
     const message = createBaseGetGeomRelationshipProjectionPlaneRequest();
     message.relationshipName = (object.relationshipName !== undefined && object.relationshipName !== null)
       ? CollectionObjectName.fromPartial(object.relationshipName)
+      : undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
       : undefined;
     return message;
   },
@@ -3073,13 +3385,16 @@ export const GetGeomRelationshipProjectionPlaneResult: MessageFns<GetGeomRelatio
 };
 
 function createBaseGetPipeRelationshipCutStatusRequest(): GetPipeRelationshipCutStatusRequest {
-  return { relationshipName: undefined };
+  return { relationshipName: undefined, relationshipItem: undefined };
 }
 
 export const GetPipeRelationshipCutStatusRequest: MessageFns<GetPipeRelationshipCutStatusRequest> = {
   encode(message: GetPipeRelationshipCutStatusRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.relationshipName !== undefined) {
       CollectionObjectName.encode(message.relationshipName, writer.uint32(10).fork()).join();
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(18).fork()).join();
     }
     return writer;
   },
@@ -3099,6 +3414,14 @@ export const GetPipeRelationshipCutStatusRequest: MessageFns<GetPipeRelationship
           message.relationshipName = CollectionObjectName.decode(reader, reader.uint32());
           continue;
         }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -3115,6 +3438,9 @@ export const GetPipeRelationshipCutStatusRequest: MessageFns<GetPipeRelationship
     const message = createBaseGetPipeRelationshipCutStatusRequest();
     message.relationshipName = (object.relationshipName !== undefined && object.relationshipName !== null)
       ? CollectionObjectName.fromPartial(object.relationshipName)
+      : undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
       : undefined;
     return message;
   },
@@ -3223,13 +3549,16 @@ export const GetPipeRelationshipCutStatusResult: MessageFns<GetPipeRelationshipC
 };
 
 function createBaseGetPipeRelationshipPropertiesRequest(): GetPipeRelationshipPropertiesRequest {
-  return { relationshipName: undefined };
+  return { relationshipName: undefined, relationshipItem: undefined };
 }
 
 export const GetPipeRelationshipPropertiesRequest: MessageFns<GetPipeRelationshipPropertiesRequest> = {
   encode(message: GetPipeRelationshipPropertiesRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.relationshipName !== undefined) {
       CollectionObjectName.encode(message.relationshipName, writer.uint32(10).fork()).join();
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(18).fork()).join();
     }
     return writer;
   },
@@ -3249,6 +3578,14 @@ export const GetPipeRelationshipPropertiesRequest: MessageFns<GetPipeRelationshi
           message.relationshipName = CollectionObjectName.decode(reader, reader.uint32());
           continue;
         }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -3265,6 +3602,9 @@ export const GetPipeRelationshipPropertiesRequest: MessageFns<GetPipeRelationshi
     const message = createBaseGetPipeRelationshipPropertiesRequest();
     message.relationshipName = (object.relationshipName !== undefined && object.relationshipName !== null)
       ? CollectionObjectName.fromPartial(object.relationshipName)
+      : undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
       : undefined;
     return message;
   },
@@ -3455,13 +3795,16 @@ export const GetPipeRelationshipPropertiesResult: MessageFns<GetPipeRelationship
 };
 
 function createBaseGetPipeRelationshipWeightsRequest(): GetPipeRelationshipWeightsRequest {
-  return { relationshipName: undefined };
+  return { relationshipName: undefined, relationshipItem: undefined };
 }
 
 export const GetPipeRelationshipWeightsRequest: MessageFns<GetPipeRelationshipWeightsRequest> = {
   encode(message: GetPipeRelationshipWeightsRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.relationshipName !== undefined) {
       CollectionObjectName.encode(message.relationshipName, writer.uint32(10).fork()).join();
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(18).fork()).join();
     }
     return writer;
   },
@@ -3481,6 +3824,14 @@ export const GetPipeRelationshipWeightsRequest: MessageFns<GetPipeRelationshipWe
           message.relationshipName = CollectionObjectName.decode(reader, reader.uint32());
           continue;
         }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -3497,6 +3848,9 @@ export const GetPipeRelationshipWeightsRequest: MessageFns<GetPipeRelationshipWe
     const message = createBaseGetPipeRelationshipWeightsRequest();
     message.relationshipName = (object.relationshipName !== undefined && object.relationshipName !== null)
       ? CollectionObjectName.fromPartial(object.relationshipName)
+      : undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
       : undefined;
     return message;
   },
@@ -4007,13 +4361,16 @@ export const GetRelationshipOutlierRejectionScalarTypeResult: MessageFns<
 };
 
 function createBaseGetRelationshipProjectionOptionsRequest(): GetRelationshipProjectionOptionsRequest {
-  return { relationshipName: undefined };
+  return { relationshipName: undefined, relationshipItem: undefined };
 }
 
 export const GetRelationshipProjectionOptionsRequest: MessageFns<GetRelationshipProjectionOptionsRequest> = {
   encode(message: GetRelationshipProjectionOptionsRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.relationshipName !== undefined) {
       CollectionObjectName.encode(message.relationshipName, writer.uint32(10).fork()).join();
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(18).fork()).join();
     }
     return writer;
   },
@@ -4033,6 +4390,14 @@ export const GetRelationshipProjectionOptionsRequest: MessageFns<GetRelationship
           message.relationshipName = CollectionObjectName.decode(reader, reader.uint32());
           continue;
         }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -4049,6 +4414,9 @@ export const GetRelationshipProjectionOptionsRequest: MessageFns<GetRelationship
     const message = createBaseGetRelationshipProjectionOptionsRequest();
     message.relationshipName = (object.relationshipName !== undefined && object.relationshipName !== null)
       ? CollectionObjectName.fromPartial(object.relationshipName)
+      : undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
       : undefined;
     return message;
   },
@@ -4170,13 +4538,16 @@ export const GetRelationshipProjectionOptionsResult: MessageFns<GetRelationshipP
 };
 
 function createBaseGetRelationshipReportingFrameRequest(): GetRelationshipReportingFrameRequest {
-  return { relationshipName: undefined };
+  return { relationshipName: undefined, relationshipItem: undefined };
 }
 
 export const GetRelationshipReportingFrameRequest: MessageFns<GetRelationshipReportingFrameRequest> = {
   encode(message: GetRelationshipReportingFrameRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.relationshipName !== undefined) {
       CollectionObjectName.encode(message.relationshipName, writer.uint32(10).fork()).join();
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(18).fork()).join();
     }
     return writer;
   },
@@ -4196,6 +4567,14 @@ export const GetRelationshipReportingFrameRequest: MessageFns<GetRelationshipRep
           message.relationshipName = CollectionObjectName.decode(reader, reader.uint32());
           continue;
         }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -4212,6 +4591,9 @@ export const GetRelationshipReportingFrameRequest: MessageFns<GetRelationshipRep
     const message = createBaseGetRelationshipReportingFrameRequest();
     message.relationshipName = (object.relationshipName !== undefined && object.relationshipName !== null)
       ? CollectionObjectName.fromPartial(object.relationshipName)
+      : undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
       : undefined;
     return message;
   },
@@ -4280,13 +4662,16 @@ export const GetRelationshipReportingFrameResult: MessageFns<GetRelationshipRepo
 };
 
 function createBaseGetRelationshipSubSamplingOptionsRequest(): GetRelationshipSubSamplingOptionsRequest {
-  return { relationshipName: undefined };
+  return { relationshipName: undefined, relationshipItem: undefined };
 }
 
 export const GetRelationshipSubSamplingOptionsRequest: MessageFns<GetRelationshipSubSamplingOptionsRequest> = {
   encode(message: GetRelationshipSubSamplingOptionsRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.relationshipName !== undefined) {
       CollectionObjectName.encode(message.relationshipName, writer.uint32(10).fork()).join();
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(18).fork()).join();
     }
     return writer;
   },
@@ -4306,6 +4691,14 @@ export const GetRelationshipSubSamplingOptionsRequest: MessageFns<GetRelationshi
           message.relationshipName = CollectionObjectName.decode(reader, reader.uint32());
           continue;
         }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -4322,6 +4715,9 @@ export const GetRelationshipSubSamplingOptionsRequest: MessageFns<GetRelationshi
     const message = createBaseGetRelationshipSubSamplingOptionsRequest();
     message.relationshipName = (object.relationshipName !== undefined && object.relationshipName !== null)
       ? CollectionObjectName.fromPartial(object.relationshipName)
+      : undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
       : undefined;
     return message;
   },
@@ -4430,13 +4826,16 @@ export const GetRelationshipSubSamplingOptionsResult: MessageFns<GetRelationship
 };
 
 function createBaseGetRelationshipToleranceScalarTypeRequest(): GetRelationshipToleranceScalarTypeRequest {
-  return { relationshipName: undefined };
+  return { relationshipName: undefined, relationshipItem: undefined };
 }
 
 export const GetRelationshipToleranceScalarTypeRequest: MessageFns<GetRelationshipToleranceScalarTypeRequest> = {
   encode(message: GetRelationshipToleranceScalarTypeRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.relationshipName !== undefined) {
       CollectionObjectName.encode(message.relationshipName, writer.uint32(10).fork()).join();
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(18).fork()).join();
     }
     return writer;
   },
@@ -4454,6 +4853,14 @@ export const GetRelationshipToleranceScalarTypeRequest: MessageFns<GetRelationsh
           }
 
           message.relationshipName = CollectionObjectName.decode(reader, reader.uint32());
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
           continue;
         }
       }
@@ -4474,6 +4881,9 @@ export const GetRelationshipToleranceScalarTypeRequest: MessageFns<GetRelationsh
     const message = createBaseGetRelationshipToleranceScalarTypeRequest();
     message.relationshipName = (object.relationshipName !== undefined && object.relationshipName !== null)
       ? CollectionObjectName.fromPartial(object.relationshipName)
+      : undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
       : undefined;
     return message;
   },
@@ -4597,13 +5007,16 @@ export const GetRelationshipToleranceScalarTypeResult: MessageFns<GetRelationshi
 };
 
 function createBaseGetRelationshipToleranceVectorTypeRequest(): GetRelationshipToleranceVectorTypeRequest {
-  return { relationshipName: undefined };
+  return { relationshipName: undefined, relationshipItem: undefined };
 }
 
 export const GetRelationshipToleranceVectorTypeRequest: MessageFns<GetRelationshipToleranceVectorTypeRequest> = {
   encode(message: GetRelationshipToleranceVectorTypeRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.relationshipName !== undefined) {
       CollectionObjectName.encode(message.relationshipName, writer.uint32(10).fork()).join();
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(18).fork()).join();
     }
     return writer;
   },
@@ -4621,6 +5034,14 @@ export const GetRelationshipToleranceVectorTypeRequest: MessageFns<GetRelationsh
           }
 
           message.relationshipName = CollectionObjectName.decode(reader, reader.uint32());
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
           continue;
         }
       }
@@ -4641,6 +5062,9 @@ export const GetRelationshipToleranceVectorTypeRequest: MessageFns<GetRelationsh
     const message = createBaseGetRelationshipToleranceVectorTypeRequest();
     message.relationshipName = (object.relationshipName !== undefined && object.relationshipName !== null)
       ? CollectionObjectName.fromPartial(object.relationshipName)
+      : undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
       : undefined;
     return message;
   },
@@ -4920,13 +5344,16 @@ export const GetRelationshipToleranceVectorTypeResult: MessageFns<GetRelationshi
 };
 
 function createBaseGetRelationshipTypeRequest(): GetRelationshipTypeRequest {
-  return { relationshipName: undefined };
+  return { relationshipName: undefined, relationshipItem: undefined };
 }
 
 export const GetRelationshipTypeRequest: MessageFns<GetRelationshipTypeRequest> = {
   encode(message: GetRelationshipTypeRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.relationshipName !== undefined) {
       CollectionObjectName.encode(message.relationshipName, writer.uint32(10).fork()).join();
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(18).fork()).join();
     }
     return writer;
   },
@@ -4946,6 +5373,14 @@ export const GetRelationshipTypeRequest: MessageFns<GetRelationshipTypeRequest> 
           message.relationshipName = CollectionObjectName.decode(reader, reader.uint32());
           continue;
         }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -4962,6 +5397,9 @@ export const GetRelationshipTypeRequest: MessageFns<GetRelationshipTypeRequest> 
     const message = createBaseGetRelationshipTypeRequest();
     message.relationshipName = (object.relationshipName !== undefined && object.relationshipName !== null)
       ? CollectionObjectName.fromPartial(object.relationshipName)
+      : undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
       : undefined;
     return message;
   },
@@ -5028,13 +5466,16 @@ export const GetRelationshipTypeResult: MessageFns<GetRelationshipTypeResult> = 
 };
 
 function createBaseGetRelationshipWeightingRequest(): GetRelationshipWeightingRequest {
-  return { relationshipName: undefined };
+  return { relationshipName: undefined, relationshipItem: undefined };
 }
 
 export const GetRelationshipWeightingRequest: MessageFns<GetRelationshipWeightingRequest> = {
   encode(message: GetRelationshipWeightingRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.relationshipName !== undefined) {
       CollectionObjectName.encode(message.relationshipName, writer.uint32(10).fork()).join();
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(18).fork()).join();
     }
     return writer;
   },
@@ -5054,6 +5495,14 @@ export const GetRelationshipWeightingRequest: MessageFns<GetRelationshipWeightin
           message.relationshipName = CollectionObjectName.decode(reader, reader.uint32());
           continue;
         }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -5070,6 +5519,9 @@ export const GetRelationshipWeightingRequest: MessageFns<GetRelationshipWeightin
     const message = createBaseGetRelationshipWeightingRequest();
     message.relationshipName = (object.relationshipName !== undefined && object.relationshipName !== null)
       ? CollectionObjectName.fromPartial(object.relationshipName)
+      : undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
       : undefined;
     return message;
   },
@@ -5136,7 +5588,12 @@ export const GetRelationshipWeightingResult: MessageFns<GetRelationshipWeighting
 };
 
 function createBaseMakePipeFittingRelationshipRequest(): MakePipeFittingRelationshipRequest {
-  return { relationshipName: undefined, pipe1ObjectName: undefined, pipe2ObjectName: undefined };
+  return {
+    relationshipName: undefined,
+    pipe1ObjectName: undefined,
+    pipe2ObjectName: undefined,
+    relationshipItem: undefined,
+  };
 }
 
 export const MakePipeFittingRelationshipRequest: MessageFns<MakePipeFittingRelationshipRequest> = {
@@ -5149,6 +5606,9 @@ export const MakePipeFittingRelationshipRequest: MessageFns<MakePipeFittingRelat
     }
     if (message.pipe2ObjectName !== undefined) {
       CollectionObjectName.encode(message.pipe2ObjectName, writer.uint32(26).fork()).join();
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(34).fork()).join();
     }
     return writer;
   },
@@ -5184,6 +5644,14 @@ export const MakePipeFittingRelationshipRequest: MessageFns<MakePipeFittingRelat
           message.pipe2ObjectName = CollectionObjectName.decode(reader, reader.uint32());
           continue;
         }
+        case 4: {
+          if (tag !== 34) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -5206,6 +5674,9 @@ export const MakePipeFittingRelationshipRequest: MessageFns<MakePipeFittingRelat
       : undefined;
     message.pipe2ObjectName = (object.pipe2ObjectName !== undefined && object.pipe2ObjectName !== null)
       ? CollectionObjectName.fromPartial(object.pipe2ObjectName)
+      : undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
       : undefined;
     return message;
   },
@@ -5268,6 +5739,7 @@ function createBaseMakePipeRelationshipCutRequest(): MakePipeRelationshipCutRequ
     pipe2MakeCut: undefined,
     pipe2CreateFrame: undefined,
     pipe2FrameName: undefined,
+    relationshipItem: undefined,
   };
 }
 
@@ -5293,6 +5765,9 @@ export const MakePipeRelationshipCutRequest: MessageFns<MakePipeRelationshipCutR
     }
     if (message.pipe2FrameName !== undefined) {
       CollectionObjectName.encode(message.pipe2FrameName, writer.uint32(58).fork()).join();
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(66).fork()).join();
     }
     return writer;
   },
@@ -5360,6 +5835,14 @@ export const MakePipeRelationshipCutRequest: MessageFns<MakePipeRelationshipCutR
           message.pipe2FrameName = CollectionObjectName.decode(reader, reader.uint32());
           continue;
         }
+        case 8: {
+          if (tag !== 66) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -5386,6 +5869,9 @@ export const MakePipeRelationshipCutRequest: MessageFns<MakePipeRelationshipCutR
     message.pipe2CreateFrame = object.pipe2CreateFrame ?? undefined;
     message.pipe2FrameName = (object.pipe2FrameName !== undefined && object.pipe2FrameName !== null)
       ? CollectionObjectName.fromPartial(object.pipe2FrameName)
+      : undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
       : undefined;
     return message;
   },
@@ -5446,6 +5932,7 @@ function createBasePipeRelationshipForceCutToFrameRequest(): PipeRelationshipFor
     pipe1FrameName: undefined,
     pipe2ForceCutToFrame: undefined,
     pipe2FrameName: undefined,
+    relationshipItem: undefined,
   };
 }
 
@@ -5465,6 +5952,9 @@ export const PipeRelationshipForceCutToFrameRequest: MessageFns<PipeRelationship
     }
     if (message.pipe2FrameName !== undefined) {
       CollectionObjectName.encode(message.pipe2FrameName, writer.uint32(42).fork()).join();
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(50).fork()).join();
     }
     return writer;
   },
@@ -5516,6 +6006,14 @@ export const PipeRelationshipForceCutToFrameRequest: MessageFns<PipeRelationship
           message.pipe2FrameName = CollectionObjectName.decode(reader, reader.uint32());
           continue;
         }
+        case 6: {
+          if (tag !== 50) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -5540,6 +6038,9 @@ export const PipeRelationshipForceCutToFrameRequest: MessageFns<PipeRelationship
     message.pipe2ForceCutToFrame = object.pipe2ForceCutToFrame ?? undefined;
     message.pipe2FrameName = (object.pipe2FrameName !== undefined && object.pipe2FrameName !== null)
       ? CollectionObjectName.fromPartial(object.pipe2FrameName)
+      : undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
       : undefined;
     return message;
   },
@@ -5752,6 +6253,7 @@ function createBaseSetGeomRelationshipAutoVectorsNominalAvnRequest(): SetGeomRel
     pointsType: undefined,
     useVectorGroupCustomPrefix: undefined,
     vectorGroupCustomPrefix: undefined,
+    relationshipItem: undefined,
   };
 }
 
@@ -5776,6 +6278,9 @@ export const SetGeomRelationshipAutoVectorsNominalAvnRequest: MessageFns<
     }
     if (message.vectorGroupCustomPrefix !== undefined) {
       writer.uint32(42).string(message.vectorGroupCustomPrefix);
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(50).fork()).join();
     }
     return writer;
   },
@@ -5827,6 +6332,14 @@ export const SetGeomRelationshipAutoVectorsNominalAvnRequest: MessageFns<
           message.vectorGroupCustomPrefix = reader.string();
           continue;
         }
+        case 6: {
+          if (tag !== 50) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -5852,6 +6365,9 @@ export const SetGeomRelationshipAutoVectorsNominalAvnRequest: MessageFns<
     message.pointsType = object.pointsType ?? undefined;
     message.useVectorGroupCustomPrefix = object.useVectorGroupCustomPrefix ?? undefined;
     message.vectorGroupCustomPrefix = object.vectorGroupCustomPrefix ?? undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
+      : undefined;
     return message;
   },
 };
@@ -5919,6 +6435,7 @@ function createBaseSetGeomRelationshipCardinalPointsRequest(): SetGeomRelationsh
     createCardinalPtsWhenFitting: undefined,
     prefixCardinalPtsNameWithRelName: undefined,
     cardinalPtsGroupName: undefined,
+    relationshipItem: undefined,
   };
 }
 
@@ -5935,6 +6452,9 @@ export const SetGeomRelationshipCardinalPointsRequest: MessageFns<SetGeomRelatio
     }
     if (message.cardinalPtsGroupName !== undefined) {
       writer.uint32(34).string(message.cardinalPtsGroupName);
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(42).fork()).join();
     }
     return writer;
   },
@@ -5978,6 +6498,14 @@ export const SetGeomRelationshipCardinalPointsRequest: MessageFns<SetGeomRelatio
           message.cardinalPtsGroupName = reader.string();
           continue;
         }
+        case 5: {
+          if (tag !== 42) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -5998,6 +6526,9 @@ export const SetGeomRelationshipCardinalPointsRequest: MessageFns<SetGeomRelatio
     message.createCardinalPtsWhenFitting = object.createCardinalPtsWhenFitting ?? undefined;
     message.prefixCardinalPtsNameWithRelName = object.prefixCardinalPtsNameWithRelName ?? undefined;
     message.cardinalPtsGroupName = object.cardinalPtsGroupName ?? undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
+      : undefined;
     return message;
   },
 };
@@ -6058,6 +6589,7 @@ function createBaseSetGeomRelationshipCriteriaRequest(): SetGeomRelationshipCrit
     toleranceOptions: undefined,
     optimizationDeltaWeight: undefined,
     optimizationOutOfToleranceWeight: undefined,
+    relationshipItem: undefined,
   };
 }
 
@@ -6080,6 +6612,9 @@ export const SetGeomRelationshipCriteriaRequest: MessageFns<SetGeomRelationshipC
     }
     if (message.optimizationOutOfToleranceWeight !== undefined) {
       writer.uint32(49).double(message.optimizationOutOfToleranceWeight);
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(58).fork()).join();
     }
     return writer;
   },
@@ -6139,6 +6674,14 @@ export const SetGeomRelationshipCriteriaRequest: MessageFns<SetGeomRelationshipC
           message.optimizationOutOfToleranceWeight = reader.double();
           continue;
         }
+        case 7: {
+          if (tag !== 58) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -6163,6 +6706,9 @@ export const SetGeomRelationshipCriteriaRequest: MessageFns<SetGeomRelationshipC
       : undefined;
     message.optimizationDeltaWeight = object.optimizationDeltaWeight ?? undefined;
     message.optimizationOutOfToleranceWeight = object.optimizationOutOfToleranceWeight ?? undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
+      : undefined;
     return message;
   },
 };
@@ -6216,7 +6762,7 @@ export const SetGeomRelationshipCriteriaResult: MessageFns<SetGeomRelationshipCr
 };
 
 function createBaseSetGeomRelationshipMeasuredGeometryRequest(): SetGeomRelationshipMeasuredGeometryRequest {
-  return { relationshipName: undefined, measuredGeometry: undefined };
+  return { relationshipName: undefined, measuredGeometry: undefined, relationshipItem: undefined };
 }
 
 export const SetGeomRelationshipMeasuredGeometryRequest: MessageFns<SetGeomRelationshipMeasuredGeometryRequest> = {
@@ -6226,6 +6772,9 @@ export const SetGeomRelationshipMeasuredGeometryRequest: MessageFns<SetGeomRelat
     }
     if (message.measuredGeometry !== undefined) {
       CollectionObjectName.encode(message.measuredGeometry, writer.uint32(18).fork()).join();
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(26).fork()).join();
     }
     return writer;
   },
@@ -6253,6 +6802,14 @@ export const SetGeomRelationshipMeasuredGeometryRequest: MessageFns<SetGeomRelat
           message.measuredGeometry = CollectionObjectName.decode(reader, reader.uint32());
           continue;
         }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -6274,6 +6831,9 @@ export const SetGeomRelationshipMeasuredGeometryRequest: MessageFns<SetGeomRelat
       : undefined;
     message.measuredGeometry = (object.measuredGeometry !== undefined && object.measuredGeometry !== null)
       ? CollectionObjectName.fromPartial(object.measuredGeometry)
+      : undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
       : undefined;
     return message;
   },
@@ -6454,7 +7014,12 @@ export const SetGeomRelationshipNominalAvgPointResult: MessageFns<SetGeomRelatio
 };
 
 function createBaseSetGeomRelationshipNominalGeometryRequest(): SetGeomRelationshipNominalGeometryRequest {
-  return { relationshipName: undefined, compareToNominal: undefined, nominalGeometry: undefined };
+  return {
+    relationshipName: undefined,
+    compareToNominal: undefined,
+    nominalGeometry: undefined,
+    relationshipItem: undefined,
+  };
 }
 
 export const SetGeomRelationshipNominalGeometryRequest: MessageFns<SetGeomRelationshipNominalGeometryRequest> = {
@@ -6467,6 +7032,9 @@ export const SetGeomRelationshipNominalGeometryRequest: MessageFns<SetGeomRelati
     }
     if (message.nominalGeometry !== undefined) {
       CollectionObjectName.encode(message.nominalGeometry, writer.uint32(26).fork()).join();
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(34).fork()).join();
     }
     return writer;
   },
@@ -6502,6 +7070,14 @@ export const SetGeomRelationshipNominalGeometryRequest: MessageFns<SetGeomRelati
           message.nominalGeometry = CollectionObjectName.decode(reader, reader.uint32());
           continue;
         }
+        case 4: {
+          if (tag !== 34) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -6524,6 +7100,9 @@ export const SetGeomRelationshipNominalGeometryRequest: MessageFns<SetGeomRelati
     message.compareToNominal = object.compareToNominal ?? undefined;
     message.nominalGeometry = (object.nominalGeometry !== undefined && object.nominalGeometry !== null)
       ? CollectionObjectName.fromPartial(object.nominalGeometry)
+      : undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
       : undefined;
     return message;
   },
@@ -6578,7 +7157,12 @@ export const SetGeomRelationshipNominalGeometryResult: MessageFns<SetGeomRelatio
 };
 
 function createBaseSetGeomRelationshipProjectionPlaneRequest(): SetGeomRelationshipProjectionPlaneRequest {
-  return { relationshipName: undefined, projectToPlane: undefined, projectionPlaneName: undefined };
+  return {
+    relationshipName: undefined,
+    projectToPlane: undefined,
+    projectionPlaneName: undefined,
+    relationshipItem: undefined,
+  };
 }
 
 export const SetGeomRelationshipProjectionPlaneRequest: MessageFns<SetGeomRelationshipProjectionPlaneRequest> = {
@@ -6591,6 +7175,9 @@ export const SetGeomRelationshipProjectionPlaneRequest: MessageFns<SetGeomRelati
     }
     if (message.projectionPlaneName !== undefined) {
       CollectionObjectName.encode(message.projectionPlaneName, writer.uint32(26).fork()).join();
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(34).fork()).join();
     }
     return writer;
   },
@@ -6626,6 +7213,14 @@ export const SetGeomRelationshipProjectionPlaneRequest: MessageFns<SetGeomRelati
           message.projectionPlaneName = CollectionObjectName.decode(reader, reader.uint32());
           continue;
         }
+        case 4: {
+          if (tag !== 34) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -6648,6 +7243,9 @@ export const SetGeomRelationshipProjectionPlaneRequest: MessageFns<SetGeomRelati
     message.projectToPlane = object.projectToPlane ?? undefined;
     message.projectionPlaneName = (object.projectionPlaneName !== undefined && object.projectionPlaneName !== null)
       ? CollectionObjectName.fromPartial(object.projectionPlaneName)
+      : undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
       : undefined;
     return message;
   },
@@ -6706,6 +7304,7 @@ function createBaseSetObjectToObjectDirectionRelationshipFitConstraintsRequest()
     relationshipName: undefined,
     angleBetweenVectorsFitConstraints: undefined,
     mutualPerpendicularLengthFitConstraints: undefined,
+    relationshipItem: undefined,
   };
 }
 
@@ -6725,6 +7324,9 @@ export const SetObjectToObjectDirectionRelationshipFitConstraintsRequest: Messag
     if (message.mutualPerpendicularLengthFitConstraints !== undefined) {
       FitConstraintScalarOptions.encode(message.mutualPerpendicularLengthFitConstraints, writer.uint32(26).fork())
         .join();
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(34).fork()).join();
     }
     return writer;
   },
@@ -6763,6 +7365,14 @@ export const SetObjectToObjectDirectionRelationshipFitConstraintsRequest: Messag
           message.mutualPerpendicularLengthFitConstraints = FitConstraintScalarOptions.decode(reader, reader.uint32());
           continue;
         }
+        case 4: {
+          if (tag !== 34) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -6793,6 +7403,9 @@ export const SetObjectToObjectDirectionRelationshipFitConstraintsRequest: Messag
           object.mutualPerpendicularLengthFitConstraints !== null)
         ? FitConstraintScalarOptions.fromPartial(object.mutualPerpendicularLengthFitConstraints)
         : undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
+      : undefined;
     return message;
   },
 };
@@ -6868,6 +7481,7 @@ function createBaseSetPipeRelationshipSegmentPropertiesRequest(): SetPipeRelatio
     pipe2OuterDiameter: undefined,
     pipe2CutBegin: undefined,
     pipe2CutEnd: undefined,
+    relationshipItem: undefined,
   };
 }
 
@@ -6902,6 +7516,9 @@ export const SetPipeRelationshipSegmentPropertiesRequest: MessageFns<SetPipeRela
     }
     if (message.pipe2CutEnd !== undefined) {
       writer.uint32(73).double(message.pipe2CutEnd);
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(82).fork()).join();
     }
     return writer;
   },
@@ -6985,6 +7602,14 @@ export const SetPipeRelationshipSegmentPropertiesRequest: MessageFns<SetPipeRela
           message.pipe2CutEnd = reader.double();
           continue;
         }
+        case 10: {
+          if (tag !== 82) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -7012,6 +7637,9 @@ export const SetPipeRelationshipSegmentPropertiesRequest: MessageFns<SetPipeRela
     message.pipe2OuterDiameter = object.pipe2OuterDiameter ?? undefined;
     message.pipe2CutBegin = object.pipe2CutBegin ?? undefined;
     message.pipe2CutEnd = object.pipe2CutEnd ?? undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
+      : undefined;
     return message;
   },
 };
@@ -7274,6 +7902,7 @@ function createBaseSetRelationshipAutoVectorsFitAvfRequest(): SetRelationshipAut
     createAutoVectorsAvf: undefined,
     useVectorGroupCustomPrefix: undefined,
     vectorGroupCustomPrefix: undefined,
+    relationshipItem: undefined,
   };
 }
 
@@ -7290,6 +7919,9 @@ export const SetRelationshipAutoVectorsFitAvfRequest: MessageFns<SetRelationship
     }
     if (message.vectorGroupCustomPrefix !== undefined) {
       writer.uint32(34).string(message.vectorGroupCustomPrefix);
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(42).fork()).join();
     }
     return writer;
   },
@@ -7333,6 +7965,14 @@ export const SetRelationshipAutoVectorsFitAvfRequest: MessageFns<SetRelationship
           message.vectorGroupCustomPrefix = reader.string();
           continue;
         }
+        case 5: {
+          if (tag !== 42) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -7353,6 +7993,9 @@ export const SetRelationshipAutoVectorsFitAvfRequest: MessageFns<SetRelationship
     message.createAutoVectorsAvf = object.createAutoVectorsAvf ?? undefined;
     message.useVectorGroupCustomPrefix = object.useVectorGroupCustomPrefix ?? undefined;
     message.vectorGroupCustomPrefix = object.vectorGroupCustomPrefix ?? undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
+      : undefined;
     return message;
   },
 };
@@ -7546,7 +8189,7 @@ export const SetRelationshipAutoVectorsGroupDefaultPrefixResult: MessageFns<
 };
 
 function createBaseSetRelationshipDesiredMeasCountRequest(): SetRelationshipDesiredMeasCountRequest {
-  return { relationshipName: undefined, desiredMeasurementCount: undefined };
+  return { relationshipName: undefined, desiredMeasurementCount: undefined, relationshipItem: undefined };
 }
 
 export const SetRelationshipDesiredMeasCountRequest: MessageFns<SetRelationshipDesiredMeasCountRequest> = {
@@ -7556,6 +8199,9 @@ export const SetRelationshipDesiredMeasCountRequest: MessageFns<SetRelationshipD
     }
     if (message.desiredMeasurementCount !== undefined) {
       writer.uint32(16).int32(message.desiredMeasurementCount);
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(26).fork()).join();
     }
     return writer;
   },
@@ -7583,6 +8229,14 @@ export const SetRelationshipDesiredMeasCountRequest: MessageFns<SetRelationshipD
           message.desiredMeasurementCount = reader.int32();
           continue;
         }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -7601,6 +8255,9 @@ export const SetRelationshipDesiredMeasCountRequest: MessageFns<SetRelationshipD
       ? CollectionObjectName.fromPartial(object.relationshipName)
       : undefined;
     message.desiredMeasurementCount = object.desiredMeasurementCount ?? undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
+      : undefined;
     return message;
   },
 };
@@ -7765,7 +8422,7 @@ export const SetRelationshipDormantStatusResult: MessageFns<SetRelationshipDorma
 };
 
 function createBaseSetRelationshipFitConstraintsScalarTypeRequest(): SetRelationshipFitConstraintsScalarTypeRequest {
-  return { relationshipName: undefined, fitConstraintOptions: undefined };
+  return { relationshipName: undefined, fitConstraintOptions: undefined, relationshipItem: undefined };
 }
 
 export const SetRelationshipFitConstraintsScalarTypeRequest: MessageFns<
@@ -7780,6 +8437,9 @@ export const SetRelationshipFitConstraintsScalarTypeRequest: MessageFns<
     }
     if (message.fitConstraintOptions !== undefined) {
       FitConstraintScalarOptions.encode(message.fitConstraintOptions, writer.uint32(18).fork()).join();
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(26).fork()).join();
     }
     return writer;
   },
@@ -7807,6 +8467,14 @@ export const SetRelationshipFitConstraintsScalarTypeRequest: MessageFns<
           message.fitConstraintOptions = FitConstraintScalarOptions.decode(reader, reader.uint32());
           continue;
         }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -7830,6 +8498,9 @@ export const SetRelationshipFitConstraintsScalarTypeRequest: MessageFns<
       : undefined;
     message.fitConstraintOptions = (object.fitConstraintOptions !== undefined && object.fitConstraintOptions !== null)
       ? FitConstraintScalarOptions.fromPartial(object.fitConstraintOptions)
+      : undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
       : undefined;
     return message;
   },
@@ -7892,7 +8563,7 @@ export const SetRelationshipFitConstraintsScalarTypeResult: MessageFns<SetRelati
   };
 
 function createBaseSetRelationshipOrientationFitConstraintsVectorTypeRequest(): SetRelationshipOrientationFitConstraintsVectorTypeRequest {
-  return { relationshipName: undefined, orientationVectorConstraint: undefined };
+  return { relationshipName: undefined, orientationVectorConstraint: undefined, relationshipItem: undefined };
 }
 
 export const SetRelationshipOrientationFitConstraintsVectorTypeRequest: MessageFns<
@@ -7907,6 +8578,9 @@ export const SetRelationshipOrientationFitConstraintsVectorTypeRequest: MessageF
     }
     if (message.orientationVectorConstraint !== undefined) {
       ToleranceVectorOptions.encode(message.orientationVectorConstraint, writer.uint32(18).fork()).join();
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(26).fork()).join();
     }
     return writer;
   },
@@ -7934,6 +8608,14 @@ export const SetRelationshipOrientationFitConstraintsVectorTypeRequest: MessageF
           message.orientationVectorConstraint = ToleranceVectorOptions.decode(reader, reader.uint32());
           continue;
         }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -7959,6 +8641,9 @@ export const SetRelationshipOrientationFitConstraintsVectorTypeRequest: MessageF
       (object.orientationVectorConstraint !== undefined && object.orientationVectorConstraint !== null)
         ? ToleranceVectorOptions.fromPartial(object.orientationVectorConstraint)
         : undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
+      : undefined;
     return message;
   },
 };
@@ -8135,7 +8820,7 @@ export const SetRelationshipOutlierRejectionScalarTypeResult: MessageFns<
 };
 
 function createBaseSetRelationshipPositionFitConstraintsVectorTypeRequest(): SetRelationshipPositionFitConstraintsVectorTypeRequest {
-  return { relationshipName: undefined, positionVectorConstraint: undefined };
+  return { relationshipName: undefined, positionVectorConstraint: undefined, relationshipItem: undefined };
 }
 
 export const SetRelationshipPositionFitConstraintsVectorTypeRequest: MessageFns<
@@ -8150,6 +8835,9 @@ export const SetRelationshipPositionFitConstraintsVectorTypeRequest: MessageFns<
     }
     if (message.positionVectorConstraint !== undefined) {
       ToleranceVectorOptions.encode(message.positionVectorConstraint, writer.uint32(18).fork()).join();
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(26).fork()).join();
     }
     return writer;
   },
@@ -8177,6 +8865,14 @@ export const SetRelationshipPositionFitConstraintsVectorTypeRequest: MessageFns<
           message.positionVectorConstraint = ToleranceVectorOptions.decode(reader, reader.uint32());
           continue;
         }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -8202,6 +8898,9 @@ export const SetRelationshipPositionFitConstraintsVectorTypeRequest: MessageFns<
       (object.positionVectorConstraint !== undefined && object.positionVectorConstraint !== null)
         ? ToleranceVectorOptions.fromPartial(object.positionVectorConstraint)
         : undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
+      : undefined;
     return message;
   },
 };
@@ -8264,7 +8963,7 @@ export const SetRelationshipPositionFitConstraintsVectorTypeResult: MessageFns<
 };
 
 function createBaseSetRelationshipProjectionOptionsRequest(): SetRelationshipProjectionOptionsRequest {
-  return { relationshipName: undefined, projectionOptions: undefined };
+  return { relationshipName: undefined, projectionOptions: undefined, relationshipItem: undefined };
 }
 
 export const SetRelationshipProjectionOptionsRequest: MessageFns<SetRelationshipProjectionOptionsRequest> = {
@@ -8274,6 +8973,9 @@ export const SetRelationshipProjectionOptionsRequest: MessageFns<SetRelationship
     }
     if (message.projectionOptions !== undefined) {
       ProjectionOptions.encode(message.projectionOptions, writer.uint32(18).fork()).join();
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(26).fork()).join();
     }
     return writer;
   },
@@ -8301,6 +9003,14 @@ export const SetRelationshipProjectionOptionsRequest: MessageFns<SetRelationship
           message.projectionOptions = ProjectionOptions.decode(reader, reader.uint32());
           continue;
         }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -8320,6 +9030,9 @@ export const SetRelationshipProjectionOptionsRequest: MessageFns<SetRelationship
       : undefined;
     message.projectionOptions = (object.projectionOptions !== undefined && object.projectionOptions !== null)
       ? ProjectionOptions.fromPartial(object.projectionOptions)
+      : undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
       : undefined;
     return message;
   },
@@ -8374,7 +9087,7 @@ export const SetRelationshipProjectionOptionsResult: MessageFns<SetRelationshipP
 };
 
 function createBaseSetRelationshipReportingFrameRequest(): SetRelationshipReportingFrameRequest {
-  return { relationshipName: undefined, reportingFrame: undefined };
+  return { relationshipName: undefined, reportingFrame: undefined, relationshipItem: undefined };
 }
 
 export const SetRelationshipReportingFrameRequest: MessageFns<SetRelationshipReportingFrameRequest> = {
@@ -8384,6 +9097,9 @@ export const SetRelationshipReportingFrameRequest: MessageFns<SetRelationshipRep
     }
     if (message.reportingFrame !== undefined) {
       CollectionObjectName.encode(message.reportingFrame, writer.uint32(18).fork()).join();
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(26).fork()).join();
     }
     return writer;
   },
@@ -8411,6 +9127,14 @@ export const SetRelationshipReportingFrameRequest: MessageFns<SetRelationshipRep
           message.reportingFrame = CollectionObjectName.decode(reader, reader.uint32());
           continue;
         }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -8430,6 +9154,9 @@ export const SetRelationshipReportingFrameRequest: MessageFns<SetRelationshipRep
       : undefined;
     message.reportingFrame = (object.reportingFrame !== undefined && object.reportingFrame !== null)
       ? CollectionObjectName.fromPartial(object.reportingFrame)
+      : undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
       : undefined;
     return message;
   },
@@ -8616,6 +9343,7 @@ function createBaseSetRelationshipSubSamplingOptionsRequest(): SetRelationshipSu
     iValue: undefined,
     useNoMoreThanNPoints: undefined,
     nValue: undefined,
+    relationshipItem: undefined,
   };
 }
 
@@ -8635,6 +9363,9 @@ export const SetRelationshipSubSamplingOptionsRequest: MessageFns<SetRelationshi
     }
     if (message.nValue !== undefined) {
       writer.uint32(40).int32(message.nValue);
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(50).fork()).join();
     }
     return writer;
   },
@@ -8686,6 +9417,14 @@ export const SetRelationshipSubSamplingOptionsRequest: MessageFns<SetRelationshi
           message.nValue = reader.int32();
           continue;
         }
+        case 6: {
+          if (tag !== 50) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -8707,6 +9446,9 @@ export const SetRelationshipSubSamplingOptionsRequest: MessageFns<SetRelationshi
     message.iValue = object.iValue ?? undefined;
     message.useNoMoreThanNPoints = object.useNoMoreThanNPoints ?? undefined;
     message.nValue = object.nValue ?? undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
+      : undefined;
     return message;
   },
 };
@@ -8760,7 +9502,7 @@ export const SetRelationshipSubSamplingOptionsResult: MessageFns<SetRelationship
 };
 
 function createBaseSetRelationshipToleranceScalarTypeRequest(): SetRelationshipToleranceScalarTypeRequest {
-  return { relationshipName: undefined, toleranceOptions: undefined };
+  return { relationshipName: undefined, toleranceOptions: undefined, relationshipItem: undefined };
 }
 
 export const SetRelationshipToleranceScalarTypeRequest: MessageFns<SetRelationshipToleranceScalarTypeRequest> = {
@@ -8770,6 +9512,9 @@ export const SetRelationshipToleranceScalarTypeRequest: MessageFns<SetRelationsh
     }
     if (message.toleranceOptions !== undefined) {
       ToleranceScalarOptions.encode(message.toleranceOptions, writer.uint32(18).fork()).join();
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(26).fork()).join();
     }
     return writer;
   },
@@ -8797,6 +9542,14 @@ export const SetRelationshipToleranceScalarTypeRequest: MessageFns<SetRelationsh
           message.toleranceOptions = ToleranceScalarOptions.decode(reader, reader.uint32());
           continue;
         }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -8818,6 +9571,9 @@ export const SetRelationshipToleranceScalarTypeRequest: MessageFns<SetRelationsh
       : undefined;
     message.toleranceOptions = (object.toleranceOptions !== undefined && object.toleranceOptions !== null)
       ? ToleranceScalarOptions.fromPartial(object.toleranceOptions)
+      : undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
       : undefined;
     return message;
   },
@@ -8872,7 +9628,7 @@ export const SetRelationshipToleranceScalarTypeResult: MessageFns<SetRelationshi
 };
 
 function createBaseSetRelationshipToleranceVectorTypeRequest(): SetRelationshipToleranceVectorTypeRequest {
-  return { relationshipName: undefined, vectorTolerance: undefined };
+  return { relationshipName: undefined, vectorTolerance: undefined, relationshipItem: undefined };
 }
 
 export const SetRelationshipToleranceVectorTypeRequest: MessageFns<SetRelationshipToleranceVectorTypeRequest> = {
@@ -8882,6 +9638,9 @@ export const SetRelationshipToleranceVectorTypeRequest: MessageFns<SetRelationsh
     }
     if (message.vectorTolerance !== undefined) {
       ToleranceVectorOptions.encode(message.vectorTolerance, writer.uint32(18).fork()).join();
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(26).fork()).join();
     }
     return writer;
   },
@@ -8909,6 +9668,14 @@ export const SetRelationshipToleranceVectorTypeRequest: MessageFns<SetRelationsh
           message.vectorTolerance = ToleranceVectorOptions.decode(reader, reader.uint32());
           continue;
         }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -8930,6 +9697,9 @@ export const SetRelationshipToleranceVectorTypeRequest: MessageFns<SetRelationsh
       : undefined;
     message.vectorTolerance = (object.vectorTolerance !== undefined && object.vectorTolerance !== null)
       ? ToleranceVectorOptions.fromPartial(object.vectorTolerance)
+      : undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
       : undefined;
     return message;
   },
@@ -8993,6 +9763,7 @@ function createBaseSetRelationshipVoxelCloudDisplayRequest(): SetRelationshipVox
     surfaceAnalysisMode: undefined,
     colorizationOptions: undefined,
     showColorBarInView: undefined,
+    relationshipItem: undefined,
   };
 }
 
@@ -9021,6 +9792,9 @@ export const SetRelationshipVoxelCloudDisplayRequest: MessageFns<SetRelationship
     }
     if (message.showColorBarInView !== undefined) {
       writer.uint32(64).bool(message.showColorBarInView);
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(74).fork()).join();
     }
     return writer;
   },
@@ -9096,6 +9870,14 @@ export const SetRelationshipVoxelCloudDisplayRequest: MessageFns<SetRelationship
           message.showColorBarInView = reader.bool();
           continue;
         }
+        case 9: {
+          if (tag !== 74) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -9122,6 +9904,9 @@ export const SetRelationshipVoxelCloudDisplayRequest: MessageFns<SetRelationship
       ? ColorizationOptions.fromPartial(object.colorizationOptions)
       : undefined;
     message.showColorBarInView = object.showColorBarInView ?? undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
+      : undefined;
     return message;
   },
 };
@@ -9175,7 +9960,7 @@ export const SetRelationshipVoxelCloudDisplayResult: MessageFns<SetRelationshipV
 };
 
 function createBaseSetRelationshipWeightingRequest(): SetRelationshipWeightingRequest {
-  return { relationshipName: undefined, weight: undefined };
+  return { relationshipName: undefined, weight: undefined, relationshipItem: undefined };
 }
 
 export const SetRelationshipWeightingRequest: MessageFns<SetRelationshipWeightingRequest> = {
@@ -9185,6 +9970,9 @@ export const SetRelationshipWeightingRequest: MessageFns<SetRelationshipWeightin
     }
     if (message.weight !== undefined) {
       writer.uint32(17).double(message.weight);
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(26).fork()).join();
     }
     return writer;
   },
@@ -9212,6 +10000,14 @@ export const SetRelationshipWeightingRequest: MessageFns<SetRelationshipWeightin
           message.weight = reader.double();
           continue;
         }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -9230,6 +10026,9 @@ export const SetRelationshipWeightingRequest: MessageFns<SetRelationshipWeightin
       ? CollectionObjectName.fromPartial(object.relationshipName)
       : undefined;
     message.weight = object.weight ?? undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
+      : undefined;
     return message;
   },
 };

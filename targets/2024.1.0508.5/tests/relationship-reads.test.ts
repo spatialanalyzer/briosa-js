@@ -293,6 +293,58 @@ void test('the opt-in reader rejects invalid UTF-8 in a point name', async () =>
   }
 });
 
+void test('split relationship results keep list order, repeats and the last scalar', async () => {
+  const { client, transport } = await startedClient();
+  try {
+    const { execution } = reply(true);
+    const first = GetRelationshipAssociatedDataResult.encode({
+      associatedData: {
+        relationshipType: 'Original',
+        individualPoints: points.slice(0, 2),
+      },
+    }).finish();
+    const last = GetRelationshipAssociatedDataResult.encode({
+      associatedData: { relationshipType: 'Plane', individualPoints: [point] },
+      execution,
+    }).finish();
+    transport.respond = ({ responseCodec }) =>
+      responseCodec.decode(Buffer.concat([first, last]));
+    const result = await getRelationshipAssociatedDataWithOutputs(
+      client,
+      optedInput,
+    );
+    assert.equal(result.relationshipType, 'Plane');
+    assert.deepEqual(result.individualPoints, points);
+    assert.equal(result.objects, undefined);
+    assert.equal(transport.operations.length, 1);
+  } finally {
+    await client.stop();
+  }
+});
+
+void test('a truncated string cannot continue in another occurrence of the message', async () => {
+  const { client, transport } = await startedClient();
+  try {
+    // Concatenating the fragments without first checking their boundaries
+    // would turn the truncated string into "ABC".
+    const fragments = Uint8Array.of(0x0a, 3, 0x0a, 3, 65, 0x0a, 2, 66, 67);
+    const { execution } = reply(true);
+    const rest = GetRelationshipAssociatedDataResult.encode({
+      associatedData: { individualPoints: points },
+      execution,
+    }).finish();
+    transport.respond = ({ responseCodec }) =>
+      responseCodec.decode(Buffer.concat([fragments, rest]));
+    await assert.rejects(
+      getRelationshipAssociatedDataWithOutputs(client, optedInput),
+      BriosaProtocolError,
+    );
+    assert.equal(transport.operations.length, 1);
+  } finally {
+    await client.stop();
+  }
+});
+
 void test('the opt-in reader preserves a leading byte order mark in a name', async () => {
   const { client, transport } = await startedClient();
   try {

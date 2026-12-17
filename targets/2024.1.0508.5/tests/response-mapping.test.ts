@@ -173,13 +173,6 @@ async function fullyPopulatedResponse(
     rpc === 'GetRelationshipAssociatedData' &&
     (operation.request as { allowPartialResults?: boolean })
       .allowPartialResults === true;
-  if (!optedIn) {
-    assert.equal(
-      codec,
-      responseCodec,
-      `${service}/${rpc} answers with its generated result message`,
-    );
-  }
   const value = valueOf(
     resultType(service, rpc),
     'wire',
@@ -201,16 +194,97 @@ async function fullyPopulatedResponse(
       state: OutputRetrievalState.OUTPUT_RETRIEVAL_STATE_RETRIEVED,
     }));
   }
+  // Return a concrete object type. A selector wildcard is not a frame or a pipe.
+  let hasName = false;
+  for (const member of Object.values(value)) {
+    if (
+      typeof member === 'object' &&
+      member !== null &&
+      ('objectType' in member || 'itemType' in member)
+    ) {
+      if ('objectType' in member) member.objectType = 17;
+      hasName = true;
+    }
+  }
+  if (hasName) {
+    execution.outputRetrievals = Object.keys(value)
+      .filter((key) => key !== 'execution')
+      .map((key) => ({
+        fieldName: snakeCase(key).replace(/pipe([12])_/u, 'pipe_$1_'),
+        state: OutputRetrievalState.OUTPUT_RETRIEVAL_STATE_RETRIEVED,
+      }));
+  }
+  if (rpc === 'GetCurrentTrappingStatus') {
+    execution.outputRetrievals = [
+      'status.active',
+      'status.focused_item',
+      'status.instrument',
+    ].map((fieldName) => ({
+      fieldName,
+      state: OutputRetrievalState.OUTPUT_RETRIEVAL_STATE_RETRIEVED,
+    }));
+  }
+  // The server answers in the encoding of the request, never in both.
+  if (rpc === 'ConstructTcpFixture') {
+    delete value.resultingTcpFixture;
+    execution.outputRetrievals = [
+      {
+        fieldName: 'resulting_tcp_fixture_item',
+        state: OutputRetrievalState.OUTPUT_RETRIEVAL_STATE_RETRIEVED,
+      },
+    ];
+  }
   value.execution = execution;
   // Decode the encoded message, exactly as the transport would.
   const message = codec.fromPartial(value);
   const bytes = codec.encode(message).finish();
   const result = responseCodec.decode(bytes);
-  if (optedIn) {
-    // This reader preserves a leading U+FEFF. On this ordinary fixture both
-    // codecs must agree on every field and the exact bytes on the wire.
+  if (optedIn || hasName || rpc === 'GetCurrentTrappingStatus') {
+    // Same generated message and encoder, with a reader that retains U+FEFF.
     assert.deepEqual(responseCodec.encode(message).finish(), bytes);
     assert.deepEqual(result, codec.decode(bytes));
+    // Appending an empty occurrence of a singular message cannot erase
+    // its earlier fields. Let the generated encoder supply the wire tags.
+    const emptyMessages = Object.fromEntries(
+      Object.entries(value)
+        .filter(
+          ([, part]) =>
+            typeof part === 'object' && part !== null && !Array.isArray(part),
+        )
+        .map(([field]) => [field, {}]),
+    );
+    const trailing = codec.encode(codec.fromPartial(emptyMessages)).finish();
+    assert.deepEqual(
+      responseCodec.decode(Buffer.concat([bytes, trailing])),
+      result,
+      rpc,
+    );
+    const named = codec.fromPartial(value) as Record<string, unknown>;
+    const members =
+      rpc === 'GetCurrentTrappingStatus'
+        ? [(named.status as { focusedItem: unknown }).focusedItem]
+        : Object.values(named);
+    for (const member of members) {
+      if (
+        typeof member !== 'object' ||
+        member === null ||
+        !('collectionName' in member)
+      )
+        continue;
+      member.collectionName = '\ufeffReference';
+      if ('objectName' in member) member.objectName = '\ufeffObject';
+      if ('itemName' in member) member.itemName = '\ufeffItem';
+    }
+    const original = codec.encode(named).finish();
+    assert.deepEqual(responseCodec.encode(named).finish(), original, rpc);
+    const decoded = responseCodec.decode(original);
+    assert.deepEqual(codec.encode(decoded).finish(), original, rpc);
+  } else {
+    assert.equal(
+      codec,
+      responseCodec,
+      service + '/' + rpc + ' answers with its generated result message',
+    );
   }
   return result;
 }

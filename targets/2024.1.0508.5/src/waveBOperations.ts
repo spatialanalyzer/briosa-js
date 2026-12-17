@@ -1,5 +1,4 @@
 // Drafted mechanically from the approved Briosa documentation contract.
-import { BinaryReader } from '@bufbuild/protobuf/wire';
 import { invokeClientOperation, type BriosaClient } from './client.js';
 import { BriosaProtocolError, mapMpExecution } from './errors.js';
 import type { BriosaCallOptions, OutputRetrievalDetails } from './models.js';
@@ -7,12 +6,16 @@ import {
   getOperationValueSchema,
   listWrapperOperationValue,
   mapOperationResponse,
+  nameResultCodec,
+  nonblank,
   operationScalarSchemas,
   repeatedOperationValue,
   requireOperationInput,
   resolveOperationDefault,
   toWireOperationValue,
 } from './operationProtocol.js';
+import { toWireItemReference, toWireItemReferences } from './itemReferences.js';
+import { fromWireTcpFixtureResult } from './tcpFixtureReferences.js';
 import type * as Values from './waveBOperationValues.js';
 import type * as BaseValues from './operationValues.js';
 import * as CloudAndMeshOperationsProtocol from './generated/protocol/briosa/cloud_and_mesh_operations.js';
@@ -1725,7 +1728,7 @@ export interface AddNewInstrumentInput {
 }
 
 export interface AddNominalPointToTcpFixtureInput {
-  readonly tcpFixture: CollectionObjectName;
+  readonly tcpFixture: CollectionItemName;
   readonly nominalPointName: string;
   readonly nominalPointLocation: Vector;
   readonly varXx?: number;
@@ -1832,7 +1835,7 @@ export interface BuildTargetInput {
 }
 
 export interface CalculateTcpFixtureUncertaintiesInput {
-  readonly tcpFixture: CollectionObjectName;
+  readonly tcpFixture: CollectionItemName;
   readonly tcpMeasurements: readonly PointName[];
   readonly tcpInWorking: Transform;
 }
@@ -1893,7 +1896,7 @@ export interface ConstructMirrorFromTwoPointsInput {
 }
 
 export interface ConstructTcpFixtureInput {
-  readonly requestedTcpFixture: CollectionObjectName;
+  readonly requestedTcpFixture: CollectionItemName;
   readonly pointMatchThreshold?: number;
   readonly replaceExistingTcpFixture?: boolean;
 }
@@ -2058,7 +2061,7 @@ export interface GetInstrumentsWithObservationsOnTargetInput {
 }
 
 export interface GetLastSolvedTcpFixtureUncertaintyCovarianceMatrixInput {
-  readonly tcpFixture: CollectionObjectName;
+  readonly tcpFixture: CollectionItemName;
 }
 
 export interface GetNumberOfObservationsOnTargetInput {
@@ -2158,7 +2161,7 @@ export interface LocateInstrumentBestFitGroupToGroupInput {
 
 export interface LocateInstrumentBestFitNominalGeometryInput {
   readonly instrument: CollectionInstrumentId;
-  readonly geometryRelationships: Iterable<CollectionObjectName>;
+  readonly geometryRelationships: Iterable<CollectionItemName>;
   readonly showInterface?: boolean;
   readonly rmsTolerance?: number;
   readonly maximumAbsoluteTolerance?: number;
@@ -3005,29 +3008,29 @@ export interface EditGeometryRelationshipPointListInput {
 }
 
 export interface AddCalibrationApplianceNodeInput {
-  readonly calibrationApplianceNodeToAdd: CollectionObjectName;
+  readonly calibrationApplianceNodeToAdd: CollectionItemName;
 }
 
 export interface ClearCalibrationApplianceNodeTrapManagerRequestsInput {
-  readonly calibrationApplianceNode: CollectionObjectName;
+  readonly calibrationApplianceNode: CollectionItemName;
 }
 
 export interface ConnectDisconnectCalibrationApplianceNodeInput {
-  readonly calibrationApplianceNode: CollectionObjectName;
+  readonly calibrationApplianceNode: CollectionItemName;
   readonly connect?: boolean;
 }
 
 export interface DeleteCalibrationApplianceNodeInput {
-  readonly calibrationApplianceNodeToDelete: CollectionObjectName;
+  readonly calibrationApplianceNodeToDelete: CollectionItemName;
 }
 
 export interface EnableDisableCalibrationApplianceNodeInstrumentAutoPointInput {
-  readonly calibrationApplianceNode: CollectionObjectName;
+  readonly calibrationApplianceNode: CollectionItemName;
   readonly enableInstrumentAutoPoint?: boolean;
 }
 
 export interface EnableDisableCalibrationApplianceNodeTrapManagerInput {
-  readonly calibrationApplianceNode: CollectionObjectName;
+  readonly calibrationApplianceNode: CollectionItemName;
   readonly enable?: boolean;
 }
 
@@ -3037,88 +3040,88 @@ export interface GetCalibrationApplianceNodeDataInput {
 }
 
 export interface GetCalibrationApplianceNodeIntegerValueInput {
-  readonly calibrationApplianceNode: CollectionObjectName;
+  readonly calibrationApplianceNode: CollectionItemName;
   readonly indexOffset?: number;
 }
 
 export interface GetCalibrationApplianceNodeRealValueInput {
-  readonly calibrationApplianceNode: CollectionObjectName;
+  readonly calibrationApplianceNode: CollectionItemName;
   readonly indexOffset?: number;
 }
 
 export interface GetCalibrationApplianceNodeStatusInput {
-  readonly calibrationApplianceNode: CollectionObjectName;
+  readonly calibrationApplianceNode: CollectionItemName;
 }
 
 export interface SetCalibrationApplianceNodeCalibrationApplianceIpAddressInput {
-  readonly calibrationApplianceNode: CollectionObjectName;
+  readonly calibrationApplianceNode: CollectionItemName;
   readonly calibrationApplianceIpAddress?: string;
 }
 
 export interface SetCalibrationApplianceNodeDisplayRobotInput {
-  readonly calibrationApplianceNode: CollectionObjectName;
+  readonly calibrationApplianceNode: CollectionItemName;
   readonly machineId: CollectionMachineId;
 }
 
 export interface SetCalibrationApplianceNodeInstrumentInput {
-  readonly calibrationApplianceNode: CollectionObjectName;
+  readonly calibrationApplianceNode: CollectionItemName;
   readonly instrument: CollectionInstrumentId;
 }
 
 export interface SetCalibrationApplianceNodeInstrumentDwellTimeInput {
-  readonly calibrationApplianceNode: CollectionObjectName;
+  readonly calibrationApplianceNode: CollectionItemName;
   /** Time in seconds. */
   readonly measurementDwellTime?: number;
 }
 
 export interface SetCalibrationApplianceNodeIntegerValueInput {
-  readonly calibrationApplianceNode: CollectionObjectName;
+  readonly calibrationApplianceNode: CollectionItemName;
   readonly indexOffset?: number;
   readonly integerValue?: number;
 }
 
 export interface SetCalibrationApplianceNodeMeasurementFrameInput {
-  readonly calibrationApplianceNode: CollectionObjectName;
+  readonly calibrationApplianceNode: CollectionItemName;
   readonly measurementReferenceFrame: CollectionObjectName;
 }
 
 export interface SetCalibrationApplianceNodeMeasurementOffsetTransformInput {
-  readonly calibrationApplianceNode: CollectionObjectName;
+  readonly calibrationApplianceNode: CollectionItemName;
   readonly measurementOffsetTransform: Transform;
 }
 
 export interface SetCalibrationApplianceNodeMeasurementPointGroupInput {
-  readonly calibrationApplianceNode: CollectionObjectName;
+  readonly calibrationApplianceNode: CollectionItemName;
   readonly pointGroupName: CollectionObjectName;
 }
 
 export interface SetCalibrationApplianceNodeMeasurementProfileInput {
-  readonly calibrationApplianceNode: CollectionObjectName;
+  readonly calibrationApplianceNode: CollectionItemName;
   readonly measurementProfile?: string;
 }
 
 export interface SetCalibrationApplianceNodeMeasurementTargetInput {
-  readonly calibrationApplianceNode: CollectionObjectName;
+  readonly calibrationApplianceNode: CollectionItemName;
   readonly measurementTarget?: string;
 }
 
 export interface SetCalibrationApplianceNodeRealValueInput {
-  readonly calibrationApplianceNode: CollectionObjectName;
+  readonly calibrationApplianceNode: CollectionItemName;
   readonly indexOffset?: number;
   readonly realValue?: number;
 }
 
 export interface SetCalibrationApplianceNodeTrappingNodeIdInput {
-  readonly calibrationApplianceNode: CollectionObjectName;
+  readonly calibrationApplianceNode: CollectionItemName;
   readonly trappingNodeId?: number;
 }
 
 export interface SkipCalibrationApplianceNodeMeasurementInput {
-  readonly calibrationApplianceNode: CollectionObjectName;
+  readonly calibrationApplianceNode: CollectionItemName;
 }
 
 export interface UpdateCalibrationApplianceNodeDisplayRobotJointsInput {
-  readonly calibrationApplianceNode: CollectionObjectName;
+  readonly calibrationApplianceNode: CollectionItemName;
   readonly enableDisplayRobotJointUpdates?: boolean;
 }
 
@@ -5606,7 +5609,10 @@ export async function getPointToPointRelationshipStatistics(
     'GetPointToPointRelationshipStatistics',
     request,
     RelationshipOperationsProtocol.GetPointToPointRelationshipStatisticsRequest,
-    RelationshipOperationsProtocol.GetPointToPointRelationshipStatisticsResult,
+    nameResultCodec(
+      RelationshipOperationsProtocol.GetPointToPointRelationshipStatisticsResult,
+      { 5: {} },
+    ),
     options,
   );
   return mapOperationResponse(response as Readonly<Record<string, unknown>>, [
@@ -5735,25 +5741,13 @@ export async function getRelationshipAssociatedDataWithOutputs(
   };
 }
 
-// A leading U+FEFF is part of a protobuf string, not a file signature.
-// Keep it in opted-in replies so the blank-name check sees the server's value.
 const relationshipReadResult =
   RelationshipOperationsProtocol.GetRelationshipAssociatedDataResult;
-const optedInRelationshipResult = {
-  encode: (
-    message: RelationshipOperationsProtocol.GetRelationshipAssociatedDataResult,
-  ) => relationshipReadResult.encode(message),
-  decode(bytes: Uint8Array) {
-    const decoder = new TextDecoder('utf-8', { ignoreBOM: true, fatal: true });
-    try {
-      return relationshipReadResult.decode(
-        new BinaryReader(bytes, (value) => decoder.decode(value)),
-      );
-    } catch {
-      throw new BriosaProtocolError('relationship-outputs-invalid');
-    }
-  },
-};
+const optedInRelationshipResult = nameResultCodec(
+  relationshipReadResult,
+  { 1: {} },
+  'relationship-outputs-invalid',
+);
 
 const relationshipOutputNames = [
   'relationship_type',
@@ -5816,9 +5810,6 @@ async function readRelationshipAssociatedData(
   const refused = (row: OutputRetrievalDetails) =>
     row.state === 'failed' &&
     row.diagnosticCode === 'sdk-output-getter-refused';
-  // Match the server's Unicode White_Space test. JavaScript trim() differs
-  // for the next-line character and byte order mark.
-  const nonblank = (value: string) => /\P{White_Space}/u.test(value);
   if (
     allowPartialResults === true &&
     mpResultCode === 2 &&
@@ -15712,7 +15703,9 @@ async function makeCollectionObjectNameRuntimeSelectOperation(
     'MakeCollectionObjectNameRuntimeSelect',
     request,
     ConstructionOperationsProtocol.MakeCollectionObjectNameRuntimeSelectRequest,
-    ConstructionOperationsProtocol.MakeCollectionObjectNameRuntimeSelectResult,
+    nameResultCodec(
+      ConstructionOperationsProtocol.MakeCollectionObjectNameRuntimeSelectResult,
+    ),
     callOptions,
   );
   return mapOperationResponse(response as Readonly<Record<string, unknown>>, [
@@ -16753,7 +16746,9 @@ async function makeCollectionObjectNameEnsureUniqueOperation(
     'MakeCollectionObjectNameEnsureUnique',
     request,
     ConstructionOperationsProtocol.MakeCollectionObjectNameEnsureUniqueRequest,
-    ConstructionOperationsProtocol.MakeCollectionObjectNameEnsureUniqueResult,
+    nameResultCodec(
+      ConstructionOperationsProtocol.MakeCollectionObjectNameEnsureUniqueResult,
+    ),
     callOptions,
   );
   return mapOperationResponse(response as Readonly<Record<string, unknown>>, [
@@ -18346,7 +18341,7 @@ async function getFeatureCheckReportingFrameOperation(
     'GetFeatureCheckReportingFrame',
     request,
     GdtOperationsProtocol.GetFeatureCheckReportingFrameRequest,
-    GdtOperationsProtocol.GetFeatureCheckReportingFrameResult,
+    nameResultCodec(GdtOperationsProtocol.GetFeatureCheckReportingFrameResult),
     callOptions,
   );
   return mapOperationResponse(response as Readonly<Record<string, unknown>>, [
@@ -19577,7 +19572,7 @@ export interface InstrumentOperations {
   constructTcpFixture(
     input: ConstructTcpFixtureInput,
     callOptions?: BriosaCallOptions,
-  ): Promise<CollectionObjectName>;
+  ): Promise<CollectionItemName>;
   createNewDynamicReference(
     input: CreateNewDynamicReferenceInput,
     callOptions?: BriosaCallOptions,
@@ -20157,10 +20152,7 @@ async function addNominalPointToTcpFixtureOperation(
   const request =
     InstrumentOperationsProtocol.AddNominalPointToTcpFixtureRequest.fromPartial(
       {
-        tcpFixture: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.tcpFixture, 'tcpFixture'),
-        ),
+        tcpFixtureItem: toWireItemReference(input.tcpFixture, 'tcpFixture'),
         nominalPointName: toWireOperationValue(
           operationScalarSchemas.string,
           resolveOperationDefault(
@@ -20840,10 +20832,7 @@ async function calculateTcpFixtureUncertaintiesOperation(
   const request =
     InstrumentOperationsProtocol.CalculateTcpFixtureUncertaintiesRequest.fromPartial(
       {
-        tcpFixture: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.tcpFixture, 'tcpFixture'),
-        ),
+        tcpFixtureItem: toWireItemReference(input.tcpFixture, 'tcpFixture'),
         tcpInWorking: toWireOperationValue(
           getOperationValueSchema('transform'),
           requireOperationInput(input.tcpInWorking, 'tcpInWorking'),
@@ -21241,7 +21230,9 @@ async function constructMirrorFromTwoPointsOperation(
     'ConstructMirrorFromTwoPoints',
     request,
     InstrumentOperationsProtocol.ConstructMirrorFromTwoPointsRequest,
-    InstrumentOperationsProtocol.ConstructMirrorFromTwoPointsResult,
+    nameResultCodec(
+      InstrumentOperationsProtocol.ConstructMirrorFromTwoPointsResult,
+    ),
     callOptions,
   );
   return mapOperationResponse(response as Readonly<Record<string, unknown>>, [
@@ -21283,14 +21274,14 @@ async function constructTcpFixtureOperation(
   briosa: BriosaClient,
   input: ConstructTcpFixtureInput,
   callOptions: BriosaCallOptions = {},
-): Promise<CollectionObjectName> {
+): Promise<CollectionItemName> {
   if (typeof input !== 'object' || input === null)
     throw new TypeError('input is required.');
   const request =
     InstrumentOperationsProtocol.ConstructTcpFixtureRequest.fromPartial({
-      requestedTcpFixture: toWireOperationValue(
-        getOperationValueSchema('collectionObjectName'),
-        requireOperationInput(input.requestedTcpFixture, 'requestedTcpFixture'),
+      requestedTcpFixtureItem: toWireItemReference(
+        input.requestedTcpFixture,
+        'requestedTcpFixture',
       ),
       pointMatchThreshold: toWireOperationValue(
         operationScalarSchemas.number,
@@ -21315,12 +21306,13 @@ async function constructTcpFixtureOperation(
     'ConstructTcpFixture',
     request,
     InstrumentOperationsProtocol.ConstructTcpFixtureRequest,
-    InstrumentOperationsProtocol.ConstructTcpFixtureResult,
+    nameResultCodec(InstrumentOperationsProtocol.ConstructTcpFixtureResult, {
+      1: {},
+      2: {},
+    }),
     callOptions,
   );
-  return mapOperationResponse(response as Readonly<Record<string, unknown>>, [
-    ['resultingTcpFixture', getOperationValueSchema('collectionObjectName')],
-  ]) as CollectionObjectName;
+  return fromWireTcpFixtureResult(response);
 }
 async function createNewDynamicReferenceOperation(
   briosa: BriosaClient,
@@ -22068,7 +22060,10 @@ async function getCurrentTrappingStatusOperation(
     'GetCurrentTrappingStatus',
     request,
     InstrumentOperationsProtocol.GetCurrentTrappingStatusRequest,
-    InstrumentOperationsProtocol.GetCurrentTrappingStatusResult,
+    nameResultCodec(
+      InstrumentOperationsProtocol.GetCurrentTrappingStatusResult,
+      { 1: { 2: {}, 3: {} } },
+    ),
     callOptions,
   );
   return mapOperationResponse(response as Readonly<Record<string, unknown>>, [
@@ -22458,10 +22453,7 @@ async function getLastSolvedTcpFixtureUncertaintyCovarianceMatrixOperation(
   const request =
     InstrumentOperationsProtocol.GetLastSolvedTcpFixtureUncertaintyCovarianceMatrixRequest.fromPartial(
       {
-        tcpFixture: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.tcpFixture, 'tcpFixture'),
-        ),
+        tcpFixtureItem: toWireItemReference(input.tcpFixture, 'tcpFixture'),
       } as never,
     );
   const response = await invokeClientOperation(
@@ -23147,14 +23139,9 @@ async function locateInstrumentBestFitNominalGeometryOperation(
           getOperationValueSchema('collectionInstrumentId'),
           requireOperationInput(input.instrument, 'instrument'),
         ),
-        geometryRelationships: toWireOperationValue(
-          repeatedOperationValue(
-            getOperationValueSchema('collectionObjectName'),
-          ),
-          requireOperationInput(
-            input.geometryRelationships,
-            'geometryRelationships',
-          ),
+        geometryRelationshipItems: toWireItemReferences(
+          input.geometryRelationships,
+          'geometryRelationships',
         ),
         showInterface: toWireOperationValue(
           operationScalarSchemas.boolean,
@@ -27093,12 +27080,9 @@ async function addCalibrationApplianceNodeOperation(
   const request =
     RobotCalibrationApplianceNodeOperationsProtocol.AddCalibrationApplianceNodeRequest.fromPartial(
       {
-        calibrationApplianceNodeToAdd: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(
-            input.calibrationApplianceNodeToAdd,
-            'calibrationApplianceNodeToAdd',
-          ),
+        calibrationApplianceNodeToAddItem: toWireItemReference(
+          input.calibrationApplianceNodeToAdd,
+          'calibrationApplianceNodeToAdd',
         ),
       } as never,
     );
@@ -27126,12 +27110,9 @@ async function clearCalibrationApplianceNodeTrapManagerRequestsOperation(
   const request =
     RobotCalibrationApplianceNodeOperationsProtocol.ClearCalibrationApplianceNodeTrapManagerRequestsRequest.fromPartial(
       {
-        calibrationApplianceNode: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(
-            input.calibrationApplianceNode,
-            'calibrationApplianceNode',
-          ),
+        calibrationApplianceNodeItem: toWireItemReference(
+          input.calibrationApplianceNode,
+          'calibrationApplianceNode',
         ),
       } as never,
     );
@@ -27159,12 +27140,9 @@ async function connectDisconnectCalibrationApplianceNodeOperation(
   const request =
     RobotCalibrationApplianceNodeOperationsProtocol.ConnectDisconnectCalibrationApplianceNodeRequest.fromPartial(
       {
-        calibrationApplianceNode: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(
-            input.calibrationApplianceNode,
-            'calibrationApplianceNode',
-          ),
+        calibrationApplianceNodeItem: toWireItemReference(
+          input.calibrationApplianceNode,
+          'calibrationApplianceNode',
         ),
         connect: toWireOperationValue(
           operationScalarSchemas.boolean,
@@ -27196,12 +27174,9 @@ async function deleteCalibrationApplianceNodeOperation(
   const request =
     RobotCalibrationApplianceNodeOperationsProtocol.DeleteCalibrationApplianceNodeRequest.fromPartial(
       {
-        calibrationApplianceNodeToDelete: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(
-            input.calibrationApplianceNodeToDelete,
-            'calibrationApplianceNodeToDelete',
-          ),
+        calibrationApplianceNodeToDeleteItem: toWireItemReference(
+          input.calibrationApplianceNodeToDelete,
+          'calibrationApplianceNodeToDelete',
         ),
       } as never,
     );
@@ -27229,12 +27204,9 @@ async function enableDisableCalibrationApplianceNodeInstrumentAutoPointOperation
   const request =
     RobotCalibrationApplianceNodeOperationsProtocol.EnableDisableCalibrationApplianceNodeInstrumentAutoPointRequest.fromPartial(
       {
-        calibrationApplianceNode: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(
-            input.calibrationApplianceNode,
-            'calibrationApplianceNode',
-          ),
+        calibrationApplianceNodeItem: toWireItemReference(
+          input.calibrationApplianceNode,
+          'calibrationApplianceNode',
         ),
         enableInstrumentAutoPoint: toWireOperationValue(
           operationScalarSchemas.boolean,
@@ -27270,12 +27242,9 @@ async function enableDisableCalibrationApplianceNodeTrapManagerOperation(
   const request =
     RobotCalibrationApplianceNodeOperationsProtocol.EnableDisableCalibrationApplianceNodeTrapManagerRequest.fromPartial(
       {
-        calibrationApplianceNode: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(
-            input.calibrationApplianceNode,
-            'calibrationApplianceNode',
-          ),
+        calibrationApplianceNodeItem: toWireItemReference(
+          input.calibrationApplianceNode,
+          'calibrationApplianceNode',
         ),
         enable: toWireOperationValue(
           operationScalarSchemas.boolean,
@@ -27343,12 +27312,9 @@ async function getCalibrationApplianceNodeIntegerValueOperation(
   const request =
     RobotCalibrationApplianceNodeOperationsProtocol.GetCalibrationApplianceNodeIntegerValueRequest.fromPartial(
       {
-        calibrationApplianceNode: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(
-            input.calibrationApplianceNode,
-            'calibrationApplianceNode',
-          ),
+        calibrationApplianceNodeItem: toWireItemReference(
+          input.calibrationApplianceNode,
+          'calibrationApplianceNode',
         ),
         indexOffset: toWireOperationValue(
           operationScalarSchemas.integer,
@@ -27379,12 +27345,9 @@ async function getCalibrationApplianceNodeRealValueOperation(
   const request =
     RobotCalibrationApplianceNodeOperationsProtocol.GetCalibrationApplianceNodeRealValueRequest.fromPartial(
       {
-        calibrationApplianceNode: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(
-            input.calibrationApplianceNode,
-            'calibrationApplianceNode',
-          ),
+        calibrationApplianceNodeItem: toWireItemReference(
+          input.calibrationApplianceNode,
+          'calibrationApplianceNode',
         ),
         indexOffset: toWireOperationValue(
           operationScalarSchemas.integer,
@@ -27415,12 +27378,9 @@ async function getCalibrationApplianceNodeStatusOperation(
   const request =
     RobotCalibrationApplianceNodeOperationsProtocol.GetCalibrationApplianceNodeStatusRequest.fromPartial(
       {
-        calibrationApplianceNode: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(
-            input.calibrationApplianceNode,
-            'calibrationApplianceNode',
-          ),
+        calibrationApplianceNodeItem: toWireItemReference(
+          input.calibrationApplianceNode,
+          'calibrationApplianceNode',
         ),
       } as never,
     );
@@ -27448,12 +27408,9 @@ async function setCalibrationApplianceNodeCalibrationApplianceIpAddressOperation
   const request =
     RobotCalibrationApplianceNodeOperationsProtocol.SetCalibrationApplianceNodeCalibrationApplianceIpAddressRequest.fromPartial(
       {
-        calibrationApplianceNode: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(
-            input.calibrationApplianceNode,
-            'calibrationApplianceNode',
-          ),
+        calibrationApplianceNodeItem: toWireItemReference(
+          input.calibrationApplianceNode,
+          'calibrationApplianceNode',
         ),
         calibrationApplianceIpAddress: toWireOperationValue(
           operationScalarSchemas.string,
@@ -27489,12 +27446,9 @@ async function setCalibrationApplianceNodeDisplayRobotOperation(
   const request =
     RobotCalibrationApplianceNodeOperationsProtocol.SetCalibrationApplianceNodeDisplayRobotRequest.fromPartial(
       {
-        calibrationApplianceNode: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(
-            input.calibrationApplianceNode,
-            'calibrationApplianceNode',
-          ),
+        calibrationApplianceNodeItem: toWireItemReference(
+          input.calibrationApplianceNode,
+          'calibrationApplianceNode',
         ),
         machineId: toWireOperationValue(
           getOperationValueSchema('collectionMachineId'),
@@ -27526,12 +27480,9 @@ async function setCalibrationApplianceNodeInstrumentOperation(
   const request =
     RobotCalibrationApplianceNodeOperationsProtocol.SetCalibrationApplianceNodeInstrumentRequest.fromPartial(
       {
-        calibrationApplianceNode: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(
-            input.calibrationApplianceNode,
-            'calibrationApplianceNode',
-          ),
+        calibrationApplianceNodeItem: toWireItemReference(
+          input.calibrationApplianceNode,
+          'calibrationApplianceNode',
         ),
         instrument: toWireOperationValue(
           getOperationValueSchema('collectionInstrumentId'),
@@ -27563,12 +27514,9 @@ async function setCalibrationApplianceNodeInstrumentDwellTimeOperation(
   const request =
     RobotCalibrationApplianceNodeOperationsProtocol.SetCalibrationApplianceNodeInstrumentDwellTimeRequest.fromPartial(
       {
-        calibrationApplianceNode: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(
-            input.calibrationApplianceNode,
-            'calibrationApplianceNode',
-          ),
+        calibrationApplianceNodeItem: toWireItemReference(
+          input.calibrationApplianceNode,
+          'calibrationApplianceNode',
         ),
         measurementDwellTime: toWireOperationValue(
           operationScalarSchemas.number,
@@ -27604,12 +27552,9 @@ async function setCalibrationApplianceNodeIntegerValueOperation(
   const request =
     RobotCalibrationApplianceNodeOperationsProtocol.SetCalibrationApplianceNodeIntegerValueRequest.fromPartial(
       {
-        calibrationApplianceNode: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(
-            input.calibrationApplianceNode,
-            'calibrationApplianceNode',
-          ),
+        calibrationApplianceNodeItem: toWireItemReference(
+          input.calibrationApplianceNode,
+          'calibrationApplianceNode',
         ),
         indexOffset: toWireOperationValue(
           operationScalarSchemas.integer,
@@ -27645,12 +27590,9 @@ async function setCalibrationApplianceNodeMeasurementFrameOperation(
   const request =
     RobotCalibrationApplianceNodeOperationsProtocol.SetCalibrationApplianceNodeMeasurementFrameRequest.fromPartial(
       {
-        calibrationApplianceNode: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(
-            input.calibrationApplianceNode,
-            'calibrationApplianceNode',
-          ),
+        calibrationApplianceNodeItem: toWireItemReference(
+          input.calibrationApplianceNode,
+          'calibrationApplianceNode',
         ),
         measurementReferenceFrame: toWireOperationValue(
           getOperationValueSchema('collectionObjectName'),
@@ -27685,12 +27627,9 @@ async function setCalibrationApplianceNodeMeasurementOffsetTransformOperation(
   const request =
     RobotCalibrationApplianceNodeOperationsProtocol.SetCalibrationApplianceNodeMeasurementOffsetTransformRequest.fromPartial(
       {
-        calibrationApplianceNode: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(
-            input.calibrationApplianceNode,
-            'calibrationApplianceNode',
-          ),
+        calibrationApplianceNodeItem: toWireItemReference(
+          input.calibrationApplianceNode,
+          'calibrationApplianceNode',
         ),
         measurementOffsetTransform: toWireOperationValue(
           getOperationValueSchema('transform'),
@@ -27725,12 +27664,9 @@ async function setCalibrationApplianceNodeMeasurementPointGroupOperation(
   const request =
     RobotCalibrationApplianceNodeOperationsProtocol.SetCalibrationApplianceNodeMeasurementPointGroupRequest.fromPartial(
       {
-        calibrationApplianceNode: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(
-            input.calibrationApplianceNode,
-            'calibrationApplianceNode',
-          ),
+        calibrationApplianceNodeItem: toWireItemReference(
+          input.calibrationApplianceNode,
+          'calibrationApplianceNode',
         ),
         pointGroupName: toWireOperationValue(
           getOperationValueSchema('collectionObjectName'),
@@ -27762,12 +27698,9 @@ async function setCalibrationApplianceNodeMeasurementProfileOperation(
   const request =
     RobotCalibrationApplianceNodeOperationsProtocol.SetCalibrationApplianceNodeMeasurementProfileRequest.fromPartial(
       {
-        calibrationApplianceNode: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(
-            input.calibrationApplianceNode,
-            'calibrationApplianceNode',
-          ),
+        calibrationApplianceNodeItem: toWireItemReference(
+          input.calibrationApplianceNode,
+          'calibrationApplianceNode',
         ),
         measurementProfile: toWireOperationValue(
           operationScalarSchemas.string,
@@ -27803,12 +27736,9 @@ async function setCalibrationApplianceNodeMeasurementTargetOperation(
   const request =
     RobotCalibrationApplianceNodeOperationsProtocol.SetCalibrationApplianceNodeMeasurementTargetRequest.fromPartial(
       {
-        calibrationApplianceNode: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(
-            input.calibrationApplianceNode,
-            'calibrationApplianceNode',
-          ),
+        calibrationApplianceNodeItem: toWireItemReference(
+          input.calibrationApplianceNode,
+          'calibrationApplianceNode',
         ),
         measurementTarget: toWireOperationValue(
           operationScalarSchemas.string,
@@ -27844,12 +27774,9 @@ async function setCalibrationApplianceNodeRealValueOperation(
   const request =
     RobotCalibrationApplianceNodeOperationsProtocol.SetCalibrationApplianceNodeRealValueRequest.fromPartial(
       {
-        calibrationApplianceNode: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(
-            input.calibrationApplianceNode,
-            'calibrationApplianceNode',
-          ),
+        calibrationApplianceNodeItem: toWireItemReference(
+          input.calibrationApplianceNode,
+          'calibrationApplianceNode',
         ),
         indexOffset: toWireOperationValue(
           operationScalarSchemas.integer,
@@ -27885,12 +27812,9 @@ async function setCalibrationApplianceNodeTrappingNodeIdOperation(
   const request =
     RobotCalibrationApplianceNodeOperationsProtocol.SetCalibrationApplianceNodeTrappingNodeIdRequest.fromPartial(
       {
-        calibrationApplianceNode: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(
-            input.calibrationApplianceNode,
-            'calibrationApplianceNode',
-          ),
+        calibrationApplianceNodeItem: toWireItemReference(
+          input.calibrationApplianceNode,
+          'calibrationApplianceNode',
         ),
         trappingNodeId: toWireOperationValue(
           operationScalarSchemas.integer,
@@ -27922,12 +27846,9 @@ async function skipCalibrationApplianceNodeMeasurementOperation(
   const request =
     RobotCalibrationApplianceNodeOperationsProtocol.SkipCalibrationApplianceNodeMeasurementRequest.fromPartial(
       {
-        calibrationApplianceNode: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(
-            input.calibrationApplianceNode,
-            'calibrationApplianceNode',
-          ),
+        calibrationApplianceNodeItem: toWireItemReference(
+          input.calibrationApplianceNode,
+          'calibrationApplianceNode',
         ),
       } as never,
     );
@@ -27955,12 +27876,9 @@ async function updateCalibrationApplianceNodeDisplayRobotJointsOperation(
   const request =
     RobotCalibrationApplianceNodeOperationsProtocol.UpdateCalibrationApplianceNodeDisplayRobotJointsRequest.fromPartial(
       {
-        calibrationApplianceNode: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(
-            input.calibrationApplianceNode,
-            'calibrationApplianceNode',
-          ),
+        calibrationApplianceNodeItem: toWireItemReference(
+          input.calibrationApplianceNode,
+          'calibrationApplianceNode',
         ),
         enableDisplayRobotJointUpdates: toWireOperationValue(
           operationScalarSchemas.boolean,

@@ -17,6 +17,7 @@ import {
   BriosaSpatialAnalyzerError,
   BriosaTransportError,
   FitConstraintScalarOptions,
+  ItemType,
   ObjectType,
   WAVE_B_OPERATIONS,
   autoFilterPointsGroupsCloudsToSurfaceFaces,
@@ -341,7 +342,7 @@ function matchingSnapshot(
         : SpatialAnalyzerExecutionReadinessState.SPATIAL_ANALYZER_EXECUTION_READINESS_STATE_UNVERIFIED,
       targetIsolationMode:
         TargetIsolationMode.TARGET_ISOLATION_MODE_SINGLE_TENANT,
-      compatibility: { major: 4, revision: 0 },
+      compatibility: { major: 4, revision: 1 },
       readyForMp: ready,
     },
     {
@@ -373,25 +374,25 @@ function serviceError(
   });
 }
 
-void test('records the pinned 0.14.0-dev.2 checkpoint artifact and generated semantics', () => {
+void test('records the pinned 0.14.0-dev.4 checkpoint artifact and generated semantics', () => {
   assert.equal(
     briosaProtocolIdentity.artifactName,
-    'briosa-protocol-0.14.0-dev.2-sa-2026.1.0529.7',
+    'briosa-protocol-0.14.0-dev.4-sa-2026.1.0529.7',
   );
   assert.equal(
     briosaProtocolIdentity.artifactSha256,
-    '926f17ad20251c1ecb72f8d7d40772e78ada4b103268862172d728d424100621',
+    '7e67356c69503fdb608617942a77294c9b109f96c8b3c368ff9a60ad3328295f',
   );
   assert.equal(
     briosaProtocolIdentity.descriptorSetSha256,
-    '375e2e1402b38b48ae8008f745cce30baf0adadeadc81f0b2d15beab2b8ced4e',
+    '3a2ea0aacc6b77bef8d69a267372b34fdbe6a2588e00366ea234346ceb875033',
   );
   assert.equal(
     briosaProtocolIdentity.sourceRevision,
-    '52fa80ae90d438445c5a9d9b1d7e988d4055ec97',
+    '5f4016bb5dd92feaa25e6e9592989b8930768702',
   );
   assert.equal(briosaProtocolIdentity.compatibilityMajor, 4);
-  assert.equal(briosaProtocolIdentity.compatibilityRevision, 0);
+  assert.equal(briosaProtocolIdentity.compatibilityRevision, 1);
   assert.equal(briosaProtocolIdentity.protocolPackage, 'briosa');
   assert.equal(
     briosaProtocolIdentity.clientGenerationContract,
@@ -664,8 +665,8 @@ void test('maps Wave A scalar, repeated, structured-default, and result values',
   await setRelationshipFitConstraintsScalarType(client, {
     relationshipName: {
       collectionName: 'Relationships',
-      objectName: 'R1',
-      objectType: ObjectType.any,
+      itemName: 'R1',
+      itemType: ItemType.relationship,
     },
   });
   assert.deepEqual(

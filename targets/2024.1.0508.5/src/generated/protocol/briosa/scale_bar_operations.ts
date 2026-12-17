@@ -19,10 +19,14 @@ import {
   type UntypedServiceImplementation,
 } from "@grpc/grpc-js";
 import { MpExecutionDetails } from "./operation_outcomes.js";
-import { CollectionObjectName, PointName } from "./spatial_analyzer_values.js";
+import { CollectionItemName, CollectionObjectName, PointName } from "./spatial_analyzer_values.js";
 
 export interface DeleteScaleBarRequest {
-  scaleBarName?: CollectionObjectName | undefined;
+  scaleBarName?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to scale_bar_name. Supply exactly one of the two fields. */
+  scaleBarItem?: CollectionItemName | undefined;
 }
 
 export interface DeleteScaleBarResult {
@@ -30,7 +34,11 @@ export interface DeleteScaleBarResult {
 }
 
 export interface GetScaleBarStatsRequest {
-  scaleBarName?: CollectionObjectName | undefined;
+  scaleBarName?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to scale_bar_name. Supply exactly one of the two fields. */
+  scaleBarItem?: CollectionItemName | undefined;
 }
 
 export interface GetScaleBarStatsResult {
@@ -70,13 +78,16 @@ export interface SetInwardPositiveNormalResult {
 }
 
 function createBaseDeleteScaleBarRequest(): DeleteScaleBarRequest {
-  return { scaleBarName: undefined };
+  return { scaleBarName: undefined, scaleBarItem: undefined };
 }
 
 export const DeleteScaleBarRequest: MessageFns<DeleteScaleBarRequest> = {
   encode(message: DeleteScaleBarRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.scaleBarName !== undefined) {
       CollectionObjectName.encode(message.scaleBarName, writer.uint32(10).fork()).join();
+    }
+    if (message.scaleBarItem !== undefined) {
+      CollectionItemName.encode(message.scaleBarItem, writer.uint32(18).fork()).join();
     }
     return writer;
   },
@@ -96,6 +107,14 @@ export const DeleteScaleBarRequest: MessageFns<DeleteScaleBarRequest> = {
           message.scaleBarName = CollectionObjectName.decode(reader, reader.uint32());
           continue;
         }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.scaleBarItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -112,6 +131,9 @@ export const DeleteScaleBarRequest: MessageFns<DeleteScaleBarRequest> = {
     const message = createBaseDeleteScaleBarRequest();
     message.scaleBarName = (object.scaleBarName !== undefined && object.scaleBarName !== null)
       ? CollectionObjectName.fromPartial(object.scaleBarName)
+      : undefined;
+    message.scaleBarItem = (object.scaleBarItem !== undefined && object.scaleBarItem !== null)
+      ? CollectionItemName.fromPartial(object.scaleBarItem)
       : undefined;
     return message;
   },
@@ -166,13 +188,16 @@ export const DeleteScaleBarResult: MessageFns<DeleteScaleBarResult> = {
 };
 
 function createBaseGetScaleBarStatsRequest(): GetScaleBarStatsRequest {
-  return { scaleBarName: undefined };
+  return { scaleBarName: undefined, scaleBarItem: undefined };
 }
 
 export const GetScaleBarStatsRequest: MessageFns<GetScaleBarStatsRequest> = {
   encode(message: GetScaleBarStatsRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.scaleBarName !== undefined) {
       CollectionObjectName.encode(message.scaleBarName, writer.uint32(10).fork()).join();
+    }
+    if (message.scaleBarItem !== undefined) {
+      CollectionItemName.encode(message.scaleBarItem, writer.uint32(18).fork()).join();
     }
     return writer;
   },
@@ -192,6 +217,14 @@ export const GetScaleBarStatsRequest: MessageFns<GetScaleBarStatsRequest> = {
           message.scaleBarName = CollectionObjectName.decode(reader, reader.uint32());
           continue;
         }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.scaleBarItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -208,6 +241,9 @@ export const GetScaleBarStatsRequest: MessageFns<GetScaleBarStatsRequest> = {
     const message = createBaseGetScaleBarStatsRequest();
     message.scaleBarName = (object.scaleBarName !== undefined && object.scaleBarName !== null)
       ? CollectionObjectName.fromPartial(object.scaleBarName)
+      : undefined;
+    message.scaleBarItem = (object.scaleBarItem !== undefined && object.scaleBarItem !== null)
+      ? CollectionItemName.fromPartial(object.scaleBarItem)
       : undefined;
     return message;
   },

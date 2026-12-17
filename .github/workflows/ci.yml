@@ -251,6 +251,9 @@ jobs:
       - name: Compare declarations with the published 0.6.0 package
         run: npm run package:declarations -- --release 0.6.0
 
+      - name: Compare declarations with the published 0.7.0 package
+        run: npm run package:declarations -- --release 0.7.0
+
       - name: Pack release archive
         run: npm pack --pack-destination .
 

@@ -21,13 +21,18 @@ import {
 import { MpExecutionDetails } from "./operation_outcomes.js";
 import {
   CollectionInstrumentId,
+  CollectionItemName,
   CollectionMachineId,
   CollectionObjectName,
   Transform,
 } from "./spatial_analyzer_values.js";
 
 export interface AddCalibrationApplianceNodeRequest {
-  calibrationApplianceNodeToAdd?: CollectionObjectName | undefined;
+  calibrationApplianceNodeToAdd?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to calibration_appliance_node_to_add. Supply exactly one of the two fields. */
+  calibrationApplianceNodeToAddItem?: CollectionItemName | undefined;
 }
 
 export interface AddCalibrationApplianceNodeResult {
@@ -35,7 +40,11 @@ export interface AddCalibrationApplianceNodeResult {
 }
 
 export interface ClearCalibrationApplianceNodeTrapManagerRequestsRequest {
-  calibrationApplianceNode?: CollectionObjectName | undefined;
+  calibrationApplianceNode?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to calibration_appliance_node. Supply exactly one of the two fields. */
+  calibrationApplianceNodeItem?: CollectionItemName | undefined;
 }
 
 export interface ClearCalibrationApplianceNodeTrapManagerRequestsResult {
@@ -44,7 +53,11 @@ export interface ClearCalibrationApplianceNodeTrapManagerRequestsResult {
 
 export interface ConnectDisconnectCalibrationApplianceNodeRequest {
   calibrationApplianceNode?: CollectionObjectName | undefined;
-  connect?: boolean | undefined;
+  connect?:
+    | boolean
+    | undefined;
+  /** Item alternative to calibration_appliance_node. Supply exactly one of the two fields. */
+  calibrationApplianceNodeItem?: CollectionItemName | undefined;
 }
 
 export interface ConnectDisconnectCalibrationApplianceNodeResult {
@@ -52,7 +65,11 @@ export interface ConnectDisconnectCalibrationApplianceNodeResult {
 }
 
 export interface DeleteCalibrationApplianceNodeRequest {
-  calibrationApplianceNodeToDelete?: CollectionObjectName | undefined;
+  calibrationApplianceNodeToDelete?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to calibration_appliance_node_to_delete. Supply exactly one of the two fields. */
+  calibrationApplianceNodeToDeleteItem?: CollectionItemName | undefined;
 }
 
 export interface DeleteCalibrationApplianceNodeResult {
@@ -61,7 +78,11 @@ export interface DeleteCalibrationApplianceNodeResult {
 
 export interface EnableDisableCalibrationApplianceNodeInstrumentAutoPointRequest {
   calibrationApplianceNode?: CollectionObjectName | undefined;
-  enableInstrumentAutoPoint?: boolean | undefined;
+  enableInstrumentAutoPoint?:
+    | boolean
+    | undefined;
+  /** Item alternative to calibration_appliance_node. Supply exactly one of the two fields. */
+  calibrationApplianceNodeItem?: CollectionItemName | undefined;
 }
 
 export interface EnableDisableCalibrationApplianceNodeInstrumentAutoPointResult {
@@ -70,7 +91,11 @@ export interface EnableDisableCalibrationApplianceNodeInstrumentAutoPointResult 
 
 export interface EnableDisableCalibrationApplianceNodeTrapManagerRequest {
   calibrationApplianceNode?: CollectionObjectName | undefined;
-  enable?: boolean | undefined;
+  enable?:
+    | boolean
+    | undefined;
+  /** Item alternative to calibration_appliance_node. Supply exactly one of the two fields. */
+  calibrationApplianceNodeItem?: CollectionItemName | undefined;
 }
 
 export interface EnableDisableCalibrationApplianceNodeTrapManagerResult {
@@ -89,7 +114,11 @@ export interface GetCalibrationApplianceNodeDataResult {
 
 export interface GetCalibrationApplianceNodeIntegerValueRequest {
   calibrationApplianceNode?: CollectionObjectName | undefined;
-  indexOffset?: number | undefined;
+  indexOffset?:
+    | number
+    | undefined;
+  /** Item alternative to calibration_appliance_node. Supply exactly one of the two fields. */
+  calibrationApplianceNodeItem?: CollectionItemName | undefined;
 }
 
 export interface GetCalibrationApplianceNodeIntegerValueResult {
@@ -99,7 +128,11 @@ export interface GetCalibrationApplianceNodeIntegerValueResult {
 
 export interface GetCalibrationApplianceNodeRealValueRequest {
   calibrationApplianceNode?: CollectionObjectName | undefined;
-  indexOffset?: number | undefined;
+  indexOffset?:
+    | number
+    | undefined;
+  /** Item alternative to calibration_appliance_node. Supply exactly one of the two fields. */
+  calibrationApplianceNodeItem?: CollectionItemName | undefined;
 }
 
 export interface GetCalibrationApplianceNodeRealValueResult {
@@ -108,7 +141,11 @@ export interface GetCalibrationApplianceNodeRealValueResult {
 }
 
 export interface GetCalibrationApplianceNodeStatusRequest {
-  calibrationApplianceNode?: CollectionObjectName | undefined;
+  calibrationApplianceNode?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to calibration_appliance_node. Supply exactly one of the two fields. */
+  calibrationApplianceNodeItem?: CollectionItemName | undefined;
 }
 
 export interface GetCalibrationApplianceNodeStatusResult {
@@ -119,7 +156,11 @@ export interface GetCalibrationApplianceNodeStatusResult {
 
 export interface SetCalibrationApplianceNodeCalibrationApplianceIpAddressRequest {
   calibrationApplianceNode?: CollectionObjectName | undefined;
-  calibrationApplianceIpAddress?: string | undefined;
+  calibrationApplianceIpAddress?:
+    | string
+    | undefined;
+  /** Item alternative to calibration_appliance_node. Supply exactly one of the two fields. */
+  calibrationApplianceNodeItem?: CollectionItemName | undefined;
 }
 
 export interface SetCalibrationApplianceNodeCalibrationApplianceIpAddressResult {
@@ -137,7 +178,11 @@ export interface SetCalibrationApplianceNodeDataResult {
 
 export interface SetCalibrationApplianceNodeDisplayRobotRequest {
   calibrationApplianceNode?: CollectionObjectName | undefined;
-  machineId?: CollectionMachineId | undefined;
+  machineId?:
+    | CollectionMachineId
+    | undefined;
+  /** Item alternative to calibration_appliance_node. Supply exactly one of the two fields. */
+  calibrationApplianceNodeItem?: CollectionItemName | undefined;
 }
 
 export interface SetCalibrationApplianceNodeDisplayRobotResult {
@@ -149,7 +194,11 @@ export interface SetCalibrationApplianceNodeInstrumentDwellTimeRequest {
     | CollectionObjectName
     | undefined;
   /** Time in seconds. */
-  measurementDwellTime?: number | undefined;
+  measurementDwellTime?:
+    | number
+    | undefined;
+  /** Item alternative to calibration_appliance_node. Supply exactly one of the two fields. */
+  calibrationApplianceNodeItem?: CollectionItemName | undefined;
 }
 
 export interface SetCalibrationApplianceNodeInstrumentDwellTimeResult {
@@ -158,7 +207,11 @@ export interface SetCalibrationApplianceNodeInstrumentDwellTimeResult {
 
 export interface SetCalibrationApplianceNodeInstrumentRequest {
   calibrationApplianceNode?: CollectionObjectName | undefined;
-  instrument?: CollectionInstrumentId | undefined;
+  instrument?:
+    | CollectionInstrumentId
+    | undefined;
+  /** Item alternative to calibration_appliance_node. Supply exactly one of the two fields. */
+  calibrationApplianceNodeItem?: CollectionItemName | undefined;
 }
 
 export interface SetCalibrationApplianceNodeInstrumentResult {
@@ -168,7 +221,11 @@ export interface SetCalibrationApplianceNodeInstrumentResult {
 export interface SetCalibrationApplianceNodeIntegerValueRequest {
   calibrationApplianceNode?: CollectionObjectName | undefined;
   indexOffset?: number | undefined;
-  integerValue?: number | undefined;
+  integerValue?:
+    | number
+    | undefined;
+  /** Item alternative to calibration_appliance_node. Supply exactly one of the two fields. */
+  calibrationApplianceNodeItem?: CollectionItemName | undefined;
 }
 
 export interface SetCalibrationApplianceNodeIntegerValueResult {
@@ -177,7 +234,11 @@ export interface SetCalibrationApplianceNodeIntegerValueResult {
 
 export interface SetCalibrationApplianceNodeMeasurementFrameRequest {
   calibrationApplianceNode?: CollectionObjectName | undefined;
-  measurementReferenceFrame?: CollectionObjectName | undefined;
+  measurementReferenceFrame?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to calibration_appliance_node. Supply exactly one of the two fields. */
+  calibrationApplianceNodeItem?: CollectionItemName | undefined;
 }
 
 export interface SetCalibrationApplianceNodeMeasurementFrameResult {
@@ -186,7 +247,11 @@ export interface SetCalibrationApplianceNodeMeasurementFrameResult {
 
 export interface SetCalibrationApplianceNodeMeasurementOffsetTransformRequest {
   calibrationApplianceNode?: CollectionObjectName | undefined;
-  measurementOffsetTransform?: Transform | undefined;
+  measurementOffsetTransform?:
+    | Transform
+    | undefined;
+  /** Item alternative to calibration_appliance_node. Supply exactly one of the two fields. */
+  calibrationApplianceNodeItem?: CollectionItemName | undefined;
 }
 
 export interface SetCalibrationApplianceNodeMeasurementOffsetTransformResult {
@@ -195,7 +260,11 @@ export interface SetCalibrationApplianceNodeMeasurementOffsetTransformResult {
 
 export interface SetCalibrationApplianceNodeMeasurementPointGroupRequest {
   calibrationApplianceNode?: CollectionObjectName | undefined;
-  pointGroupName?: CollectionObjectName | undefined;
+  pointGroupName?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to calibration_appliance_node. Supply exactly one of the two fields. */
+  calibrationApplianceNodeItem?: CollectionItemName | undefined;
 }
 
 export interface SetCalibrationApplianceNodeMeasurementPointGroupResult {
@@ -204,7 +273,11 @@ export interface SetCalibrationApplianceNodeMeasurementPointGroupResult {
 
 export interface SetCalibrationApplianceNodeMeasurementProfileRequest {
   calibrationApplianceNode?: CollectionObjectName | undefined;
-  measurementProfile?: string | undefined;
+  measurementProfile?:
+    | string
+    | undefined;
+  /** Item alternative to calibration_appliance_node. Supply exactly one of the two fields. */
+  calibrationApplianceNodeItem?: CollectionItemName | undefined;
 }
 
 export interface SetCalibrationApplianceNodeMeasurementProfileResult {
@@ -213,7 +286,11 @@ export interface SetCalibrationApplianceNodeMeasurementProfileResult {
 
 export interface SetCalibrationApplianceNodeMeasurementTargetRequest {
   calibrationApplianceNode?: CollectionObjectName | undefined;
-  measurementTarget?: string | undefined;
+  measurementTarget?:
+    | string
+    | undefined;
+  /** Item alternative to calibration_appliance_node. Supply exactly one of the two fields. */
+  calibrationApplianceNodeItem?: CollectionItemName | undefined;
 }
 
 export interface SetCalibrationApplianceNodeMeasurementTargetResult {
@@ -223,7 +300,11 @@ export interface SetCalibrationApplianceNodeMeasurementTargetResult {
 export interface SetCalibrationApplianceNodeRealValueRequest {
   calibrationApplianceNode?: CollectionObjectName | undefined;
   indexOffset?: number | undefined;
-  realValue?: number | undefined;
+  realValue?:
+    | number
+    | undefined;
+  /** Item alternative to calibration_appliance_node. Supply exactly one of the two fields. */
+  calibrationApplianceNodeItem?: CollectionItemName | undefined;
 }
 
 export interface SetCalibrationApplianceNodeRealValueResult {
@@ -232,7 +313,11 @@ export interface SetCalibrationApplianceNodeRealValueResult {
 
 export interface SetCalibrationApplianceNodeTrappingNodeIdRequest {
   calibrationApplianceNode?: CollectionObjectName | undefined;
-  trappingNodeId?: number | undefined;
+  trappingNodeId?:
+    | number
+    | undefined;
+  /** Item alternative to calibration_appliance_node. Supply exactly one of the two fields. */
+  calibrationApplianceNodeItem?: CollectionItemName | undefined;
 }
 
 export interface SetCalibrationApplianceNodeTrappingNodeIdResult {
@@ -240,7 +325,11 @@ export interface SetCalibrationApplianceNodeTrappingNodeIdResult {
 }
 
 export interface SkipCalibrationApplianceNodeMeasurementRequest {
-  calibrationApplianceNode?: CollectionObjectName | undefined;
+  calibrationApplianceNode?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to calibration_appliance_node. Supply exactly one of the two fields. */
+  calibrationApplianceNodeItem?: CollectionItemName | undefined;
 }
 
 export interface SkipCalibrationApplianceNodeMeasurementResult {
@@ -249,7 +338,11 @@ export interface SkipCalibrationApplianceNodeMeasurementResult {
 
 export interface UpdateCalibrationApplianceNodeDisplayRobotJointsRequest {
   calibrationApplianceNode?: CollectionObjectName | undefined;
-  enableDisplayRobotJointUpdates?: boolean | undefined;
+  enableDisplayRobotJointUpdates?:
+    | boolean
+    | undefined;
+  /** Item alternative to calibration_appliance_node. Supply exactly one of the two fields. */
+  calibrationApplianceNodeItem?: CollectionItemName | undefined;
 }
 
 export interface UpdateCalibrationApplianceNodeDisplayRobotJointsResult {
@@ -257,13 +350,16 @@ export interface UpdateCalibrationApplianceNodeDisplayRobotJointsResult {
 }
 
 function createBaseAddCalibrationApplianceNodeRequest(): AddCalibrationApplianceNodeRequest {
-  return { calibrationApplianceNodeToAdd: undefined };
+  return { calibrationApplianceNodeToAdd: undefined, calibrationApplianceNodeToAddItem: undefined };
 }
 
 export const AddCalibrationApplianceNodeRequest: MessageFns<AddCalibrationApplianceNodeRequest> = {
   encode(message: AddCalibrationApplianceNodeRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.calibrationApplianceNodeToAdd !== undefined) {
       CollectionObjectName.encode(message.calibrationApplianceNodeToAdd, writer.uint32(10).fork()).join();
+    }
+    if (message.calibrationApplianceNodeToAddItem !== undefined) {
+      CollectionItemName.encode(message.calibrationApplianceNodeToAddItem, writer.uint32(18).fork()).join();
     }
     return writer;
   },
@@ -283,6 +379,14 @@ export const AddCalibrationApplianceNodeRequest: MessageFns<AddCalibrationApplia
           message.calibrationApplianceNodeToAdd = CollectionObjectName.decode(reader, reader.uint32());
           continue;
         }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.calibrationApplianceNodeToAddItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -300,6 +404,10 @@ export const AddCalibrationApplianceNodeRequest: MessageFns<AddCalibrationApplia
     message.calibrationApplianceNodeToAdd =
       (object.calibrationApplianceNodeToAdd !== undefined && object.calibrationApplianceNodeToAdd !== null)
         ? CollectionObjectName.fromPartial(object.calibrationApplianceNodeToAdd)
+        : undefined;
+    message.calibrationApplianceNodeToAddItem =
+      (object.calibrationApplianceNodeToAddItem !== undefined && object.calibrationApplianceNodeToAddItem !== null)
+        ? CollectionItemName.fromPartial(object.calibrationApplianceNodeToAddItem)
         : undefined;
     return message;
   },
@@ -354,7 +462,7 @@ export const AddCalibrationApplianceNodeResult: MessageFns<AddCalibrationApplian
 };
 
 function createBaseClearCalibrationApplianceNodeTrapManagerRequestsRequest(): ClearCalibrationApplianceNodeTrapManagerRequestsRequest {
-  return { calibrationApplianceNode: undefined };
+  return { calibrationApplianceNode: undefined, calibrationApplianceNodeItem: undefined };
 }
 
 export const ClearCalibrationApplianceNodeTrapManagerRequestsRequest: MessageFns<
@@ -366,6 +474,9 @@ export const ClearCalibrationApplianceNodeTrapManagerRequestsRequest: MessageFns
   ): BinaryWriter {
     if (message.calibrationApplianceNode !== undefined) {
       CollectionObjectName.encode(message.calibrationApplianceNode, writer.uint32(10).fork()).join();
+    }
+    if (message.calibrationApplianceNodeItem !== undefined) {
+      CollectionItemName.encode(message.calibrationApplianceNodeItem, writer.uint32(18).fork()).join();
     }
     return writer;
   },
@@ -383,6 +494,14 @@ export const ClearCalibrationApplianceNodeTrapManagerRequestsRequest: MessageFns
           }
 
           message.calibrationApplianceNode = CollectionObjectName.decode(reader, reader.uint32());
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.calibrationApplianceNodeItem = CollectionItemName.decode(reader, reader.uint32());
           continue;
         }
       }
@@ -406,6 +525,10 @@ export const ClearCalibrationApplianceNodeTrapManagerRequestsRequest: MessageFns
     message.calibrationApplianceNode =
       (object.calibrationApplianceNode !== undefined && object.calibrationApplianceNode !== null)
         ? CollectionObjectName.fromPartial(object.calibrationApplianceNode)
+        : undefined;
+    message.calibrationApplianceNodeItem =
+      (object.calibrationApplianceNodeItem !== undefined && object.calibrationApplianceNodeItem !== null)
+        ? CollectionItemName.fromPartial(object.calibrationApplianceNodeItem)
         : undefined;
     return message;
   },
@@ -469,7 +592,7 @@ export const ClearCalibrationApplianceNodeTrapManagerRequestsResult: MessageFns<
 };
 
 function createBaseConnectDisconnectCalibrationApplianceNodeRequest(): ConnectDisconnectCalibrationApplianceNodeRequest {
-  return { calibrationApplianceNode: undefined, connect: undefined };
+  return { calibrationApplianceNode: undefined, connect: undefined, calibrationApplianceNodeItem: undefined };
 }
 
 export const ConnectDisconnectCalibrationApplianceNodeRequest: MessageFns<
@@ -484,6 +607,9 @@ export const ConnectDisconnectCalibrationApplianceNodeRequest: MessageFns<
     }
     if (message.connect !== undefined) {
       writer.uint32(16).bool(message.connect);
+    }
+    if (message.calibrationApplianceNodeItem !== undefined) {
+      CollectionItemName.encode(message.calibrationApplianceNodeItem, writer.uint32(26).fork()).join();
     }
     return writer;
   },
@@ -511,6 +637,14 @@ export const ConnectDisconnectCalibrationApplianceNodeRequest: MessageFns<
           message.connect = reader.bool();
           continue;
         }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.calibrationApplianceNodeItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -534,6 +668,10 @@ export const ConnectDisconnectCalibrationApplianceNodeRequest: MessageFns<
         ? CollectionObjectName.fromPartial(object.calibrationApplianceNode)
         : undefined;
     message.connect = object.connect ?? undefined;
+    message.calibrationApplianceNodeItem =
+      (object.calibrationApplianceNodeItem !== undefined && object.calibrationApplianceNodeItem !== null)
+        ? CollectionItemName.fromPartial(object.calibrationApplianceNodeItem)
+        : undefined;
     return message;
   },
 };
@@ -596,13 +734,16 @@ export const ConnectDisconnectCalibrationApplianceNodeResult: MessageFns<
 };
 
 function createBaseDeleteCalibrationApplianceNodeRequest(): DeleteCalibrationApplianceNodeRequest {
-  return { calibrationApplianceNodeToDelete: undefined };
+  return { calibrationApplianceNodeToDelete: undefined, calibrationApplianceNodeToDeleteItem: undefined };
 }
 
 export const DeleteCalibrationApplianceNodeRequest: MessageFns<DeleteCalibrationApplianceNodeRequest> = {
   encode(message: DeleteCalibrationApplianceNodeRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.calibrationApplianceNodeToDelete !== undefined) {
       CollectionObjectName.encode(message.calibrationApplianceNodeToDelete, writer.uint32(10).fork()).join();
+    }
+    if (message.calibrationApplianceNodeToDeleteItem !== undefined) {
+      CollectionItemName.encode(message.calibrationApplianceNodeToDeleteItem, writer.uint32(18).fork()).join();
     }
     return writer;
   },
@@ -622,6 +763,14 @@ export const DeleteCalibrationApplianceNodeRequest: MessageFns<DeleteCalibration
           message.calibrationApplianceNodeToDelete = CollectionObjectName.decode(reader, reader.uint32());
           continue;
         }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.calibrationApplianceNodeToDeleteItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -639,6 +788,11 @@ export const DeleteCalibrationApplianceNodeRequest: MessageFns<DeleteCalibration
     message.calibrationApplianceNodeToDelete =
       (object.calibrationApplianceNodeToDelete !== undefined && object.calibrationApplianceNodeToDelete !== null)
         ? CollectionObjectName.fromPartial(object.calibrationApplianceNodeToDelete)
+        : undefined;
+    message.calibrationApplianceNodeToDeleteItem =
+      (object.calibrationApplianceNodeToDeleteItem !== undefined &&
+          object.calibrationApplianceNodeToDeleteItem !== null)
+        ? CollectionItemName.fromPartial(object.calibrationApplianceNodeToDeleteItem)
         : undefined;
     return message;
   },
@@ -693,7 +847,11 @@ export const DeleteCalibrationApplianceNodeResult: MessageFns<DeleteCalibrationA
 };
 
 function createBaseEnableDisableCalibrationApplianceNodeInstrumentAutoPointRequest(): EnableDisableCalibrationApplianceNodeInstrumentAutoPointRequest {
-  return { calibrationApplianceNode: undefined, enableInstrumentAutoPoint: undefined };
+  return {
+    calibrationApplianceNode: undefined,
+    enableInstrumentAutoPoint: undefined,
+    calibrationApplianceNodeItem: undefined,
+  };
 }
 
 export const EnableDisableCalibrationApplianceNodeInstrumentAutoPointRequest: MessageFns<
@@ -708,6 +866,9 @@ export const EnableDisableCalibrationApplianceNodeInstrumentAutoPointRequest: Me
     }
     if (message.enableInstrumentAutoPoint !== undefined) {
       writer.uint32(16).bool(message.enableInstrumentAutoPoint);
+    }
+    if (message.calibrationApplianceNodeItem !== undefined) {
+      CollectionItemName.encode(message.calibrationApplianceNodeItem, writer.uint32(26).fork()).join();
     }
     return writer;
   },
@@ -738,6 +899,14 @@ export const EnableDisableCalibrationApplianceNodeInstrumentAutoPointRequest: Me
           message.enableInstrumentAutoPoint = reader.bool();
           continue;
         }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.calibrationApplianceNodeItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -761,6 +930,10 @@ export const EnableDisableCalibrationApplianceNodeInstrumentAutoPointRequest: Me
         ? CollectionObjectName.fromPartial(object.calibrationApplianceNode)
         : undefined;
     message.enableInstrumentAutoPoint = object.enableInstrumentAutoPoint ?? undefined;
+    message.calibrationApplianceNodeItem =
+      (object.calibrationApplianceNodeItem !== undefined && object.calibrationApplianceNodeItem !== null)
+        ? CollectionItemName.fromPartial(object.calibrationApplianceNodeItem)
+        : undefined;
     return message;
   },
 };
@@ -826,7 +999,7 @@ export const EnableDisableCalibrationApplianceNodeInstrumentAutoPointResult: Mes
 };
 
 function createBaseEnableDisableCalibrationApplianceNodeTrapManagerRequest(): EnableDisableCalibrationApplianceNodeTrapManagerRequest {
-  return { calibrationApplianceNode: undefined, enable: undefined };
+  return { calibrationApplianceNode: undefined, enable: undefined, calibrationApplianceNodeItem: undefined };
 }
 
 export const EnableDisableCalibrationApplianceNodeTrapManagerRequest: MessageFns<
@@ -841,6 +1014,9 @@ export const EnableDisableCalibrationApplianceNodeTrapManagerRequest: MessageFns
     }
     if (message.enable !== undefined) {
       writer.uint32(16).bool(message.enable);
+    }
+    if (message.calibrationApplianceNodeItem !== undefined) {
+      CollectionItemName.encode(message.calibrationApplianceNodeItem, writer.uint32(26).fork()).join();
     }
     return writer;
   },
@@ -868,6 +1044,14 @@ export const EnableDisableCalibrationApplianceNodeTrapManagerRequest: MessageFns
           message.enable = reader.bool();
           continue;
         }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.calibrationApplianceNodeItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -891,6 +1075,10 @@ export const EnableDisableCalibrationApplianceNodeTrapManagerRequest: MessageFns
         ? CollectionObjectName.fromPartial(object.calibrationApplianceNode)
         : undefined;
     message.enable = object.enable ?? undefined;
+    message.calibrationApplianceNodeItem =
+      (object.calibrationApplianceNodeItem !== undefined && object.calibrationApplianceNodeItem !== null)
+        ? CollectionItemName.fromPartial(object.calibrationApplianceNodeItem)
+        : undefined;
     return message;
   },
 };
@@ -1088,7 +1276,7 @@ export const GetCalibrationApplianceNodeDataResult: MessageFns<GetCalibrationApp
 };
 
 function createBaseGetCalibrationApplianceNodeIntegerValueRequest(): GetCalibrationApplianceNodeIntegerValueRequest {
-  return { calibrationApplianceNode: undefined, indexOffset: undefined };
+  return { calibrationApplianceNode: undefined, indexOffset: undefined, calibrationApplianceNodeItem: undefined };
 }
 
 export const GetCalibrationApplianceNodeIntegerValueRequest: MessageFns<
@@ -1103,6 +1291,9 @@ export const GetCalibrationApplianceNodeIntegerValueRequest: MessageFns<
     }
     if (message.indexOffset !== undefined) {
       writer.uint32(16).int32(message.indexOffset);
+    }
+    if (message.calibrationApplianceNodeItem !== undefined) {
+      CollectionItemName.encode(message.calibrationApplianceNodeItem, writer.uint32(26).fork()).join();
     }
     return writer;
   },
@@ -1130,6 +1321,14 @@ export const GetCalibrationApplianceNodeIntegerValueRequest: MessageFns<
           message.indexOffset = reader.int32();
           continue;
         }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.calibrationApplianceNodeItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1153,6 +1352,10 @@ export const GetCalibrationApplianceNodeIntegerValueRequest: MessageFns<
         ? CollectionObjectName.fromPartial(object.calibrationApplianceNode)
         : undefined;
     message.indexOffset = object.indexOffset ?? undefined;
+    message.calibrationApplianceNodeItem =
+      (object.calibrationApplianceNodeItem !== undefined && object.calibrationApplianceNodeItem !== null)
+        ? CollectionItemName.fromPartial(object.calibrationApplianceNodeItem)
+        : undefined;
     return message;
   },
 };
@@ -1226,7 +1429,7 @@ export const GetCalibrationApplianceNodeIntegerValueResult: MessageFns<GetCalibr
   };
 
 function createBaseGetCalibrationApplianceNodeRealValueRequest(): GetCalibrationApplianceNodeRealValueRequest {
-  return { calibrationApplianceNode: undefined, indexOffset: undefined };
+  return { calibrationApplianceNode: undefined, indexOffset: undefined, calibrationApplianceNodeItem: undefined };
 }
 
 export const GetCalibrationApplianceNodeRealValueRequest: MessageFns<GetCalibrationApplianceNodeRealValueRequest> = {
@@ -1239,6 +1442,9 @@ export const GetCalibrationApplianceNodeRealValueRequest: MessageFns<GetCalibrat
     }
     if (message.indexOffset !== undefined) {
       writer.uint32(16).int32(message.indexOffset);
+    }
+    if (message.calibrationApplianceNodeItem !== undefined) {
+      CollectionItemName.encode(message.calibrationApplianceNodeItem, writer.uint32(26).fork()).join();
     }
     return writer;
   },
@@ -1266,6 +1472,14 @@ export const GetCalibrationApplianceNodeRealValueRequest: MessageFns<GetCalibrat
           message.indexOffset = reader.int32();
           continue;
         }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.calibrationApplianceNodeItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1287,6 +1501,10 @@ export const GetCalibrationApplianceNodeRealValueRequest: MessageFns<GetCalibrat
         ? CollectionObjectName.fromPartial(object.calibrationApplianceNode)
         : undefined;
     message.indexOffset = object.indexOffset ?? undefined;
+    message.calibrationApplianceNodeItem =
+      (object.calibrationApplianceNodeItem !== undefined && object.calibrationApplianceNodeItem !== null)
+        ? CollectionItemName.fromPartial(object.calibrationApplianceNodeItem)
+        : undefined;
     return message;
   },
 };
@@ -1354,13 +1572,16 @@ export const GetCalibrationApplianceNodeRealValueResult: MessageFns<GetCalibrati
 };
 
 function createBaseGetCalibrationApplianceNodeStatusRequest(): GetCalibrationApplianceNodeStatusRequest {
-  return { calibrationApplianceNode: undefined };
+  return { calibrationApplianceNode: undefined, calibrationApplianceNodeItem: undefined };
 }
 
 export const GetCalibrationApplianceNodeStatusRequest: MessageFns<GetCalibrationApplianceNodeStatusRequest> = {
   encode(message: GetCalibrationApplianceNodeStatusRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.calibrationApplianceNode !== undefined) {
       CollectionObjectName.encode(message.calibrationApplianceNode, writer.uint32(10).fork()).join();
+    }
+    if (message.calibrationApplianceNodeItem !== undefined) {
+      CollectionItemName.encode(message.calibrationApplianceNodeItem, writer.uint32(18).fork()).join();
     }
     return writer;
   },
@@ -1380,6 +1601,14 @@ export const GetCalibrationApplianceNodeStatusRequest: MessageFns<GetCalibration
           message.calibrationApplianceNode = CollectionObjectName.decode(reader, reader.uint32());
           continue;
         }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.calibrationApplianceNodeItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1397,6 +1626,10 @@ export const GetCalibrationApplianceNodeStatusRequest: MessageFns<GetCalibration
     message.calibrationApplianceNode =
       (object.calibrationApplianceNode !== undefined && object.calibrationApplianceNode !== null)
         ? CollectionObjectName.fromPartial(object.calibrationApplianceNode)
+        : undefined;
+    message.calibrationApplianceNodeItem =
+      (object.calibrationApplianceNodeItem !== undefined && object.calibrationApplianceNodeItem !== null)
+        ? CollectionItemName.fromPartial(object.calibrationApplianceNodeItem)
         : undefined;
     return message;
   },
@@ -1475,7 +1708,11 @@ export const GetCalibrationApplianceNodeStatusResult: MessageFns<GetCalibrationA
 };
 
 function createBaseSetCalibrationApplianceNodeCalibrationApplianceIpAddressRequest(): SetCalibrationApplianceNodeCalibrationApplianceIpAddressRequest {
-  return { calibrationApplianceNode: undefined, calibrationApplianceIpAddress: undefined };
+  return {
+    calibrationApplianceNode: undefined,
+    calibrationApplianceIpAddress: undefined,
+    calibrationApplianceNodeItem: undefined,
+  };
 }
 
 export const SetCalibrationApplianceNodeCalibrationApplianceIpAddressRequest: MessageFns<
@@ -1490,6 +1727,9 @@ export const SetCalibrationApplianceNodeCalibrationApplianceIpAddressRequest: Me
     }
     if (message.calibrationApplianceIpAddress !== undefined) {
       writer.uint32(18).string(message.calibrationApplianceIpAddress);
+    }
+    if (message.calibrationApplianceNodeItem !== undefined) {
+      CollectionItemName.encode(message.calibrationApplianceNodeItem, writer.uint32(26).fork()).join();
     }
     return writer;
   },
@@ -1520,6 +1760,14 @@ export const SetCalibrationApplianceNodeCalibrationApplianceIpAddressRequest: Me
           message.calibrationApplianceIpAddress = reader.string();
           continue;
         }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.calibrationApplianceNodeItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1543,6 +1791,10 @@ export const SetCalibrationApplianceNodeCalibrationApplianceIpAddressRequest: Me
         ? CollectionObjectName.fromPartial(object.calibrationApplianceNode)
         : undefined;
     message.calibrationApplianceIpAddress = object.calibrationApplianceIpAddress ?? undefined;
+    message.calibrationApplianceNodeItem =
+      (object.calibrationApplianceNodeItem !== undefined && object.calibrationApplianceNodeItem !== null)
+        ? CollectionItemName.fromPartial(object.calibrationApplianceNodeItem)
+        : undefined;
     return message;
   },
 };
@@ -1731,7 +1983,7 @@ export const SetCalibrationApplianceNodeDataResult: MessageFns<SetCalibrationApp
 };
 
 function createBaseSetCalibrationApplianceNodeDisplayRobotRequest(): SetCalibrationApplianceNodeDisplayRobotRequest {
-  return { calibrationApplianceNode: undefined, machineId: undefined };
+  return { calibrationApplianceNode: undefined, machineId: undefined, calibrationApplianceNodeItem: undefined };
 }
 
 export const SetCalibrationApplianceNodeDisplayRobotRequest: MessageFns<
@@ -1746,6 +1998,9 @@ export const SetCalibrationApplianceNodeDisplayRobotRequest: MessageFns<
     }
     if (message.machineId !== undefined) {
       CollectionMachineId.encode(message.machineId, writer.uint32(18).fork()).join();
+    }
+    if (message.calibrationApplianceNodeItem !== undefined) {
+      CollectionItemName.encode(message.calibrationApplianceNodeItem, writer.uint32(26).fork()).join();
     }
     return writer;
   },
@@ -1773,6 +2028,14 @@ export const SetCalibrationApplianceNodeDisplayRobotRequest: MessageFns<
           message.machineId = CollectionMachineId.decode(reader, reader.uint32());
           continue;
         }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.calibrationApplianceNodeItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1798,6 +2061,10 @@ export const SetCalibrationApplianceNodeDisplayRobotRequest: MessageFns<
     message.machineId = (object.machineId !== undefined && object.machineId !== null)
       ? CollectionMachineId.fromPartial(object.machineId)
       : undefined;
+    message.calibrationApplianceNodeItem =
+      (object.calibrationApplianceNodeItem !== undefined && object.calibrationApplianceNodeItem !== null)
+        ? CollectionItemName.fromPartial(object.calibrationApplianceNodeItem)
+        : undefined;
     return message;
   },
 };
@@ -1859,7 +2126,11 @@ export const SetCalibrationApplianceNodeDisplayRobotResult: MessageFns<SetCalibr
   };
 
 function createBaseSetCalibrationApplianceNodeInstrumentDwellTimeRequest(): SetCalibrationApplianceNodeInstrumentDwellTimeRequest {
-  return { calibrationApplianceNode: undefined, measurementDwellTime: undefined };
+  return {
+    calibrationApplianceNode: undefined,
+    measurementDwellTime: undefined,
+    calibrationApplianceNodeItem: undefined,
+  };
 }
 
 export const SetCalibrationApplianceNodeInstrumentDwellTimeRequest: MessageFns<
@@ -1874,6 +2145,9 @@ export const SetCalibrationApplianceNodeInstrumentDwellTimeRequest: MessageFns<
     }
     if (message.measurementDwellTime !== undefined) {
       writer.uint32(17).double(message.measurementDwellTime);
+    }
+    if (message.calibrationApplianceNodeItem !== undefined) {
+      CollectionItemName.encode(message.calibrationApplianceNodeItem, writer.uint32(26).fork()).join();
     }
     return writer;
   },
@@ -1901,6 +2175,14 @@ export const SetCalibrationApplianceNodeInstrumentDwellTimeRequest: MessageFns<
           message.measurementDwellTime = reader.double();
           continue;
         }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.calibrationApplianceNodeItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1924,6 +2206,10 @@ export const SetCalibrationApplianceNodeInstrumentDwellTimeRequest: MessageFns<
         ? CollectionObjectName.fromPartial(object.calibrationApplianceNode)
         : undefined;
     message.measurementDwellTime = object.measurementDwellTime ?? undefined;
+    message.calibrationApplianceNodeItem =
+      (object.calibrationApplianceNodeItem !== undefined && object.calibrationApplianceNodeItem !== null)
+        ? CollectionItemName.fromPartial(object.calibrationApplianceNodeItem)
+        : undefined;
     return message;
   },
 };
@@ -1986,7 +2272,7 @@ export const SetCalibrationApplianceNodeInstrumentDwellTimeResult: MessageFns<
 };
 
 function createBaseSetCalibrationApplianceNodeInstrumentRequest(): SetCalibrationApplianceNodeInstrumentRequest {
-  return { calibrationApplianceNode: undefined, instrument: undefined };
+  return { calibrationApplianceNode: undefined, instrument: undefined, calibrationApplianceNodeItem: undefined };
 }
 
 export const SetCalibrationApplianceNodeInstrumentRequest: MessageFns<SetCalibrationApplianceNodeInstrumentRequest> = {
@@ -1999,6 +2285,9 @@ export const SetCalibrationApplianceNodeInstrumentRequest: MessageFns<SetCalibra
     }
     if (message.instrument !== undefined) {
       CollectionInstrumentId.encode(message.instrument, writer.uint32(18).fork()).join();
+    }
+    if (message.calibrationApplianceNodeItem !== undefined) {
+      CollectionItemName.encode(message.calibrationApplianceNodeItem, writer.uint32(26).fork()).join();
     }
     return writer;
   },
@@ -2026,6 +2315,14 @@ export const SetCalibrationApplianceNodeInstrumentRequest: MessageFns<SetCalibra
           message.instrument = CollectionInstrumentId.decode(reader, reader.uint32());
           continue;
         }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.calibrationApplianceNodeItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -2051,6 +2348,10 @@ export const SetCalibrationApplianceNodeInstrumentRequest: MessageFns<SetCalibra
     message.instrument = (object.instrument !== undefined && object.instrument !== null)
       ? CollectionInstrumentId.fromPartial(object.instrument)
       : undefined;
+    message.calibrationApplianceNodeItem =
+      (object.calibrationApplianceNodeItem !== undefined && object.calibrationApplianceNodeItem !== null)
+        ? CollectionItemName.fromPartial(object.calibrationApplianceNodeItem)
+        : undefined;
     return message;
   },
 };
@@ -2109,7 +2410,12 @@ export const SetCalibrationApplianceNodeInstrumentResult: MessageFns<SetCalibrat
 };
 
 function createBaseSetCalibrationApplianceNodeIntegerValueRequest(): SetCalibrationApplianceNodeIntegerValueRequest {
-  return { calibrationApplianceNode: undefined, indexOffset: undefined, integerValue: undefined };
+  return {
+    calibrationApplianceNode: undefined,
+    indexOffset: undefined,
+    integerValue: undefined,
+    calibrationApplianceNodeItem: undefined,
+  };
 }
 
 export const SetCalibrationApplianceNodeIntegerValueRequest: MessageFns<
@@ -2127,6 +2433,9 @@ export const SetCalibrationApplianceNodeIntegerValueRequest: MessageFns<
     }
     if (message.integerValue !== undefined) {
       writer.uint32(24).int32(message.integerValue);
+    }
+    if (message.calibrationApplianceNodeItem !== undefined) {
+      CollectionItemName.encode(message.calibrationApplianceNodeItem, writer.uint32(34).fork()).join();
     }
     return writer;
   },
@@ -2162,6 +2471,14 @@ export const SetCalibrationApplianceNodeIntegerValueRequest: MessageFns<
           message.integerValue = reader.int32();
           continue;
         }
+        case 4: {
+          if (tag !== 34) {
+            break;
+          }
+
+          message.calibrationApplianceNodeItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -2186,6 +2503,10 @@ export const SetCalibrationApplianceNodeIntegerValueRequest: MessageFns<
         : undefined;
     message.indexOffset = object.indexOffset ?? undefined;
     message.integerValue = object.integerValue ?? undefined;
+    message.calibrationApplianceNodeItem =
+      (object.calibrationApplianceNodeItem !== undefined && object.calibrationApplianceNodeItem !== null)
+        ? CollectionItemName.fromPartial(object.calibrationApplianceNodeItem)
+        : undefined;
     return message;
   },
 };
@@ -2247,7 +2568,11 @@ export const SetCalibrationApplianceNodeIntegerValueResult: MessageFns<SetCalibr
   };
 
 function createBaseSetCalibrationApplianceNodeMeasurementFrameRequest(): SetCalibrationApplianceNodeMeasurementFrameRequest {
-  return { calibrationApplianceNode: undefined, measurementReferenceFrame: undefined };
+  return {
+    calibrationApplianceNode: undefined,
+    measurementReferenceFrame: undefined,
+    calibrationApplianceNodeItem: undefined,
+  };
 }
 
 export const SetCalibrationApplianceNodeMeasurementFrameRequest: MessageFns<
@@ -2262,6 +2587,9 @@ export const SetCalibrationApplianceNodeMeasurementFrameRequest: MessageFns<
     }
     if (message.measurementReferenceFrame !== undefined) {
       CollectionObjectName.encode(message.measurementReferenceFrame, writer.uint32(18).fork()).join();
+    }
+    if (message.calibrationApplianceNodeItem !== undefined) {
+      CollectionItemName.encode(message.calibrationApplianceNodeItem, writer.uint32(26).fork()).join();
     }
     return writer;
   },
@@ -2289,6 +2617,14 @@ export const SetCalibrationApplianceNodeMeasurementFrameRequest: MessageFns<
           message.measurementReferenceFrame = CollectionObjectName.decode(reader, reader.uint32());
           continue;
         }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.calibrationApplianceNodeItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -2314,6 +2650,10 @@ export const SetCalibrationApplianceNodeMeasurementFrameRequest: MessageFns<
     message.measurementReferenceFrame =
       (object.measurementReferenceFrame !== undefined && object.measurementReferenceFrame !== null)
         ? CollectionObjectName.fromPartial(object.measurementReferenceFrame)
+        : undefined;
+    message.calibrationApplianceNodeItem =
+      (object.calibrationApplianceNodeItem !== undefined && object.calibrationApplianceNodeItem !== null)
+        ? CollectionItemName.fromPartial(object.calibrationApplianceNodeItem)
         : undefined;
     return message;
   },
@@ -2377,7 +2717,11 @@ export const SetCalibrationApplianceNodeMeasurementFrameResult: MessageFns<
 };
 
 function createBaseSetCalibrationApplianceNodeMeasurementOffsetTransformRequest(): SetCalibrationApplianceNodeMeasurementOffsetTransformRequest {
-  return { calibrationApplianceNode: undefined, measurementOffsetTransform: undefined };
+  return {
+    calibrationApplianceNode: undefined,
+    measurementOffsetTransform: undefined,
+    calibrationApplianceNodeItem: undefined,
+  };
 }
 
 export const SetCalibrationApplianceNodeMeasurementOffsetTransformRequest: MessageFns<
@@ -2392,6 +2736,9 @@ export const SetCalibrationApplianceNodeMeasurementOffsetTransformRequest: Messa
     }
     if (message.measurementOffsetTransform !== undefined) {
       Transform.encode(message.measurementOffsetTransform, writer.uint32(18).fork()).join();
+    }
+    if (message.calibrationApplianceNodeItem !== undefined) {
+      CollectionItemName.encode(message.calibrationApplianceNodeItem, writer.uint32(26).fork()).join();
     }
     return writer;
   },
@@ -2422,6 +2769,14 @@ export const SetCalibrationApplianceNodeMeasurementOffsetTransformRequest: Messa
           message.measurementOffsetTransform = Transform.decode(reader, reader.uint32());
           continue;
         }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.calibrationApplianceNodeItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -2447,6 +2802,10 @@ export const SetCalibrationApplianceNodeMeasurementOffsetTransformRequest: Messa
     message.measurementOffsetTransform =
       (object.measurementOffsetTransform !== undefined && object.measurementOffsetTransform !== null)
         ? Transform.fromPartial(object.measurementOffsetTransform)
+        : undefined;
+    message.calibrationApplianceNodeItem =
+      (object.calibrationApplianceNodeItem !== undefined && object.calibrationApplianceNodeItem !== null)
+        ? CollectionItemName.fromPartial(object.calibrationApplianceNodeItem)
         : undefined;
     return message;
   },
@@ -2513,7 +2872,7 @@ export const SetCalibrationApplianceNodeMeasurementOffsetTransformResult: Messag
 };
 
 function createBaseSetCalibrationApplianceNodeMeasurementPointGroupRequest(): SetCalibrationApplianceNodeMeasurementPointGroupRequest {
-  return { calibrationApplianceNode: undefined, pointGroupName: undefined };
+  return { calibrationApplianceNode: undefined, pointGroupName: undefined, calibrationApplianceNodeItem: undefined };
 }
 
 export const SetCalibrationApplianceNodeMeasurementPointGroupRequest: MessageFns<
@@ -2528,6 +2887,9 @@ export const SetCalibrationApplianceNodeMeasurementPointGroupRequest: MessageFns
     }
     if (message.pointGroupName !== undefined) {
       CollectionObjectName.encode(message.pointGroupName, writer.uint32(18).fork()).join();
+    }
+    if (message.calibrationApplianceNodeItem !== undefined) {
+      CollectionItemName.encode(message.calibrationApplianceNodeItem, writer.uint32(26).fork()).join();
     }
     return writer;
   },
@@ -2555,6 +2917,14 @@ export const SetCalibrationApplianceNodeMeasurementPointGroupRequest: MessageFns
           message.pointGroupName = CollectionObjectName.decode(reader, reader.uint32());
           continue;
         }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.calibrationApplianceNodeItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -2580,6 +2950,10 @@ export const SetCalibrationApplianceNodeMeasurementPointGroupRequest: MessageFns
     message.pointGroupName = (object.pointGroupName !== undefined && object.pointGroupName !== null)
       ? CollectionObjectName.fromPartial(object.pointGroupName)
       : undefined;
+    message.calibrationApplianceNodeItem =
+      (object.calibrationApplianceNodeItem !== undefined && object.calibrationApplianceNodeItem !== null)
+        ? CollectionItemName.fromPartial(object.calibrationApplianceNodeItem)
+        : undefined;
     return message;
   },
 };
@@ -2642,7 +3016,11 @@ export const SetCalibrationApplianceNodeMeasurementPointGroupResult: MessageFns<
 };
 
 function createBaseSetCalibrationApplianceNodeMeasurementProfileRequest(): SetCalibrationApplianceNodeMeasurementProfileRequest {
-  return { calibrationApplianceNode: undefined, measurementProfile: undefined };
+  return {
+    calibrationApplianceNode: undefined,
+    measurementProfile: undefined,
+    calibrationApplianceNodeItem: undefined,
+  };
 }
 
 export const SetCalibrationApplianceNodeMeasurementProfileRequest: MessageFns<
@@ -2657,6 +3035,9 @@ export const SetCalibrationApplianceNodeMeasurementProfileRequest: MessageFns<
     }
     if (message.measurementProfile !== undefined) {
       writer.uint32(18).string(message.measurementProfile);
+    }
+    if (message.calibrationApplianceNodeItem !== undefined) {
+      CollectionItemName.encode(message.calibrationApplianceNodeItem, writer.uint32(26).fork()).join();
     }
     return writer;
   },
@@ -2684,6 +3065,14 @@ export const SetCalibrationApplianceNodeMeasurementProfileRequest: MessageFns<
           message.measurementProfile = reader.string();
           continue;
         }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.calibrationApplianceNodeItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -2707,6 +3096,10 @@ export const SetCalibrationApplianceNodeMeasurementProfileRequest: MessageFns<
         ? CollectionObjectName.fromPartial(object.calibrationApplianceNode)
         : undefined;
     message.measurementProfile = object.measurementProfile ?? undefined;
+    message.calibrationApplianceNodeItem =
+      (object.calibrationApplianceNodeItem !== undefined && object.calibrationApplianceNodeItem !== null)
+        ? CollectionItemName.fromPartial(object.calibrationApplianceNodeItem)
+        : undefined;
     return message;
   },
 };
@@ -2769,7 +3162,7 @@ export const SetCalibrationApplianceNodeMeasurementProfileResult: MessageFns<
 };
 
 function createBaseSetCalibrationApplianceNodeMeasurementTargetRequest(): SetCalibrationApplianceNodeMeasurementTargetRequest {
-  return { calibrationApplianceNode: undefined, measurementTarget: undefined };
+  return { calibrationApplianceNode: undefined, measurementTarget: undefined, calibrationApplianceNodeItem: undefined };
 }
 
 export const SetCalibrationApplianceNodeMeasurementTargetRequest: MessageFns<
@@ -2784,6 +3177,9 @@ export const SetCalibrationApplianceNodeMeasurementTargetRequest: MessageFns<
     }
     if (message.measurementTarget !== undefined) {
       writer.uint32(18).string(message.measurementTarget);
+    }
+    if (message.calibrationApplianceNodeItem !== undefined) {
+      CollectionItemName.encode(message.calibrationApplianceNodeItem, writer.uint32(26).fork()).join();
     }
     return writer;
   },
@@ -2811,6 +3207,14 @@ export const SetCalibrationApplianceNodeMeasurementTargetRequest: MessageFns<
           message.measurementTarget = reader.string();
           continue;
         }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.calibrationApplianceNodeItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -2834,6 +3238,10 @@ export const SetCalibrationApplianceNodeMeasurementTargetRequest: MessageFns<
         ? CollectionObjectName.fromPartial(object.calibrationApplianceNode)
         : undefined;
     message.measurementTarget = object.measurementTarget ?? undefined;
+    message.calibrationApplianceNodeItem =
+      (object.calibrationApplianceNodeItem !== undefined && object.calibrationApplianceNodeItem !== null)
+        ? CollectionItemName.fromPartial(object.calibrationApplianceNodeItem)
+        : undefined;
     return message;
   },
 };
@@ -2896,7 +3304,12 @@ export const SetCalibrationApplianceNodeMeasurementTargetResult: MessageFns<
 };
 
 function createBaseSetCalibrationApplianceNodeRealValueRequest(): SetCalibrationApplianceNodeRealValueRequest {
-  return { calibrationApplianceNode: undefined, indexOffset: undefined, realValue: undefined };
+  return {
+    calibrationApplianceNode: undefined,
+    indexOffset: undefined,
+    realValue: undefined,
+    calibrationApplianceNodeItem: undefined,
+  };
 }
 
 export const SetCalibrationApplianceNodeRealValueRequest: MessageFns<SetCalibrationApplianceNodeRealValueRequest> = {
@@ -2912,6 +3325,9 @@ export const SetCalibrationApplianceNodeRealValueRequest: MessageFns<SetCalibrat
     }
     if (message.realValue !== undefined) {
       writer.uint32(25).double(message.realValue);
+    }
+    if (message.calibrationApplianceNodeItem !== undefined) {
+      CollectionItemName.encode(message.calibrationApplianceNodeItem, writer.uint32(34).fork()).join();
     }
     return writer;
   },
@@ -2947,6 +3363,14 @@ export const SetCalibrationApplianceNodeRealValueRequest: MessageFns<SetCalibrat
           message.realValue = reader.double();
           continue;
         }
+        case 4: {
+          if (tag !== 34) {
+            break;
+          }
+
+          message.calibrationApplianceNodeItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -2969,6 +3393,10 @@ export const SetCalibrationApplianceNodeRealValueRequest: MessageFns<SetCalibrat
         : undefined;
     message.indexOffset = object.indexOffset ?? undefined;
     message.realValue = object.realValue ?? undefined;
+    message.calibrationApplianceNodeItem =
+      (object.calibrationApplianceNodeItem !== undefined && object.calibrationApplianceNodeItem !== null)
+        ? CollectionItemName.fromPartial(object.calibrationApplianceNodeItem)
+        : undefined;
     return message;
   },
 };
@@ -3024,7 +3452,7 @@ export const SetCalibrationApplianceNodeRealValueResult: MessageFns<SetCalibrati
 };
 
 function createBaseSetCalibrationApplianceNodeTrappingNodeIdRequest(): SetCalibrationApplianceNodeTrappingNodeIdRequest {
-  return { calibrationApplianceNode: undefined, trappingNodeId: undefined };
+  return { calibrationApplianceNode: undefined, trappingNodeId: undefined, calibrationApplianceNodeItem: undefined };
 }
 
 export const SetCalibrationApplianceNodeTrappingNodeIdRequest: MessageFns<
@@ -3039,6 +3467,9 @@ export const SetCalibrationApplianceNodeTrappingNodeIdRequest: MessageFns<
     }
     if (message.trappingNodeId !== undefined) {
       writer.uint32(16).int32(message.trappingNodeId);
+    }
+    if (message.calibrationApplianceNodeItem !== undefined) {
+      CollectionItemName.encode(message.calibrationApplianceNodeItem, writer.uint32(26).fork()).join();
     }
     return writer;
   },
@@ -3066,6 +3497,14 @@ export const SetCalibrationApplianceNodeTrappingNodeIdRequest: MessageFns<
           message.trappingNodeId = reader.int32();
           continue;
         }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.calibrationApplianceNodeItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -3089,6 +3528,10 @@ export const SetCalibrationApplianceNodeTrappingNodeIdRequest: MessageFns<
         ? CollectionObjectName.fromPartial(object.calibrationApplianceNode)
         : undefined;
     message.trappingNodeId = object.trappingNodeId ?? undefined;
+    message.calibrationApplianceNodeItem =
+      (object.calibrationApplianceNodeItem !== undefined && object.calibrationApplianceNodeItem !== null)
+        ? CollectionItemName.fromPartial(object.calibrationApplianceNodeItem)
+        : undefined;
     return message;
   },
 };
@@ -3151,7 +3594,7 @@ export const SetCalibrationApplianceNodeTrappingNodeIdResult: MessageFns<
 };
 
 function createBaseSkipCalibrationApplianceNodeMeasurementRequest(): SkipCalibrationApplianceNodeMeasurementRequest {
-  return { calibrationApplianceNode: undefined };
+  return { calibrationApplianceNode: undefined, calibrationApplianceNodeItem: undefined };
 }
 
 export const SkipCalibrationApplianceNodeMeasurementRequest: MessageFns<
@@ -3163,6 +3606,9 @@ export const SkipCalibrationApplianceNodeMeasurementRequest: MessageFns<
   ): BinaryWriter {
     if (message.calibrationApplianceNode !== undefined) {
       CollectionObjectName.encode(message.calibrationApplianceNode, writer.uint32(10).fork()).join();
+    }
+    if (message.calibrationApplianceNodeItem !== undefined) {
+      CollectionItemName.encode(message.calibrationApplianceNodeItem, writer.uint32(18).fork()).join();
     }
     return writer;
   },
@@ -3180,6 +3626,14 @@ export const SkipCalibrationApplianceNodeMeasurementRequest: MessageFns<
           }
 
           message.calibrationApplianceNode = CollectionObjectName.decode(reader, reader.uint32());
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.calibrationApplianceNodeItem = CollectionItemName.decode(reader, reader.uint32());
           continue;
         }
       }
@@ -3203,6 +3657,10 @@ export const SkipCalibrationApplianceNodeMeasurementRequest: MessageFns<
     message.calibrationApplianceNode =
       (object.calibrationApplianceNode !== undefined && object.calibrationApplianceNode !== null)
         ? CollectionObjectName.fromPartial(object.calibrationApplianceNode)
+        : undefined;
+    message.calibrationApplianceNodeItem =
+      (object.calibrationApplianceNodeItem !== undefined && object.calibrationApplianceNodeItem !== null)
+        ? CollectionItemName.fromPartial(object.calibrationApplianceNodeItem)
         : undefined;
     return message;
   },
@@ -3265,7 +3723,11 @@ export const SkipCalibrationApplianceNodeMeasurementResult: MessageFns<SkipCalib
   };
 
 function createBaseUpdateCalibrationApplianceNodeDisplayRobotJointsRequest(): UpdateCalibrationApplianceNodeDisplayRobotJointsRequest {
-  return { calibrationApplianceNode: undefined, enableDisplayRobotJointUpdates: undefined };
+  return {
+    calibrationApplianceNode: undefined,
+    enableDisplayRobotJointUpdates: undefined,
+    calibrationApplianceNodeItem: undefined,
+  };
 }
 
 export const UpdateCalibrationApplianceNodeDisplayRobotJointsRequest: MessageFns<
@@ -3280,6 +3742,9 @@ export const UpdateCalibrationApplianceNodeDisplayRobotJointsRequest: MessageFns
     }
     if (message.enableDisplayRobotJointUpdates !== undefined) {
       writer.uint32(16).bool(message.enableDisplayRobotJointUpdates);
+    }
+    if (message.calibrationApplianceNodeItem !== undefined) {
+      CollectionItemName.encode(message.calibrationApplianceNodeItem, writer.uint32(26).fork()).join();
     }
     return writer;
   },
@@ -3307,6 +3772,14 @@ export const UpdateCalibrationApplianceNodeDisplayRobotJointsRequest: MessageFns
           message.enableDisplayRobotJointUpdates = reader.bool();
           continue;
         }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.calibrationApplianceNodeItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -3330,6 +3803,10 @@ export const UpdateCalibrationApplianceNodeDisplayRobotJointsRequest: MessageFns
         ? CollectionObjectName.fromPartial(object.calibrationApplianceNode)
         : undefined;
     message.enableDisplayRobotJointUpdates = object.enableDisplayRobotJointUpdates ?? undefined;
+    message.calibrationApplianceNodeItem =
+      (object.calibrationApplianceNodeItem !== undefined && object.calibrationApplianceNodeItem !== null)
+        ? CollectionItemName.fromPartial(object.calibrationApplianceNodeItem)
+        : undefined;
     return message;
   },
 };

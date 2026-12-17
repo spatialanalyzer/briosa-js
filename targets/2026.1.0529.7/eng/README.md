@@ -9,7 +9,7 @@ generated-byte drift.
 
 ```powershell
 node ./eng/import-protocol-artifact.mjs `
-  --artifact C:\path\to\briosa-protocol-0.14.0-dev.2-sa-2026.1.0529.7.zip `
+  --artifact C:\path\to\briosa-protocol-0.14.0-dev.4-sa-2026.1.0529.7.zip `
   --update `
   --source-channel source_commit_bootstrap
 ```
@@ -48,15 +48,25 @@ against the Client 0.5.0 declarations, against the packed declarations, with
 and without `exactOptionalPropertyTypes`; `npm test` checks it against the
 source in both modes. `tests/compat/relationship-lists.ts` gets the same
 checks. It supplies and omits the inputs that Client 0.6 made optional.
+`tests/compat/tcp-fixtures.ts` checks that each TCP fixture signature takes or
+returns an item reference and refuses an object reference.
+`tests/compat/item-references.ts` checks the other 91 inputs that became item
+references, and that the report template is the only optional one.
 
-CI compares the packed declarations with three published packages. Run
-`npm run package:declarations` for 0.5.0 and add `-- --release 0.5.2`
-or `-- --release 0.6.0` to check the later releases.
+CI compares the packed declarations with four published packages. Run
+`npm run package:declarations` for 0.5.0. Add `-- --release <version>`
+to check 0.5.2, 0.6.0 or 0.7.0.
 Each public type must accept the published values and fit existing code. Each
 value must be usable where its published counterpart was. For both 0.5.x packages, the `widenedIn060` list
 in the script names the input properties that Client 0.6 made optional. Such a
 type must match the published one once those properties are supplied, and each
-listed property must have been required and now be optional. For 0.6.0 the comparison allows no further widening. The check downloads
+listed property must have been required and now be optional. For 0.6.0 and
+0.7.0 the comparison allows no further widening.
+The `retyped` map names the 95 input properties that changed from object to item
+references, by input type. `constructTcpFixture` also changed its result. The
+script rewrites only those in its copy of the published declarations, then
+compares everything as before. It then restores the published text and fails
+unless the comparison rejects exactly the 90 input types in the map. The check downloads
 the selected tarball from npm and verifies its SHA-256. For an offline check,
 use `npm run package:declarations -- --release <version> --baseline <tarball>`
 with a cached copy of that release.
