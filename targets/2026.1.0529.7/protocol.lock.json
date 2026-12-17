@@ -1,18 +1,18 @@
 {
   "schema_version": 2,
   "artifact": {
-    "name": "briosa-protocol-0.14.0-dev.2-sa-2026.1.0529.7",
-    "file_name": "briosa-protocol-0.14.0-dev.2-sa-2026.1.0529.7.zip",
-    "sha256": "926f17ad20251c1ecb72f8d7d40772e78ada4b103268862172d728d424100621",
-    "briosa_version": "0.14.0-dev.2",
-    "source_revision": "52fa80ae90d438445c5a9d9b1d7e988d4055ec97",
+    "name": "briosa-protocol-0.14.0-dev.4-sa-2026.1.0529.7",
+    "file_name": "briosa-protocol-0.14.0-dev.4-sa-2026.1.0529.7.zip",
+    "sha256": "7e67356c69503fdb608617942a77294c9b109f96c8b3c368ff9a60ad3328295f",
+    "briosa_version": "0.14.0-dev.4",
+    "source_revision": "5f4016bb5dd92feaa25e6e9592989b8930768702",
     "source_repository": "https://github.com/spatialanalyzer/briosa",
     "source_channel": "source_commit_bootstrap"
   },
   "protocol": {
     "generation_contract": "standard-protobuf-grpc",
-    "schema_sha256": "95a45b37db64c4f45e572f926819d586d20ce441fff64d0b392c4c17cfa99220",
-    "descriptor_sha256": "375e2e1402b38b48ae8008f745cce30baf0adadeadc81f0b2d15beab2b8ced4e",
+    "schema_sha256": "c6efc77414a7c283e3138a57827f24911217d2014b72adcc765855e8c399096b",
+    "descriptor_sha256": "3a2ea0aacc6b77bef8d69a267372b34fdbe6a2588e00366ea234346ceb875033",
     "package": "briosa",
     "generator": {
       "name": "ts-proto",

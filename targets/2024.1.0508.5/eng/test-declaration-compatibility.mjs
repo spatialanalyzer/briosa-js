@@ -17,6 +17,12 @@
 // baseline. Each gets its own checks in place of the one it can no longer
 // pass; every other check still applies to its type.
 //
+// The input properties listed in `retyped`, and one result, changed on purpose.
+// They are rewritten in the installed baseline copy first, so the candidate
+// must match each reviewed change exactly and the published declarations
+// everywhere else. A second comparison with the published text then has to
+// reject every listed input type and no other.
+//
 // Usage: npm run package:declarations [-- --release <version> --baseline <published tarball>]
 // Without --baseline the tarball is downloaded from the npm registry. Either
 // way its SHA-256 must match the pinned release.
@@ -67,8 +73,16 @@ const baselines = new Map([
         'b6a7a46a37285d042279f9d246da51f784e5842da52086024e570d8f34397f47',
     },
   ],
+  [
+    '0.7.0',
+    {
+      exports: 1782,
+      sha256:
+        'a51ef37991b540659fdbf3d6351bdeadb721210a50360bf6cba401c8147a2de6',
+    },
+  ],
 ]);
-// The 0.5.x baselines required these inputs. Against 0.6.0,
+// The 0.5.x baselines required these inputs. Against 0.6.0 and later,
 // check both directions of assignability for every type.
 const widenedIn060 = new Map([
   ['MakeNewSaReportInput', ['saReportTemplate']],
@@ -77,6 +91,167 @@ const widenedIn060 = new Map([
     ['individualPoints', 'pointGroups', 'pointClouds', 'objects'],
   ],
 ]);
+// Every baseline typed these inputs as objects. They are items. In each of them
+// CollectionObjectName, alone or in an Iterable, became CollectionItemName.
+const retyped = new Map([
+  ['AddCalibrationApplianceNodeInput', ['calibrationApplianceNodeToAdd']],
+  ['AddItemToSaReportAtLocationInput', ['reportName', 'itemName']],
+  ['AddNominalPointToTcpFixtureInput', ['tcpFixture']],
+  ['AppendItemsToSaReportInput', ['reportName', 'itemsToReport']],
+  ['CalculateTcpFixtureUncertaintiesInput', ['tcpFixture']],
+  [
+    'ClearCalibrationApplianceNodeTrapManagerRequestsInput',
+    ['calibrationApplianceNode'],
+  ],
+  ['CombineSaReportsInput', ['outputSaReportName']],
+  [
+    'ConnectDisconnectCalibrationApplianceNodeInput',
+    ['calibrationApplianceNode'],
+  ],
+  ['ConstructTcpFixtureInput', ['requestedTcpFixture']],
+  ['DeleteCalibrationApplianceNodeInput', ['calibrationApplianceNodeToDelete']],
+  ['DeleteChartInput', ['chartName']],
+  ['DeleteDimensionInput', ['dimensionName']],
+  ['DeleteEventInput', ['eventName']],
+  ['DeleteSaReportInput', ['reportName']],
+  ['DeleteSaReportTemplateInput', ['reportTemplateName']],
+  ['DeleteScaleBarInput', ['scaleBarName']],
+  [
+    'EnableDisableCalibrationApplianceNodeInstrumentAutoPointInput',
+    ['calibrationApplianceNode'],
+  ],
+  [
+    'EnableDisableCalibrationApplianceNodeTrapManagerInput',
+    ['calibrationApplianceNode'],
+  ],
+  ['GenerateUpdateTemplatedReportInput', ['reportTemplate']],
+  ['GeomRelationshipReuseIgnoredInputPointsInput', ['relationshipName']],
+  [
+    'GetCalibrationApplianceNodeIntegerValueInput',
+    ['calibrationApplianceNode'],
+  ],
+  ['GetCalibrationApplianceNodeRealValueInput', ['calibrationApplianceNode']],
+  ['GetCalibrationApplianceNodeStatusInput', ['calibrationApplianceNode']],
+  ['GetDimensionValueInput', ['dimensionName']],
+  ['GetGeomRelationshipAutoVectorsInput', ['relationshipName']],
+  ['GetGeomRelationshipCardinalPointsInput', ['relationshipName']],
+  ['GetGeomRelationshipCriteriaInput', ['relationshipName']],
+  ['GetGeomRelationshipMeasuredAvgPointInput', ['relationshipName']],
+  ['GetGeomRelationshipMeasuredGeometryInput', ['relationshipName']],
+  ['GetGeomRelationshipNominalAvgPointInput', ['relationshipName']],
+  ['GetGeomRelationshipNominalGeometryInput', ['relationshipName']],
+  ['GetGeomRelationshipPointListInput', ['relationshipName']],
+  ['GetGeomRelationshipProjectionPlaneInput', ['relationshipName']],
+  ['GetLastSolvedTcpFixtureUncertaintyCovarianceMatrixInput', ['tcpFixture']],
+  ['GetPipeRelationshipCutStatusInput', ['relationshipName']],
+  ['GetPipeRelationshipPropertiesInput', ['relationshipName']],
+  ['GetPipeRelationshipWeightsInput', ['relationshipName']],
+  ['GetRelationshipProjectionOptionsInput', ['relationshipName']],
+  ['GetRelationshipReportingFrameInput', ['relationshipName']],
+  ['GetRelationshipSubSamplingOptionsInput', ['relationshipName']],
+  ['GetRelationshipToleranceScalarTypeInput', ['relationshipName']],
+  ['GetRelationshipToleranceVectorTypeInput', ['relationshipName']],
+  ['GetRelationshipTypeInput', ['relationshipName']],
+  ['GetRelationshipWeightingInput', ['relationshipName']],
+  ['GetScaleBarStatsInput', ['scaleBarName']],
+  ['LocateInstrumentBestFitNominalGeometryInput', ['geometryRelationships']],
+  ['MakeNewSaReportInput', ['newSaReportName', 'saReportTemplate']],
+  ['MakePipeFittingRelationshipInput', ['relationshipName']],
+  ['MakePipeRelationshipCutInput', ['relationshipName']],
+  ['OutputSaReportToExcelInput', ['reportName']],
+  ['OutputSaReportToPdfInput', ['reportName']],
+  ['PipeRelationshipForceCutToFrameInput', ['relationshipName']],
+  ['QuickReportInput', ['itemName']],
+  ['RenameEventInput', ['originalEventName', 'newEventName']],
+  [
+    'SetCalibrationApplianceNodeCalibrationApplianceIpAddressInput',
+    ['calibrationApplianceNode'],
+  ],
+  [
+    'SetCalibrationApplianceNodeDisplayRobotInput',
+    ['calibrationApplianceNode'],
+  ],
+  ['SetCalibrationApplianceNodeInstrumentInput', ['calibrationApplianceNode']],
+  [
+    'SetCalibrationApplianceNodeInstrumentDwellTimeInput',
+    ['calibrationApplianceNode'],
+  ],
+  [
+    'SetCalibrationApplianceNodeIntegerValueInput',
+    ['calibrationApplianceNode'],
+  ],
+  [
+    'SetCalibrationApplianceNodeMeasurementFrameInput',
+    ['calibrationApplianceNode'],
+  ],
+  [
+    'SetCalibrationApplianceNodeMeasurementOffsetTransformInput',
+    ['calibrationApplianceNode'],
+  ],
+  [
+    'SetCalibrationApplianceNodeMeasurementPointGroupInput',
+    ['calibrationApplianceNode'],
+  ],
+  [
+    'SetCalibrationApplianceNodeMeasurementProfileInput',
+    ['calibrationApplianceNode'],
+  ],
+  [
+    'SetCalibrationApplianceNodeMeasurementTargetInput',
+    ['calibrationApplianceNode'],
+  ],
+  ['SetCalibrationApplianceNodeRealValueInput', ['calibrationApplianceNode']],
+  [
+    'SetCalibrationApplianceNodeTrappingNodeIdInput',
+    ['calibrationApplianceNode'],
+  ],
+  ['SetGeomRelationshipAutoVectorsNominalAvnInput', ['relationshipName']],
+  ['SetGeomRelationshipCardinalPointsInput', ['relationshipName']],
+  ['SetGeomRelationshipCriteriaInput', ['relationshipName']],
+  ['SetGeomRelationshipMeasuredGeometryInput', ['relationshipName']],
+  ['SetGeomRelationshipNominalGeometryInput', ['relationshipName']],
+  ['SetGeomRelationshipProjectionPlaneInput', ['relationshipName']],
+  [
+    'SetObjectToObjectDirectionRelationshipFitConstraintsInput',
+    ['relationshipName'],
+  ],
+  ['SetPipeRelationshipSegmentPropertiesInput', ['relationshipName']],
+  ['SetRelationshipAutoVectorsFitAvfInput', ['relationshipName']],
+  ['SetRelationshipDesiredMeasCountInput', ['relationshipName']],
+  ['SetRelationshipFitConstraintsScalarTypeInput', ['relationshipName']],
+  [
+    'SetRelationshipOrientationFitConstraintsVectorTypeInput',
+    ['relationshipName'],
+  ],
+  [
+    'SetRelationshipPositionFitConstraintsVectorTypeInput',
+    ['relationshipName'],
+  ],
+  ['SetRelationshipProjectionOptionsInput', ['relationshipName']],
+  ['SetRelationshipReportOptionsInput', ['relationshipName']],
+  ['SetRelationshipReportingFrameInput', ['relationshipName']],
+  ['SetRelationshipSubSamplingOptionsInput', ['relationshipName']],
+  ['SetRelationshipToleranceScalarTypeInput', ['relationshipName']],
+  ['SetRelationshipToleranceVectorTypeInput', ['relationshipName']],
+  ['SetRelationshipVoxelCloudDisplayInput', ['relationshipName']],
+  ['SetRelationshipWeightingInput', ['relationshipName']],
+  [
+    'ShowHideRelationshipWatchInput',
+    ['relationshipName', 'relationshipWatchWindowProperties'],
+  ],
+  [
+    'SkipCalibrationApplianceNodeMeasurementInput',
+    ['calibrationApplianceNode'],
+  ],
+  [
+    'UpdateCalibrationApplianceNodeDisplayRobotJointsInput',
+    ['calibrationApplianceNode'],
+  ],
+]);
+const retypedResult = [
+  '    constructTcpFixture(input: ConstructTcpFixtureInput, callOptions?: BriosaCallOptions): Promise<CollectionObjectName>;',
+  '    constructTcpFixture(input: ConstructTcpFixtureInput, callOptions?: BriosaCallOptions): Promise<CollectionItemName>;',
+];
 const { values: options } = parseArgs({
   options: {
     release: { type: 'string', default: '0.5.0' },
@@ -85,7 +260,7 @@ const { values: options } = parseArgs({
 });
 const version = options.release;
 const baseline = baselines.get(version);
-const widened = version === '0.6.0' ? new Map() : widenedIn060;
+const widened = version.startsWith('0.5.') ? widenedIn060 : new Map();
 assert.ok(baseline, 'Unknown declaration baseline.');
 const npm = process.env.npm_execpath;
 if (!npm) throw new Error('Run through npm run package:declarations.');
@@ -181,6 +356,48 @@ try {
     installed.version += '-candidate';
     writeFileSync(file, JSON.stringify(installed));
   }
+
+  // The published text of each declaration file that has a reviewed change.
+  const published = new Map(
+    ['waveAOperations.d.ts', 'waveBOperations.d.ts'].map((name) => {
+      const file = join(consumer, 'node_modules/briosa-baseline/dist', name);
+      return [file, readFileSync(file, 'utf8').replaceAll('\r\n', '\n')];
+    }),
+  );
+  const reviewed = new Map(published);
+  // Replaces text that occurs once in all the files together.
+  function review(before, after) {
+    const files = [...reviewed].filter(([, text]) => text.includes(before));
+    assert.equal(files.length, 1, `Not in exactly one file: ${before}`);
+    const [[file, text]] = files;
+    assert.equal(text.split(before).length, 2, `Not unique: ${before}`);
+    reviewed.set(file, text.replace(before, after));
+  }
+  let retypedInputs = 0;
+  for (const [name, properties] of retyped) {
+    const start = `export interface ${name} {\n`;
+    const file = [...reviewed.values()].find((text) => text.includes(start));
+    assert.ok(file !== undefined, `The baseline has no ${name}.`);
+    const from = file.indexOf(start);
+    const declaration = file.slice(from, file.indexOf('\n}\n', from) + 3);
+    let changed = declaration;
+    for (const property of properties) {
+      const line = new RegExp(
+        `(\\n {4}readonly ${property}\\??: )(?:CollectionObjectName|(Iterable<)CollectionObjectName>)((?: \\| undefined)?;\\n)`,
+        'u',
+      );
+      assert.match(changed, line, `The baseline ${name} has no ${property}.`);
+      changed = changed.replace(line, (_text, before, iterable, after) =>
+        iterable === undefined
+          ? `${before}CollectionItemName${after}`
+          : `${before}Iterable<CollectionItemName>${after}`,
+      );
+      retypedInputs += 1;
+    }
+    review(declaration, changed);
+  }
+  review(...retypedResult);
+  for (const [file, text] of reviewed) writeFileSync(file, text);
 
   const compilerOptions = {
     module: ts.ModuleKind.NodeNext,
@@ -379,36 +596,51 @@ try {
   const comparison = join(consumer, 'comparison.ts');
   writeFileSync(comparison, `${lines.join('\n')}\n`);
 
-  for (const exactOptionalPropertyTypes of [false, true]) {
+  // The failing checks of the comparison, each named after its export.
+  function incompatibilities(exactOptionalPropertyTypes) {
     const program = ts.createProgram([comparison], {
       ...compilerOptions,
       exactOptionalPropertyTypes,
     });
-    const diagnostics = ts.getPreEmitDiagnostics(program);
-    if (diagnostics.length > 0) {
-      // Each failing check is named after its export and direction.
-      const failures = diagnostics.slice(0, 50).map((diagnostic) => {
-        const message = ts.flattenDiagnosticMessageText(
-          diagnostic.messageText,
-          ' ',
-        );
-        if (diagnostic.file === undefined || diagnostic.start === undefined) {
-          return message;
-        }
-        const { line } = diagnostic.file.getLineAndCharacterOfPosition(
-          diagnostic.start,
-        );
-        const source = diagnostic.file.text.split('\n')[line] ?? '';
-        const check = /export type (\w+)/u.exec(source)?.[1] ?? source.trim();
-        return `${check}: ${message}`;
-      });
+    return ts.getPreEmitDiagnostics(program).map((diagnostic) => {
+      const message = ts.flattenDiagnosticMessageText(
+        diagnostic.messageText,
+        ' ',
+      );
+      if (diagnostic.file === undefined || diagnostic.start === undefined)
+        return { check: '', message };
+      const { line } = diagnostic.file.getLineAndCharacterOfPosition(
+        diagnostic.start,
+      );
+      const source = diagnostic.file.text.split('\n')[line] ?? '';
+      const check = /export type (\w+)/u.exec(source)?.[1] ?? source.trim();
+      return { check, message };
+    });
+  }
+  for (const exactOptionalPropertyTypes of [false, true]) {
+    const failures = incompatibilities(exactOptionalPropertyTypes);
+    if (failures.length > 0) {
       throw new Error(
-        `${diagnostics.length} declaration incompatibilities with ${metadata.name}@${version} (exactOptionalPropertyTypes: ${exactOptionalPropertyTypes}):\n${failures.join('\n')}`,
+        `${failures.length} declaration incompatibilities with ${metadata.name}@${version} (exactOptionalPropertyTypes: ${exactOptionalPropertyTypes}):\n${failures
+          .slice(0, 50)
+          .map(({ check, message }) => `${check}: ${message}`)
+          .join('\n')}`,
       );
     }
   }
+  // Negative control: without the reviewed changes, the same comparison has to
+  // reject each listed input type, and no other input type.
+  for (const [file, text] of published) writeFileSync(file, text);
+  const rejected = incompatibilities(true).flatMap(
+    ({ check }) => /^T_(\w+Input)_accepts_baseline$/u.exec(check)?.[1] ?? [],
+  );
+  assert.deepEqual(
+    rejected.sort(),
+    [...retyped.keys()].sort(),
+    'The published declarations do not reject exactly the reviewed inputs.',
+  );
   console.log(
-    `Verified ${metadata.name}@${metadata.version} against the published ${version} declarations: ${exportsList.length} exports (${types} types, ${values} values), ${methods} method parameter lists and ${widenings} input properties made optional, with and without exactOptionalPropertyTypes.`,
+    `Verified ${metadata.name}@${metadata.version} against the published ${version} declarations: ${exportsList.length} exports (${types} types, ${values} values), ${methods} method parameter lists, ${widenings} input properties made optional and ${retypedInputs} inputs and 1 result retyped from objects to items, with and without exactOptionalPropertyTypes. Without those reviewed changes, exactly ${rejected.length} input types are rejected.`,
   );
 } finally {
   if (dirname(consumer) === resolve(tmpdir())) {

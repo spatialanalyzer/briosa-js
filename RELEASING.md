@@ -4,6 +4,13 @@ Client `0.7.0` targets Server `0.14.0` for both SA releases. Upgrade client
 and server together. Client `0.6.0` supports Servers `0.10.0` through
 `0.13.1`. Client `0.7.0` rejects those versions and Server `0.9.2` before
 launch.
+
+The published 0.7.0 packages use the `0.14.0-dev.2` protocol checkpoint.
+The [item reference migration](docs/item-reference-migration.md) requires
+compatibility major 4, revision 1 or later. For these sources, check both
+packages against the server revision pinned in each `protocol.lock.json`
+for `0.14.0-dev.4`. Assign a new client version before publishing.
+
 This procedure does not establish licensed runtime or enterprise Artifactory
 validation, which remain outstanding before v1.0 promotion.
 

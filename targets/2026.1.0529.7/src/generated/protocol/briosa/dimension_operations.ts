@@ -22,7 +22,11 @@ import { MpExecutionDetails } from "./operation_outcomes.js";
 import { CollectionItemName, CollectionObjectName } from "./spatial_analyzer_values.js";
 
 export interface DeleteDimensionRequest {
-  dimensionName?: CollectionObjectName | undefined;
+  dimensionName?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to dimension_name. Supply exactly one of the two fields. */
+  dimensionItem?: CollectionItemName | undefined;
 }
 
 export interface DeleteDimensionResult {
@@ -30,7 +34,11 @@ export interface DeleteDimensionResult {
 }
 
 export interface GetDimensionValueRequest {
-  dimensionName?: CollectionObjectName | undefined;
+  dimensionName?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to dimension_name. Supply exactly one of the two fields. */
+  dimensionItem?: CollectionItemName | undefined;
 }
 
 export interface GetDimensionValueResult {
@@ -59,13 +67,16 @@ export interface SetDimensionToleranceResult {
 }
 
 function createBaseDeleteDimensionRequest(): DeleteDimensionRequest {
-  return { dimensionName: undefined };
+  return { dimensionName: undefined, dimensionItem: undefined };
 }
 
 export const DeleteDimensionRequest: MessageFns<DeleteDimensionRequest> = {
   encode(message: DeleteDimensionRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.dimensionName !== undefined) {
       CollectionObjectName.encode(message.dimensionName, writer.uint32(10).fork()).join();
+    }
+    if (message.dimensionItem !== undefined) {
+      CollectionItemName.encode(message.dimensionItem, writer.uint32(18).fork()).join();
     }
     return writer;
   },
@@ -85,6 +96,14 @@ export const DeleteDimensionRequest: MessageFns<DeleteDimensionRequest> = {
           message.dimensionName = CollectionObjectName.decode(reader, reader.uint32());
           continue;
         }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.dimensionItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -101,6 +120,9 @@ export const DeleteDimensionRequest: MessageFns<DeleteDimensionRequest> = {
     const message = createBaseDeleteDimensionRequest();
     message.dimensionName = (object.dimensionName !== undefined && object.dimensionName !== null)
       ? CollectionObjectName.fromPartial(object.dimensionName)
+      : undefined;
+    message.dimensionItem = (object.dimensionItem !== undefined && object.dimensionItem !== null)
+      ? CollectionItemName.fromPartial(object.dimensionItem)
       : undefined;
     return message;
   },
@@ -155,13 +177,16 @@ export const DeleteDimensionResult: MessageFns<DeleteDimensionResult> = {
 };
 
 function createBaseGetDimensionValueRequest(): GetDimensionValueRequest {
-  return { dimensionName: undefined };
+  return { dimensionName: undefined, dimensionItem: undefined };
 }
 
 export const GetDimensionValueRequest: MessageFns<GetDimensionValueRequest> = {
   encode(message: GetDimensionValueRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.dimensionName !== undefined) {
       CollectionObjectName.encode(message.dimensionName, writer.uint32(10).fork()).join();
+    }
+    if (message.dimensionItem !== undefined) {
+      CollectionItemName.encode(message.dimensionItem, writer.uint32(18).fork()).join();
     }
     return writer;
   },
@@ -181,6 +206,14 @@ export const GetDimensionValueRequest: MessageFns<GetDimensionValueRequest> = {
           message.dimensionName = CollectionObjectName.decode(reader, reader.uint32());
           continue;
         }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.dimensionItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -197,6 +230,9 @@ export const GetDimensionValueRequest: MessageFns<GetDimensionValueRequest> = {
     const message = createBaseGetDimensionValueRequest();
     message.dimensionName = (object.dimensionName !== undefined && object.dimensionName !== null)
       ? CollectionObjectName.fromPartial(object.dimensionName)
+      : undefined;
+    message.dimensionItem = (object.dimensionItem !== undefined && object.dimensionItem !== null)
+      ? CollectionItemName.fromPartial(object.dimensionItem)
       : undefined;
     return message;
   },

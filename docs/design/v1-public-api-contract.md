@@ -399,6 +399,15 @@ and `RangeError` for numeric ranges and reviewed domain invariants.
 
 ### Results, presence, and collections
 
+After Client 0.7.0, use `CollectionItemName` for the migrated inputs
+and the result of `constructTcpFixture`. The client sends only the item
+field. For a single returned object or item, including `focusedItem` in
+a successful trapping status read, it checks the collection, name, type
+and retrieval rows. A stored variable can contain an explicit `any`.
+A concrete reporting frame cannot. Invalid results raise
+`BriosaProtocolError` after `onMpCompletion` runs. No call is repeated.
+Request selectors and list entries retain their own presence rules.
+
 JavaScript expresses the shared MP output-cardinality rule as:
 
 - no MP output: `Promise<void>`;

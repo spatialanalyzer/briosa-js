@@ -128,7 +128,7 @@ class BudgetTransport implements ClientTransport {
           SpatialAnalyzerExecutionReadinessState.SPATIAL_ANALYZER_EXECUTION_READINESS_STATE_EXECUTION_READY,
         targetIsolationMode:
           TargetIsolationMode.TARGET_ISOLATION_MODE_SINGLE_TENANT,
-        compatibility: { major: 4, revision: bounds === undefined ? 0 : 1 },
+        compatibility: { major: 4, revision: 1 },
         readyForMp: this.#connected,
         ...(bounds === undefined ? {} : { lifecycleBounds: bounds }),
       },

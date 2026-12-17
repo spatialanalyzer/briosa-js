@@ -487,7 +487,15 @@ export interface ShowHideRelationshipWatchRequest {
   windowTopLeftXPosition?: number | undefined;
   windowTopLeftYPosition?: number | undefined;
   windowWidth?: number | undefined;
-  windowHeight?: number | undefined;
+  windowHeight?:
+    | number
+    | undefined;
+  /** Item alternative to relationship_name. Supply exactly one of the two fields. */
+  relationshipItem?:
+    | CollectionItemName
+    | undefined;
+  /** Item alternative to relationship_watch_window_properties. Supply exactly one of the two fields. */
+  relationshipWatchWindowPropertiesItem?: CollectionItemName | undefined;
 }
 
 export interface ShowHideRelationshipWatchResult {
@@ -5782,6 +5790,8 @@ function createBaseShowHideRelationshipWatchRequest(): ShowHideRelationshipWatch
     windowTopLeftYPosition: undefined,
     windowWidth: undefined,
     windowHeight: undefined,
+    relationshipItem: undefined,
+    relationshipWatchWindowPropertiesItem: undefined,
   };
 }
 
@@ -5807,6 +5817,12 @@ export const ShowHideRelationshipWatchRequest: MessageFns<ShowHideRelationshipWa
     }
     if (message.windowHeight !== undefined) {
       writer.uint32(56).int32(message.windowHeight);
+    }
+    if (message.relationshipItem !== undefined) {
+      CollectionItemName.encode(message.relationshipItem, writer.uint32(66).fork()).join();
+    }
+    if (message.relationshipWatchWindowPropertiesItem !== undefined) {
+      CollectionItemName.encode(message.relationshipWatchWindowPropertiesItem, writer.uint32(74).fork()).join();
     }
     return writer;
   },
@@ -5874,6 +5890,22 @@ export const ShowHideRelationshipWatchRequest: MessageFns<ShowHideRelationshipWa
           message.windowHeight = reader.int32();
           continue;
         }
+        case 8: {
+          if (tag !== 66) {
+            break;
+          }
+
+          message.relationshipItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
+        case 9: {
+          if (tag !== 74) {
+            break;
+          }
+
+          message.relationshipWatchWindowPropertiesItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -5900,6 +5932,14 @@ export const ShowHideRelationshipWatchRequest: MessageFns<ShowHideRelationshipWa
     message.windowTopLeftYPosition = object.windowTopLeftYPosition ?? undefined;
     message.windowWidth = object.windowWidth ?? undefined;
     message.windowHeight = object.windowHeight ?? undefined;
+    message.relationshipItem = (object.relationshipItem !== undefined && object.relationshipItem !== null)
+      ? CollectionItemName.fromPartial(object.relationshipItem)
+      : undefined;
+    message.relationshipWatchWindowPropertiesItem =
+      (object.relationshipWatchWindowPropertiesItem !== undefined &&
+          object.relationshipWatchWindowPropertiesItem !== null)
+        ? CollectionItemName.fromPartial(object.relationshipWatchWindowPropertiesItem)
+        : undefined;
     return message;
   },
 };

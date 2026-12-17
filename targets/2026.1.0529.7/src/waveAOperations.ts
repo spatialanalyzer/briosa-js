@@ -1,9 +1,11 @@
 // Drafted mechanically from the approved Briosa documentation contract.
 import { invokeClientOperation, type BriosaClient } from './client.js';
+import { toWireItemReference, toWireItemReferences } from './itemReferences.js';
 import type { BriosaCallOptions } from './models.js';
 import {
   getOperationValueSchema,
   mapOperationResponse,
+  nameResultCodec,
   operationScalarSchemas,
   repeatedOperationValue,
   requireOperationInput,
@@ -133,8 +135,8 @@ export interface AddFeatureChecksToReportBarInput {
 }
 
 export interface AddItemToSaReportAtLocationInput {
-  readonly reportName: CollectionObjectName;
-  readonly itemName: CollectionObjectName;
+  readonly reportName: CollectionItemName;
+  readonly itemName: CollectionItemName;
   readonly pageNumber?: number;
   readonly horizontalLocation?: number;
   readonly verticalLocation?: number;
@@ -187,8 +189,8 @@ export interface AngleBetweenTwoPlanesNormalsInput {
 }
 
 export interface AppendItemsToSaReportInput {
-  readonly reportName: CollectionObjectName;
-  readonly itemsToReport: Iterable<CollectionObjectName>;
+  readonly reportName: CollectionItemName;
+  readonly itemsToReport: Iterable<CollectionItemName>;
   readonly showReport?: boolean;
   readonly beginOnNewPage?: boolean;
 }
@@ -328,7 +330,7 @@ export interface ClearNamedDoubleListVariableInput {
 
 export interface CombineSaReportsInput {
   readonly saReportsToCombine: Iterable<CollectionItemName>;
-  readonly outputSaReportName: CollectionObjectName;
+  readonly outputSaReportName: CollectionItemName;
   readonly showReport?: boolean;
 }
 
@@ -416,7 +418,7 @@ export interface DefineReportTemplateInput {
 }
 
 export interface DeleteChartInput {
-  readonly chartName: CollectionObjectName;
+  readonly chartName: CollectionItemName;
 }
 
 export interface DeleteCustomTableInput {
@@ -424,11 +426,11 @@ export interface DeleteCustomTableInput {
 }
 
 export interface DeleteDimensionInput {
-  readonly dimensionName: CollectionObjectName;
+  readonly dimensionName: CollectionItemName;
 }
 
 export interface DeleteEventInput {
-  readonly eventName: CollectionObjectName;
+  readonly eventName: CollectionItemName;
 }
 
 export interface DeleteFolderInput {
@@ -461,15 +463,15 @@ export interface DeleteSaDocInput {
 }
 
 export interface DeleteSaReportInput {
-  readonly reportName: CollectionObjectName;
+  readonly reportName: CollectionItemName;
 }
 
 export interface DeleteSaReportTemplateInput {
-  readonly reportTemplateName: CollectionObjectName;
+  readonly reportTemplateName: CollectionItemName;
 }
 
 export interface DeleteScaleBarInput {
-  readonly scaleBarName: CollectionObjectName;
+  readonly scaleBarName: CollectionItemName;
 }
 
 export interface DeleteVariableInput {
@@ -776,7 +778,7 @@ export interface GenerateStandardHtmlReportInput {
 }
 
 export interface GenerateUpdateTemplatedReportInput {
-  readonly reportTemplate: CollectionObjectName;
+  readonly reportTemplate: CollectionItemName;
 }
 
 export interface GeomRelationshipIgnoreInputPointsInput {
@@ -784,7 +786,7 @@ export interface GeomRelationshipIgnoreInputPointsInput {
 }
 
 export interface GeomRelationshipReuseIgnoredInputPointsInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
 }
 
 export interface GetActiveLanguageResult {
@@ -894,7 +896,7 @@ export interface GetCylinderPropertiesResult {
 }
 
 export interface GetDimensionValueInput {
-  readonly dimensionName: CollectionObjectName;
+  readonly dimensionName: CollectionItemName;
 }
 
 export interface GetDimensionValueResult {
@@ -970,7 +972,7 @@ export interface GetFoldersByWildcardInput {
 }
 
 export interface GetGeomRelationshipAutoVectorsInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
 }
 
 export interface GetGeomRelationshipAutoVectorsResult {
@@ -986,11 +988,11 @@ export interface GetGeomRelationshipAutoVectorsResult {
 }
 
 export interface GetGeomRelationshipCardinalPointsInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
 }
 
 export interface GetGeomRelationshipCriteriaInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
   readonly criteria?: string;
 }
 
@@ -1008,23 +1010,23 @@ export interface GetGeomRelationshipCriteriaResult {
 }
 
 export interface GetGeomRelationshipMeasuredAvgPointInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
 }
 
 export interface GetGeomRelationshipMeasuredGeometryInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
 }
 
 export interface GetGeomRelationshipNominalAvgPointInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
 }
 
 export interface GetGeomRelationshipNominalGeometryInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
 }
 
 export interface GetGeomRelationshipPointListInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
 }
 
 export interface GetGeomRelationshipPointListResult {
@@ -1034,7 +1036,7 @@ export interface GetGeomRelationshipPointListResult {
 }
 
 export interface GetGeomRelationshipProjectionPlaneInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
 }
 
 export interface GetIntegerFromDataShareFileInput {
@@ -1194,7 +1196,7 @@ export interface GetOpcDaTagValueStringInput {
 }
 
 export interface GetPipeRelationshipCutStatusInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
 }
 
 export interface GetPipeRelationshipCutStatusResult {
@@ -1205,7 +1207,7 @@ export interface GetPipeRelationshipCutStatusResult {
 }
 
 export interface GetPipeRelationshipPropertiesInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
 }
 
 export interface GetPipeRelationshipPropertiesResult {
@@ -1222,7 +1224,7 @@ export interface GetPipeRelationshipPropertiesResult {
 }
 
 export interface GetPipeRelationshipWeightsInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
 }
 
 export interface GetPipeRelationshipWeightsResult {
@@ -1397,7 +1399,7 @@ export interface GetRelationshipOutlierRejectionScalarTypeResult {
 }
 
 export interface GetRelationshipProjectionOptionsInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
 }
 
 export interface GetRelationshipProjectionOptionsResult {
@@ -1413,11 +1415,11 @@ export interface GetRelationshipRefListVariableInput {
 }
 
 export interface GetRelationshipReportingFrameInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
 }
 
 export interface GetRelationshipSubSamplingOptionsInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
 }
 
 export interface GetRelationshipSubSamplingOptionsResult {
@@ -1428,7 +1430,7 @@ export interface GetRelationshipSubSamplingOptionsResult {
 }
 
 export interface GetRelationshipToleranceScalarTypeInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
 }
 
 export interface GetRelationshipToleranceScalarTypeResult {
@@ -1440,7 +1442,7 @@ export interface GetRelationshipToleranceScalarTypeResult {
 }
 
 export interface GetRelationshipToleranceVectorTypeInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
 }
 
 export interface GetRelationshipToleranceVectorTypeResult {
@@ -1464,11 +1466,11 @@ export interface GetRelationshipToleranceVectorTypeResult {
 }
 
 export interface GetRelationshipTypeInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
 }
 
 export interface GetRelationshipWeightingInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
 }
 
 export interface GetReportItemsReferenceListVariableInput {
@@ -1486,7 +1488,7 @@ export interface GetReportTagValueResult {
 }
 
 export interface GetScaleBarStatsInput {
-  readonly scaleBarName: CollectionObjectName;
+  readonly scaleBarName: CollectionItemName;
 }
 
 export interface GetScaleBarStatsResult {
@@ -1955,9 +1957,9 @@ export interface MakeLineFitProfileInput {
 }
 
 export interface MakeNewSaReportInput {
-  readonly newSaReportName: CollectionObjectName;
+  readonly newSaReportName: CollectionItemName;
   /** Omit to create a report without a template. */
-  readonly saReportTemplate?: CollectionObjectName | undefined;
+  readonly saReportTemplate?: CollectionItemName | undefined;
 }
 
 export interface MakeParaboloidFitProfileInput {
@@ -1974,13 +1976,13 @@ export interface MakeParaboloidFitProfileInput {
 }
 
 export interface MakePipeFittingRelationshipInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
   readonly pipe1ObjectName: CollectionObjectName;
   readonly pipe2ObjectName: CollectionObjectName;
 }
 
 export interface MakePipeRelationshipCutInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
   readonly pipe1MakeCut?: boolean;
   readonly pipe1CreateFrame?: boolean;
   readonly pipe1FrameName: CollectionObjectName;
@@ -2117,13 +2119,13 @@ export interface OpenTemplateFileInput {
 }
 
 export interface OutputSaReportToExcelInput {
-  readonly reportName: CollectionObjectName;
+  readonly reportName: CollectionItemName;
   readonly fileName: FileReference;
   readonly showFile?: boolean;
 }
 
 export interface OutputSaReportToPdfInput {
-  readonly reportName: CollectionObjectName;
+  readonly reportName: CollectionItemName;
   readonly fileName: FileReference;
   readonly showPdf?: boolean;
 }
@@ -2143,7 +2145,7 @@ export interface PatchNormalShiftPointInput {
 }
 
 export interface PipeRelationshipForceCutToFrameInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
   readonly pipe1ForceCutToFrame?: boolean;
   readonly pipe1FrameName: CollectionObjectName;
   readonly pipe2ForceCutToFrame?: boolean;
@@ -2306,7 +2308,7 @@ export interface QueryPointsToSinglePointInput {
 }
 
 export interface QuickReportInput {
-  readonly itemName: CollectionObjectName;
+  readonly itemName: CollectionItemName;
   /** Optional in the MP editor; the existing API presence and omission behavior is unchanged. */
   readonly reportName?: string;
   readonly openReport?: boolean;
@@ -2328,8 +2330,8 @@ export interface RemoveReportTagInput {
 }
 
 export interface RenameEventInput {
-  readonly originalEventName: CollectionObjectName;
-  readonly newEventName: CollectionObjectName;
+  readonly originalEventName: CollectionItemName;
+  readonly newEventName: CollectionItemName;
   readonly overwriteIfExists?: boolean;
 }
 
@@ -2637,7 +2639,7 @@ export interface SetGeomRelationshipAutoMeasureNominalFeatureInput {
 }
 
 export interface SetGeomRelationshipAutoVectorsNominalAvnInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
   readonly createAutoVectorsAvn?: boolean;
   readonly pointsType?: PointFilterInputType;
   readonly useVectorGroupCustomPrefix?: boolean;
@@ -2645,14 +2647,14 @@ export interface SetGeomRelationshipAutoVectorsNominalAvnInput {
 }
 
 export interface SetGeomRelationshipCardinalPointsInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
   readonly createCardinalPtsWhenFitting?: boolean;
   readonly prefixCardinalPtsNameWithRelName?: boolean;
   readonly cardinalPtsGroupName?: string;
 }
 
 export interface SetGeomRelationshipCriteriaInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
   readonly criteria?: string;
   readonly showInReport?: boolean;
   readonly toleranceOptions?: ToleranceScalarOptions;
@@ -2661,7 +2663,7 @@ export interface SetGeomRelationshipCriteriaInput {
 }
 
 export interface SetGeomRelationshipMeasuredGeometryInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
   readonly measuredGeometry: CollectionObjectName;
 }
 
@@ -2672,13 +2674,13 @@ export interface SetGeomRelationshipNominalAvgPointInput {
 }
 
 export interface SetGeomRelationshipNominalGeometryInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
   readonly compareToNominal?: boolean;
   readonly nominalGeometry: CollectionObjectName;
 }
 
 export interface SetGeomRelationshipProjectionPlaneInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
   readonly projectToPlane?: boolean;
   readonly projectionPlaneName: CollectionObjectName;
 }
@@ -2757,7 +2759,7 @@ export interface SetObjectReportingFrameInput {
 }
 
 export interface SetObjectToObjectDirectionRelationshipFitConstraintsInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
   readonly angleBetweenVectorsFitConstraints?: FitConstraintScalarOptions;
   readonly mutualPerpendicularLengthFitConstraints?: FitConstraintScalarOptions;
 }
@@ -2798,7 +2800,7 @@ export interface SetOverviewTitleInput {
 }
 
 export interface SetPipeRelationshipSegmentPropertiesInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
   readonly pipe1InnerDiameter?: number;
   readonly pipe1OuterDiameter?: number;
   readonly pipe1CutBegin?: number;
@@ -2896,7 +2898,7 @@ export interface SetPointWeightsFromUncertaintiesInput {
 }
 
 export interface SetRelationshipAutoVectorsFitAvfInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
   readonly createAutoVectorsAvf?: boolean;
   readonly useVectorGroupCustomPrefix?: boolean;
   readonly vectorGroupCustomPrefix?: string;
@@ -2909,7 +2911,7 @@ export interface SetRelationshipAutoVectorsGroupDefaultPrefixInput {
 }
 
 export interface SetRelationshipDesiredMeasCountInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
   readonly desiredMeasurementCount?: number;
 }
 
@@ -2919,12 +2921,12 @@ export interface SetRelationshipDormantStatusInput {
 }
 
 export interface SetRelationshipFitConstraintsScalarTypeInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
   readonly fitConstraintOptions?: FitConstraintScalarOptions;
 }
 
 export interface SetRelationshipOrientationFitConstraintsVectorTypeInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
   readonly orientationVectorConstraint: ToleranceVectorOptions;
 }
 
@@ -2933,12 +2935,12 @@ export interface SetRelationshipOutlierRejectionScalarTypeInput {
 }
 
 export interface SetRelationshipPositionFitConstraintsVectorTypeInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
   readonly positionVectorConstraint: ToleranceVectorOptions;
 }
 
 export interface SetRelationshipProjectionOptionsInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
   readonly projectionOptions?: ProjectionOptions;
 }
 
@@ -2948,12 +2950,12 @@ export interface SetRelationshipRefListVariableInput {
 }
 
 export interface SetRelationshipReportOptionsInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
   readonly reportOptions?: PointDeltaReportOptions;
 }
 
 export interface SetRelationshipReportingFrameInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
   readonly reportingFrame: CollectionObjectName;
 }
 
@@ -2963,7 +2965,7 @@ export interface SetRelationshipSigmoidalGapFitConstraintsInput {
 }
 
 export interface SetRelationshipSubSamplingOptionsInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
   readonly useEveryIthPoint?: boolean;
   readonly iValue?: number;
   readonly useNoMoreThanNPoints?: boolean;
@@ -2971,17 +2973,17 @@ export interface SetRelationshipSubSamplingOptionsInput {
 }
 
 export interface SetRelationshipToleranceScalarTypeInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
   readonly toleranceOptions?: ToleranceScalarOptions;
 }
 
 export interface SetRelationshipToleranceVectorTypeInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
   readonly vectorTolerance: ToleranceVectorOptions;
 }
 
 export interface SetRelationshipVoxelCloudDisplayInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
   readonly enableVoxelCloudDisplay?: boolean;
   /** -1.0 selects automatic detection. */
   readonly voxelSize?: number;
@@ -2994,7 +2996,7 @@ export interface SetRelationshipVoxelCloudDisplayInput {
 }
 
 export interface SetRelationshipWeightingInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
   readonly weight?: number;
 }
 
@@ -3243,9 +3245,9 @@ export interface ShowHideRelationshipReportInput {
 }
 
 export interface ShowHideRelationshipWatchInput {
-  readonly relationshipName: CollectionObjectName;
+  readonly relationshipName: CollectionItemName;
   readonly showRelationshipWatch?: boolean;
-  readonly relationshipWatchWindowProperties: CollectionObjectName;
+  readonly relationshipWatchWindowProperties: CollectionItemName;
   readonly windowTopLeftXPosition?: number;
   readonly windowTopLeftYPosition?: number;
   readonly windowWidth?: number;
@@ -4702,7 +4704,7 @@ export async function getObjectReportingFrame(
     'GetObjectReportingFrame',
     request,
     AnalysisOperationsProtocol.GetObjectReportingFrameRequest,
-    AnalysisOperationsProtocol.GetObjectReportingFrameResult,
+    nameResultCodec(AnalysisOperationsProtocol.GetObjectReportingFrameResult),
     options,
   );
   const mapped = mapOperationResponse(
@@ -6839,7 +6841,9 @@ export async function queryPointToObjects(
     'QueryPointToObjects',
     request,
     AnalysisOperationsProtocol.QueryPointToObjectsRequest,
-    AnalysisOperationsProtocol.QueryPointToObjectsResult,
+    nameResultCodec(AnalysisOperationsProtocol.QueryPointToObjectsResult, {
+      5: {},
+    }),
     options,
   );
   const mapped = mapOperationResponse(
@@ -8225,10 +8229,7 @@ export async function deleteDimension(
     throw new TypeError('input is required.');
   const request =
     DimensionOperationsProtocol.DeleteDimensionRequest.fromPartial({
-      dimensionName: toWireOperationValue(
-        getOperationValueSchema('collectionObjectName'),
-        requireOperationInput(input.dimensionName, 'dimensionName'),
-      ),
+      dimensionItem: toWireItemReference(input.dimensionName, 'dimensionName'),
     } as never);
   const response = await invokeClientOperation(
     briosa,
@@ -8255,10 +8256,7 @@ export async function getDimensionValue(
     throw new TypeError('input is required.');
   const request =
     DimensionOperationsProtocol.GetDimensionValueRequest.fromPartial({
-      dimensionName: toWireOperationValue(
-        getOperationValueSchema('collectionObjectName'),
-        requireOperationInput(input.dimensionName, 'dimensionName'),
-      ),
+      dimensionItem: toWireItemReference(input.dimensionName, 'dimensionName'),
     } as never);
   const response = await invokeClientOperation(
     briosa,
@@ -8358,10 +8356,7 @@ export async function deleteEvent(
   if (typeof input !== 'object' || input === null)
     throw new TypeError('input is required.');
   const request = EventOperationsProtocol.DeleteEventRequest.fromPartial({
-    eventName: toWireOperationValue(
-      getOperationValueSchema('collectionObjectName'),
-      requireOperationInput(input.eventName, 'eventName'),
-    ),
+    eventItem: toWireItemReference(input.eventName, 'eventName'),
   } as never);
   const response = await invokeClientOperation(
     briosa,
@@ -8450,7 +8445,7 @@ export async function getIthEventFromEventRefList(
     'GetIthEventFromEventRefList',
     request,
     EventOperationsProtocol.GetIthEventFromEventRefListRequest,
-    EventOperationsProtocol.GetIthEventFromEventRefListResult,
+    nameResultCodec(EventOperationsProtocol.GetIthEventFromEventRefListResult),
     options,
   );
   const mapped = mapOperationResponse(
@@ -8504,14 +8499,11 @@ export async function renameEvent(
   if (typeof input !== 'object' || input === null)
     throw new TypeError('input is required.');
   const request = EventOperationsProtocol.RenameEventRequest.fromPartial({
-    originalEventName: toWireOperationValue(
-      getOperationValueSchema('collectionObjectName'),
-      requireOperationInput(input.originalEventName, 'originalEventName'),
+    originalEventItem: toWireItemReference(
+      input.originalEventName,
+      'originalEventName',
     ),
-    newEventName: toWireOperationValue(
-      getOperationValueSchema('collectionObjectName'),
-      requireOperationInput(input.newEventName, 'newEventName'),
-    ),
+    newEventItem: toWireItemReference(input.newEventName, 'newEventName'),
     overwriteIfExists: toWireOperationValue(
       operationScalarSchemas.boolean,
       resolveOperationDefault(
@@ -12811,9 +12803,9 @@ export async function geomRelationshipReuseIgnoredInputPoints(
   const request =
     RelationshipOperationsProtocol.GeomRelationshipReuseIgnoredInputPointsRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
       } as never,
     );
@@ -12843,9 +12835,9 @@ export async function getGeomRelationshipAutoVectors(
   const request =
     RelationshipOperationsProtocol.GetGeomRelationshipAutoVectorsRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
       } as never,
     );
@@ -12855,7 +12847,10 @@ export async function getGeomRelationshipAutoVectors(
     'GetGeomRelationshipAutoVectors',
     request,
     RelationshipOperationsProtocol.GetGeomRelationshipAutoVectorsRequest,
-    RelationshipOperationsProtocol.GetGeomRelationshipAutoVectorsResult,
+    nameResultCodec(
+      RelationshipOperationsProtocol.GetGeomRelationshipAutoVectorsResult,
+      { 2: {}, 4: {} },
+    ),
     options,
   );
   const mapped = mapOperationResponse(
@@ -12897,9 +12892,9 @@ export async function getGeomRelationshipCardinalPoints(
   const request =
     RelationshipOperationsProtocol.GetGeomRelationshipCardinalPointsRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
       } as never,
     );
@@ -12935,9 +12930,9 @@ export async function getGeomRelationshipCriteria(
   const request =
     RelationshipOperationsProtocol.GetGeomRelationshipCriteriaRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
         criteria: toWireOperationValue(
           operationScalarSchemas.string,
@@ -12990,9 +12985,9 @@ export async function getGeomRelationshipMeasuredAvgPoint(
   const request =
     RelationshipOperationsProtocol.GetGeomRelationshipMeasuredAvgPointRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
       } as never,
     );
@@ -13028,9 +13023,9 @@ export async function getGeomRelationshipMeasuredGeometry(
   const request =
     RelationshipOperationsProtocol.GetGeomRelationshipMeasuredGeometryRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
       } as never,
     );
@@ -13040,7 +13035,9 @@ export async function getGeomRelationshipMeasuredGeometry(
     'GetGeomRelationshipMeasuredGeometry',
     request,
     RelationshipOperationsProtocol.GetGeomRelationshipMeasuredGeometryRequest,
-    RelationshipOperationsProtocol.GetGeomRelationshipMeasuredGeometryResult,
+    nameResultCodec(
+      RelationshipOperationsProtocol.GetGeomRelationshipMeasuredGeometryResult,
+    ),
     options,
   );
   const mapped = mapOperationResponse(
@@ -13066,9 +13063,9 @@ export async function getGeomRelationshipNominalAvgPoint(
   const request =
     RelationshipOperationsProtocol.GetGeomRelationshipNominalAvgPointRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
       } as never,
     );
@@ -13104,9 +13101,9 @@ export async function getGeomRelationshipNominalGeometry(
   const request =
     RelationshipOperationsProtocol.GetGeomRelationshipNominalGeometryRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
       } as never,
     );
@@ -13116,7 +13113,9 @@ export async function getGeomRelationshipNominalGeometry(
     'GetGeomRelationshipNominalGeometry',
     request,
     RelationshipOperationsProtocol.GetGeomRelationshipNominalGeometryRequest,
-    RelationshipOperationsProtocol.GetGeomRelationshipNominalGeometryResult,
+    nameResultCodec(
+      RelationshipOperationsProtocol.GetGeomRelationshipNominalGeometryResult,
+    ),
     options,
   );
   const mapped = mapOperationResponse(
@@ -13142,9 +13141,9 @@ export async function getGeomRelationshipPointList(
   const request =
     RelationshipOperationsProtocol.GetGeomRelationshipPointListRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
       } as never,
     );
@@ -13190,9 +13189,9 @@ export async function getGeomRelationshipProjectionPlane(
   const request =
     RelationshipOperationsProtocol.GetGeomRelationshipProjectionPlaneRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
       } as never,
     );
@@ -13202,7 +13201,9 @@ export async function getGeomRelationshipProjectionPlane(
     'GetGeomRelationshipProjectionPlane',
     request,
     RelationshipOperationsProtocol.GetGeomRelationshipProjectionPlaneRequest,
-    RelationshipOperationsProtocol.GetGeomRelationshipProjectionPlaneResult,
+    nameResultCodec(
+      RelationshipOperationsProtocol.GetGeomRelationshipProjectionPlaneResult,
+    ),
     options,
   );
   const mapped = mapOperationResponse(
@@ -13228,9 +13229,9 @@ export async function getPipeRelationshipCutStatus(
   const request =
     RelationshipOperationsProtocol.GetPipeRelationshipCutStatusRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
       } as never,
     );
@@ -13273,9 +13274,9 @@ export async function getPipeRelationshipProperties(
   const request =
     RelationshipOperationsProtocol.GetPipeRelationshipPropertiesRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
       } as never,
     );
@@ -13285,7 +13286,10 @@ export async function getPipeRelationshipProperties(
     'GetPipeRelationshipProperties',
     request,
     RelationshipOperationsProtocol.GetPipeRelationshipPropertiesRequest,
-    RelationshipOperationsProtocol.GetPipeRelationshipPropertiesResult,
+    nameResultCodec(
+      RelationshipOperationsProtocol.GetPipeRelationshipPropertiesResult,
+      { 1: {}, 6: {} },
+    ),
     options,
   );
   const mapped = mapOperationResponse(
@@ -13340,9 +13344,9 @@ export async function getPipeRelationshipWeights(
   const request =
     RelationshipOperationsProtocol.GetPipeRelationshipWeightsRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
       } as never,
     );
@@ -13476,9 +13480,9 @@ export async function getRelationshipProjectionOptions(
   const request =
     RelationshipOperationsProtocol.GetRelationshipProjectionOptionsRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
       } as never,
     );
@@ -13530,9 +13534,9 @@ export async function getRelationshipReportingFrame(
   const request =
     RelationshipOperationsProtocol.GetRelationshipReportingFrameRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
       } as never,
     );
@@ -13542,7 +13546,9 @@ export async function getRelationshipReportingFrame(
     'GetRelationshipReportingFrame',
     request,
     RelationshipOperationsProtocol.GetRelationshipReportingFrameRequest,
-    RelationshipOperationsProtocol.GetRelationshipReportingFrameResult,
+    nameResultCodec(
+      RelationshipOperationsProtocol.GetRelationshipReportingFrameResult,
+    ),
     options,
   );
   const mapped = mapOperationResponse(
@@ -13568,9 +13574,9 @@ export async function getRelationshipSubSamplingOptions(
   const request =
     RelationshipOperationsProtocol.GetRelationshipSubSamplingOptionsRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
       } as never,
     );
@@ -13609,9 +13615,9 @@ export async function getRelationshipToleranceScalarType(
   const request =
     RelationshipOperationsProtocol.GetRelationshipToleranceScalarTypeRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
       } as never,
     );
@@ -13651,9 +13657,9 @@ export async function getRelationshipToleranceVectorType(
   const request =
     RelationshipOperationsProtocol.GetRelationshipToleranceVectorTypeRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
       } as never,
     );
@@ -13724,9 +13730,9 @@ export async function getRelationshipType(
     throw new TypeError('input is required.');
   const request =
     RelationshipOperationsProtocol.GetRelationshipTypeRequest.fromPartial({
-      relationshipName: toWireOperationValue(
-        getOperationValueSchema('collectionObjectName'),
-        requireOperationInput(input.relationshipName, 'relationshipName'),
+      relationshipItem: toWireItemReference(
+        input.relationshipName,
+        'relationshipName',
       ),
     } as never);
   const response = await invokeClientOperation(
@@ -13754,9 +13760,9 @@ export async function getRelationshipWeighting(
     throw new TypeError('input is required.');
   const request =
     RelationshipOperationsProtocol.GetRelationshipWeightingRequest.fromPartial({
-      relationshipName: toWireOperationValue(
-        getOperationValueSchema('collectionObjectName'),
-        requireOperationInput(input.relationshipName, 'relationshipName'),
+      relationshipItem: toWireItemReference(
+        input.relationshipName,
+        'relationshipName',
       ),
     } as never);
   const response = await invokeClientOperation(
@@ -13785,9 +13791,9 @@ export async function makePipeFittingRelationship(
   const request =
     RelationshipOperationsProtocol.MakePipeFittingRelationshipRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
         pipe1ObjectName: toWireOperationValue(
           getOperationValueSchema('collectionObjectName'),
@@ -13824,9 +13830,9 @@ export async function makePipeRelationshipCut(
     throw new TypeError('input is required.');
   const request =
     RelationshipOperationsProtocol.MakePipeRelationshipCutRequest.fromPartial({
-      relationshipName: toWireOperationValue(
-        getOperationValueSchema('collectionObjectName'),
-        requireOperationInput(input.relationshipName, 'relationshipName'),
+      relationshipItem: toWireItemReference(
+        input.relationshipName,
+        'relationshipName',
       ),
       pipe1MakeCut: toWireOperationValue(
         operationScalarSchemas.boolean,
@@ -13887,9 +13893,9 @@ export async function pipeRelationshipForceCutToFrame(
   const request =
     RelationshipOperationsProtocol.PipeRelationshipForceCutToFrameRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
         pipe1ForceCutToFrame: toWireOperationValue(
           operationScalarSchemas.boolean,
@@ -13987,9 +13993,9 @@ export async function setGeomRelationshipAutoVectorsNominalAvn(
   const request =
     RelationshipOperationsProtocol.SetGeomRelationshipAutoVectorsNominalAvnRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
         createAutoVectorsAvn: toWireOperationValue(
           operationScalarSchemas.boolean,
@@ -14051,9 +14057,9 @@ export async function setGeomRelationshipCardinalPoints(
   const request =
     RelationshipOperationsProtocol.SetGeomRelationshipCardinalPointsRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
         createCardinalPtsWhenFitting: toWireOperationValue(
           operationScalarSchemas.boolean,
@@ -14107,9 +14113,9 @@ export async function setGeomRelationshipCriteria(
   const request =
     RelationshipOperationsProtocol.SetGeomRelationshipCriteriaRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
         criteria: toWireOperationValue(
           operationScalarSchemas.string,
@@ -14171,9 +14177,9 @@ export async function setGeomRelationshipMeasuredGeometry(
   const request =
     RelationshipOperationsProtocol.SetGeomRelationshipMeasuredGeometryRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
         measuredGeometry: toWireOperationValue(
           getOperationValueSchema('collectionObjectName'),
@@ -14254,9 +14260,9 @@ export async function setGeomRelationshipNominalGeometry(
   const request =
     RelationshipOperationsProtocol.SetGeomRelationshipNominalGeometryRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
         compareToNominal: toWireOperationValue(
           operationScalarSchemas.boolean,
@@ -14298,9 +14304,9 @@ export async function setGeomRelationshipProjectionPlane(
   const request =
     RelationshipOperationsProtocol.SetGeomRelationshipProjectionPlaneRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
         projectToPlane: toWireOperationValue(
           operationScalarSchemas.boolean,
@@ -14341,9 +14347,9 @@ export async function setObjectToObjectDirectionRelationshipFitConstraints(
   const request =
     RelationshipOperationsProtocol.SetObjectToObjectDirectionRelationshipFitConstraintsRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
         angleBetweenVectorsFitConstraints: toWireOperationValue(
           getOperationValueSchema('fitConstraintScalarOptions'),
@@ -14389,9 +14395,9 @@ export async function setPipeRelationshipSegmentProperties(
   const request =
     RelationshipOperationsProtocol.SetPipeRelationshipSegmentPropertiesRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
         pipe1InnerDiameter: toWireOperationValue(
           operationScalarSchemas.number,
@@ -14549,9 +14555,9 @@ export async function setRelationshipAutoVectorsFitAvf(
   const request =
     RelationshipOperationsProtocol.SetRelationshipAutoVectorsFitAvfRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
         createAutoVectorsAvf: toWireOperationValue(
           operationScalarSchemas.boolean,
@@ -14657,9 +14663,9 @@ export async function setRelationshipDesiredMeasCount(
   const request =
     RelationshipOperationsProtocol.SetRelationshipDesiredMeasCountRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
         desiredMeasurementCount: toWireOperationValue(
           operationScalarSchemas.integer,
@@ -14733,9 +14739,9 @@ export async function setRelationshipFitConstraintsScalarType(
   const request =
     RelationshipOperationsProtocol.SetRelationshipFitConstraintsScalarTypeRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
         fitConstraintOptions: toWireOperationValue(
           getOperationValueSchema('fitConstraintScalarOptions'),
@@ -14773,9 +14779,9 @@ export async function setRelationshipOrientationFitConstraintsVectorType(
   const request =
     RelationshipOperationsProtocol.SetRelationshipOrientationFitConstraintsVectorTypeRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
         orientationVectorConstraint: toWireOperationValue(
           getOperationValueSchema('toleranceVectorOptions'),
@@ -14844,9 +14850,9 @@ export async function setRelationshipPositionFitConstraintsVectorType(
   const request =
     RelationshipOperationsProtocol.SetRelationshipPositionFitConstraintsVectorTypeRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
         positionVectorConstraint: toWireOperationValue(
           getOperationValueSchema('toleranceVectorOptions'),
@@ -14883,9 +14889,9 @@ export async function setRelationshipProjectionOptions(
   const request =
     RelationshipOperationsProtocol.SetRelationshipProjectionOptionsRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
         projectionOptions: toWireOperationValue(
           getOperationValueSchema('projectionOptions'),
@@ -14923,9 +14929,9 @@ export async function setRelationshipReportingFrame(
   const request =
     RelationshipOperationsProtocol.SetRelationshipReportingFrameRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
         reportingFrame: toWireOperationValue(
           getOperationValueSchema('collectionObjectName'),
@@ -14999,9 +15005,9 @@ export async function setRelationshipSubSamplingOptions(
   const request =
     RelationshipOperationsProtocol.SetRelationshipSubSamplingOptionsRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
         useEveryIthPoint: toWireOperationValue(
           operationScalarSchemas.boolean,
@@ -15055,9 +15061,9 @@ export async function setRelationshipToleranceScalarType(
   const request =
     RelationshipOperationsProtocol.SetRelationshipToleranceScalarTypeRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
         toleranceOptions: toWireOperationValue(
           getOperationValueSchema('toleranceScalarOptions'),
@@ -15095,9 +15101,9 @@ export async function setRelationshipToleranceVectorType(
   const request =
     RelationshipOperationsProtocol.SetRelationshipToleranceVectorTypeRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
         vectorTolerance: toWireOperationValue(
           getOperationValueSchema('toleranceVectorOptions'),
@@ -15131,9 +15137,9 @@ export async function setRelationshipVoxelCloudDisplay(
   const request =
     RelationshipOperationsProtocol.SetRelationshipVoxelCloudDisplayRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
         enableVoxelCloudDisplay: toWireOperationValue(
           operationScalarSchemas.boolean,
@@ -15214,9 +15220,9 @@ export async function setRelationshipWeighting(
     throw new TypeError('input is required.');
   const request =
     RelationshipOperationsProtocol.SetRelationshipWeightingRequest.fromPartial({
-      relationshipName: toWireOperationValue(
-        getOperationValueSchema('collectionObjectName'),
-        requireOperationInput(input.relationshipName, 'relationshipName'),
+      relationshipItem: toWireItemReference(
+        input.relationshipName,
+        'relationshipName',
       ),
       weight: toWireOperationValue(
         operationScalarSchemas.number,
@@ -15499,14 +15505,8 @@ export async function addItemToSaReportAtLocation(
     throw new TypeError('input is required.');
   const request =
     ReportingOperationsProtocol.AddItemToSaReportAtLocationRequest.fromPartial({
-      reportName: toWireOperationValue(
-        getOperationValueSchema('collectionObjectName'),
-        requireOperationInput(input.reportName, 'reportName'),
-      ),
-      itemName: toWireOperationValue(
-        getOperationValueSchema('collectionObjectName'),
-        requireOperationInput(input.itemName, 'itemName'),
-      ),
+      reportItem: toWireItemReference(input.reportName, 'reportName'),
+      item: toWireItemReference(input.itemName, 'itemName'),
       pageNumber: toWireOperationValue(
         operationScalarSchemas.integer,
         resolveOperationDefault(input.pageNumber, 0, 'pageNumber'),
@@ -15655,14 +15655,8 @@ export async function appendItemsToSaReport(
     throw new TypeError('input is required.');
   const request =
     ReportingOperationsProtocol.AppendItemsToSaReportRequest.fromPartial({
-      reportName: toWireOperationValue(
-        getOperationValueSchema('collectionObjectName'),
-        requireOperationInput(input.reportName, 'reportName'),
-      ),
-      itemsToReport: toWireOperationValue(
-        repeatedOperationValue(getOperationValueSchema('collectionObjectName')),
-        requireOperationInput(input.itemsToReport, 'itemsToReport'),
-      ),
+      reportItem: toWireItemReference(input.reportName, 'reportName'),
+      reportItems: toWireItemReferences(input.itemsToReport, 'itemsToReport'),
       showReport: toWireOperationValue(
         operationScalarSchemas.boolean,
         resolveOperationDefault(input.showReport, false, 'showReport'),
@@ -15837,9 +15831,9 @@ export async function combineSaReports(
         repeatedOperationValue(getOperationValueSchema('collectionItemName')),
         requireOperationInput(input.saReportsToCombine, 'saReportsToCombine'),
       ),
-      outputSaReportName: toWireOperationValue(
-        getOperationValueSchema('collectionObjectName'),
-        requireOperationInput(input.outputSaReportName, 'outputSaReportName'),
+      outputSaReportItem: toWireItemReference(
+        input.outputSaReportName,
+        'outputSaReportName',
       ),
       showReport: toWireOperationValue(
         operationScalarSchemas.boolean,
@@ -16011,10 +16005,7 @@ export async function deleteChart(
   if (typeof input !== 'object' || input === null)
     throw new TypeError('input is required.');
   const request = ReportingOperationsProtocol.DeleteChartRequest.fromPartial({
-    chartName: toWireOperationValue(
-      getOperationValueSchema('collectionObjectName'),
-      requireOperationInput(input.chartName, 'chartName'),
-    ),
+    chartItem: toWireItemReference(input.chartName, 'chartName'),
   } as never);
   const response = await invokeClientOperation(
     briosa,
@@ -16129,10 +16120,7 @@ export async function deleteSaReport(
     throw new TypeError('input is required.');
   const request = ReportingOperationsProtocol.DeleteSaReportRequest.fromPartial(
     {
-      reportName: toWireOperationValue(
-        getOperationValueSchema('collectionObjectName'),
-        requireOperationInput(input.reportName, 'reportName'),
-      ),
+      reportItem: toWireItemReference(input.reportName, 'reportName'),
     } as never,
   );
   const response = await invokeClientOperation(
@@ -16160,9 +16148,9 @@ export async function deleteSaReportTemplate(
     throw new TypeError('input is required.');
   const request =
     ReportingOperationsProtocol.DeleteSaReportTemplateRequest.fromPartial({
-      reportTemplateName: toWireOperationValue(
-        getOperationValueSchema('collectionObjectName'),
-        requireOperationInput(input.reportTemplateName, 'reportTemplateName'),
+      reportTemplateItem: toWireItemReference(
+        input.reportTemplateName,
+        'reportTemplateName',
       ),
     } as never);
   const response = await invokeClientOperation(
@@ -16265,9 +16253,9 @@ export async function generateUpdateTemplatedReport(
   const request =
     ReportingOperationsProtocol.GenerateUpdateTemplatedReportRequest.fromPartial(
       {
-        reportTemplate: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.reportTemplate, 'reportTemplate'),
+        reportTemplateItem: toWireItemReference(
+          input.reportTemplate,
+          'reportTemplate',
         ),
       } as never,
     );
@@ -16507,16 +16495,16 @@ export async function makeNewSaReport(
   const template = input.saReportTemplate;
   const request =
     ReportingOperationsProtocol.MakeNewSaReportRequest.fromPartial({
-      newSaReportName: toWireOperationValue(
-        getOperationValueSchema('collectionObjectName'),
-        requireOperationInput(input.newSaReportName, 'newSaReportName'),
+      newSaReportItem: toWireItemReference(
+        input.newSaReportName,
+        'newSaReportName',
       ),
-      saReportTemplate:
+      saReportTemplateItem:
         template === undefined
           ? undefined
-          : toWireOperationValue(
-              getOperationValueSchema('collectionObjectName'),
+          : toWireItemReference(
               resolveOperationDefault(template, undefined, 'saReportTemplate'),
+              'saReportTemplate',
             ),
     } as never);
   const response = await invokeClientOperation(
@@ -16775,10 +16763,7 @@ export async function outputSaReportToExcel(
     throw new TypeError('input is required.');
   const request =
     ReportingOperationsProtocol.OutputSaReportToExcelRequest.fromPartial({
-      reportName: toWireOperationValue(
-        getOperationValueSchema('collectionObjectName'),
-        requireOperationInput(input.reportName, 'reportName'),
-      ),
+      reportItem: toWireItemReference(input.reportName, 'reportName'),
       fileName: toWireOperationValue(
         getOperationValueSchema('fileReference'),
         requireOperationInput(input.fileName, 'fileName'),
@@ -16813,10 +16798,7 @@ export async function outputSaReportToPdf(
     throw new TypeError('input is required.');
   const request =
     ReportingOperationsProtocol.OutputSaReportToPdfRequest.fromPartial({
-      reportName: toWireOperationValue(
-        getOperationValueSchema('collectionObjectName'),
-        requireOperationInput(input.reportName, 'reportName'),
-      ),
+      reportItem: toWireItemReference(input.reportName, 'reportName'),
       fileName: toWireOperationValue(
         getOperationValueSchema('fileReference'),
         requireOperationInput(input.fileName, 'fileName'),
@@ -16850,10 +16832,7 @@ export async function quickReport(
   if (typeof input !== 'object' || input === null)
     throw new TypeError('input is required.');
   const request = ReportingOperationsProtocol.QuickReportRequest.fromPartial({
-    itemName: toWireOperationValue(
-      getOperationValueSchema('collectionObjectName'),
-      requireOperationInput(input.itemName, 'itemName'),
-    ),
+    item: toWireItemReference(input.itemName, 'itemName'),
     reportName: toWireOperationValue(
       operationScalarSchemas.string,
       resolveOperationDefault(input.reportName, '', 'reportName'),
@@ -17496,9 +17475,9 @@ export async function setRelationshipReportOptions(
   const request =
     ReportingOperationsProtocol.SetRelationshipReportOptionsRequest.fromPartial(
       {
-        relationshipName: toWireOperationValue(
-          getOperationValueSchema('collectionObjectName'),
-          requireOperationInput(input.relationshipName, 'relationshipName'),
+        relationshipItem: toWireItemReference(
+          input.relationshipName,
+          'relationshipName',
         ),
         reportOptions: toWireOperationValue(
           getOperationValueSchema('pointDeltaReportOptions'),
@@ -17770,10 +17749,7 @@ export async function deleteScaleBar(
   if (typeof input !== 'object' || input === null)
     throw new TypeError('input is required.');
   const request = ScaleBarOperationsProtocol.DeleteScaleBarRequest.fromPartial({
-    scaleBarName: toWireOperationValue(
-      getOperationValueSchema('collectionObjectName'),
-      requireOperationInput(input.scaleBarName, 'scaleBarName'),
-    ),
+    scaleBarItem: toWireItemReference(input.scaleBarName, 'scaleBarName'),
   } as never);
   const response = await invokeClientOperation(
     briosa,
@@ -17800,10 +17776,7 @@ export async function getScaleBarStats(
     throw new TypeError('input is required.');
   const request =
     ScaleBarOperationsProtocol.GetScaleBarStatsRequest.fromPartial({
-      scaleBarName: toWireOperationValue(
-        getOperationValueSchema('collectionObjectName'),
-        requireOperationInput(input.scaleBarName, 'scaleBarName'),
-      ),
+      scaleBarItem: toWireItemReference(input.scaleBarName, 'scaleBarName'),
     } as never);
   const response = await invokeClientOperation(
     briosa,
@@ -18455,7 +18428,9 @@ export async function getWorkingFrameProperties(
     'GetWorkingFrameProperties',
     request,
     UtilityOperationsProtocol.GetWorkingFramePropertiesRequest,
-    UtilityOperationsProtocol.GetWorkingFramePropertiesResult,
+    nameResultCodec(UtilityOperationsProtocol.GetWorkingFramePropertiesResult, {
+      3: {},
+    }),
     options,
   );
   const mapped = mapOperationResponse(
@@ -19863,7 +19838,7 @@ export async function getCollectionObjectNameVariable(
     'GetCollectionObjectNameVariable',
     request,
     VariablesProtocol.GetCollectionObjectNameVariableRequest,
-    VariablesProtocol.GetCollectionObjectNameVariableResult,
+    nameResultCodec(VariablesProtocol.GetCollectionObjectNameVariableResult),
     options,
   );
   const mapped = mapOperationResponse(
@@ -21171,7 +21146,10 @@ export async function getIthVectorFromVectorNameRefList(
     'GetIthVectorFromVectorNameRefList',
     request,
     VectorOperationsProtocol.GetIthVectorFromVectorNameRefListRequest,
-    VectorOperationsProtocol.GetIthVectorFromVectorNameRefListResult,
+    nameResultCodec(
+      VectorOperationsProtocol.GetIthVectorFromVectorNameRefListResult,
+      { 1: {}, 3: {}, 4: {}, 5: {}, 6: {} },
+    ),
     options,
   );
   const mapped = mapOperationResponse(
@@ -23273,9 +23251,9 @@ export async function showHideRelationshipWatch(
     throw new TypeError('input is required.');
   const request =
     ViewControlProtocol.ShowHideRelationshipWatchRequest.fromPartial({
-      relationshipName: toWireOperationValue(
-        getOperationValueSchema('collectionObjectName'),
-        requireOperationInput(input.relationshipName, 'relationshipName'),
+      relationshipItem: toWireItemReference(
+        input.relationshipName,
+        'relationshipName',
       ),
       showRelationshipWatch: toWireOperationValue(
         operationScalarSchemas.boolean,
@@ -23285,12 +23263,9 @@ export async function showHideRelationshipWatch(
           'showRelationshipWatch',
         ),
       ),
-      relationshipWatchWindowProperties: toWireOperationValue(
-        getOperationValueSchema('collectionObjectName'),
-        requireOperationInput(
-          input.relationshipWatchWindowProperties,
-          'relationshipWatchWindowProperties',
-        ),
+      relationshipWatchWindowPropertiesItem: toWireItemReference(
+        input.relationshipWatchWindowProperties,
+        'relationshipWatchWindowProperties',
       ),
       windowTopLeftXPosition: toWireOperationValue(
         operationScalarSchemas.integer,

@@ -63,7 +63,7 @@ for (const [exit, diagnostic] of [
           spatialAnalyzerTarget: briosaProtocolIdentity.spatialAnalyzerTarget,
           runtimeIdentifier: 'win-x64',
           contractMajor: 4,
-          contractRevision: 0,
+          contractRevision: 1,
           manifestSha256: 'a'.repeat(64),
           scope: 'portable',
         },

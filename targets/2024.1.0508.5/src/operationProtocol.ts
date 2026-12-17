@@ -1,4 +1,16 @@
-import { BriosaProtocolError } from './errors.js';
+import { BinaryReader } from '@bufbuild/protobuf/wire';
+import {
+  mergeMessageFields,
+  type MessageFields,
+} from './mergeMessageFields.js';
+import type { OperationCodec } from './transport.js';
+import { BriosaProtocolError, mapMpExecution } from './errors.js';
+import type { MpExecutionDetails as WireMpExecutionDetails } from './generated/protocol/briosa/operation_outcomes.js';
+import type {
+  CollectionItemName,
+  CollectionObjectName,
+} from './operationValues.js';
+import type { CurrentTrappingStatus } from './waveBOperationValues.js';
 import { registerWaveBOperationValueSchemas } from './waveBOperationSchemas.js';
 
 export type OperationValueSchema =
@@ -931,6 +943,25 @@ export function resolveOperationDefault<T>(
   return value === undefined ? fallback : value;
 }
 
+// Read each entry while the iterator still points to it. A generator may
+// yield one object repeatedly, changing its fields between yields.
+export function mapOperationList(
+  value: unknown,
+  convert: (item: unknown, index: number) => unknown,
+): unknown[] {
+  if (
+    typeof value === 'string' ||
+    value === null ||
+    value === undefined ||
+    typeof (value as Iterable<unknown>)[Symbol.iterator] !== 'function'
+  ) {
+    throw new TypeError(
+      'MP collection input must be a finite non-string iterable.',
+    );
+  }
+  return Array.from(value as Iterable<unknown>, convert);
+}
+
 export function toWireOperationValue(
   schema: OperationValueSchema,
   value: unknown,
@@ -946,21 +977,10 @@ export function toWireOperationValue(
       if (index <= 0) throw new RangeError(`Unknown MP choice: ${value}`);
       return index;
     }
-    case 'repeated': {
-      if (
-        typeof value === 'string' ||
-        value === null ||
-        value === undefined ||
-        typeof (value as Iterable<unknown>)[Symbol.iterator] !== 'function'
-      ) {
-        throw new TypeError(
-          'MP collection input must be a finite non-string iterable.',
-        );
-      }
-      return Array.from(value as Iterable<unknown>, (item) =>
+    case 'repeated':
+      return mapOperationList(value, (item) =>
         toWireOperationValue(schema.item, item),
       );
-    }
     case 'listWrapper': {
       const values = toWireOperationValue(
         { kind: 'repeated', item: schema.item },
@@ -999,6 +1019,39 @@ export function toWireOperationValue(
   }
 }
 
+// Protobuf strings have lengths. A leading U+FEFF belongs to the name.
+// Dropping it can make the returned reference identify a different entity.
+export function nameResultCodec<T>(
+  codec: {
+    encode(message: T): { finish(): Uint8Array };
+    decode(input: BinaryReader | Uint8Array): T;
+  },
+  outputs: MessageFields = { 1: {} },
+  diagnostic = 'name-output-invalid',
+): OperationCodec<T> {
+  // Every operation has exactly one execution message. Its retrievals
+  // are repeated and must retain their order across split messages.
+  const fields = { ...outputs, 1000: {} };
+  return {
+    encode: (message) => codec.encode(message),
+    decode(bytes) {
+      const decoder = new TextDecoder('utf-8', {
+        ignoreBOM: true,
+        fatal: true,
+      });
+      try {
+        return codec.decode(
+          new BinaryReader(mergeMessageFields(bytes, fields), (value) =>
+            decoder.decode(value),
+          ),
+        );
+      } catch {
+        throw new BriosaProtocolError(diagnostic);
+      }
+    },
+  };
+}
+
 export function mapOperationResponse(
   response: Readonly<Record<string, unknown>>,
   outputs: readonly (readonly [
@@ -1012,16 +1065,106 @@ export function mapOperationResponse(
   if (outputs.length === 1) {
     const [name, schema, , optional] = outputs[0]!;
     if (optional === true && response[name] === undefined) return undefined;
-    return fromWireOperationValue(schema, requireOutput(response[name], name));
+    return readOutput(response, name, schema, outputs);
   }
   const result: Record<string, unknown> = {};
   for (const [name, schema, publicName, optional] of outputs) {
     const value =
       optional === true && response[name] === undefined
         ? undefined
-        : fromWireOperationValue(schema, requireOutput(response[name], name));
+        : readOutput(response, name, schema, outputs);
     assignPublicOutput(result, publicName ?? name, value);
   }
+  return result;
+}
+
+// These outputs retain an explicit Any. All other single object getters
+// return a concrete object. Lists and request selectors use separate rules.
+const allowsAnyObject = new Set([
+  'value',
+  'workingFrame',
+  'vectorGroupName',
+  'autoVectorsNominalName',
+  'autoVectorsFitName',
+  'projectionPlaneName',
+  'collectionObjectName',
+]);
+
+// Match the server's Unicode White_Space test. JavaScript trim() differs
+// for the next-line character and byte order mark.
+export function nonblank(value: string | undefined): boolean {
+  return value !== undefined && /\P{White_Space}/u.test(value);
+}
+
+function readOutput(
+  response: Readonly<Record<string, unknown>>,
+  name: string,
+  schema: OperationValueSchema,
+  outputs: readonly (readonly [string, ...unknown[]])[],
+): unknown {
+  const result = fromWireOperationValue(
+    schema,
+    requireOutput(response[name], name),
+  );
+  if (schema.kind !== 'message') return result;
+
+  if (schema.name === 'CollectionObjectName') {
+    const reference = result as CollectionObjectName;
+    if (
+      !nonblank(reference.collectionName) ||
+      !nonblank(reference.objectName) ||
+      (reference.objectType === 'any' && !allowsAnyObject.has(name))
+    )
+      throw new BriosaProtocolError('object-reference-incomplete');
+  } else if (
+    schema.name === 'CurrentTrappingStatus' ||
+    schema.name === 'CollectionItemName'
+  ) {
+    // Construct checks the selected encoding and its sole row together.
+    if (name === 'resultingTcpFixtureItem') return result;
+    let item: CollectionItemName | undefined;
+    if (schema.name === 'CurrentTrappingStatus') {
+      const status = result as CurrentTrappingStatus;
+      if (status.instrument === undefined)
+        throw new BriosaProtocolError(
+          'required-domain-field-missing:instrument',
+        );
+      item = status.focusedItem;
+    } else {
+      item = result as CollectionItemName;
+    }
+    if (
+      item?.itemType === undefined ||
+      !nonblank(item.collectionName) ||
+      !nonblank(item.itemName)
+    )
+      throw new BriosaProtocolError('item-reference-incomplete');
+  } else {
+    return result;
+  }
+
+  // The common call path has already notified the completion observer.
+  const execution = response.execution as WireMpExecutionDetails | undefined;
+  // Wire labels include the numbered pipe and dotted status paths.
+  const expected = new Set(
+    schema.name === 'CurrentTrappingStatus'
+      ? ['status.active', 'status.focused_item', 'status.instrument']
+      : outputs.map(([key]) =>
+          key.replace(/[A-Z0-9]/g, (letter) => '_' + letter.toLowerCase()),
+        ),
+  );
+  const rows =
+    execution === undefined ? [] : mapMpExecution(execution).outputRetrievals;
+  if (
+    rows.length !== expected.size ||
+    rows.some(
+      (row) =>
+        row.state !== 'retrieved' ||
+        row.diagnosticCode !== null ||
+        !expected.delete(row.fieldName),
+    )
+  )
+    throw new BriosaProtocolError('name-retrieval-invalid');
   return result;
 }
 

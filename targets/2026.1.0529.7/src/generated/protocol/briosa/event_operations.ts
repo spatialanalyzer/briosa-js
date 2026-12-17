@@ -22,7 +22,11 @@ import { MpExecutionDetails } from "./operation_outcomes.js";
 import { CollectionItemName, CollectionObjectName, FileReference } from "./spatial_analyzer_values.js";
 
 export interface DeleteEventRequest {
-  eventName?: CollectionObjectName | undefined;
+  eventName?:
+    | CollectionObjectName
+    | undefined;
+  /** Item alternative to event_name. Supply exactly one of the two fields. */
+  eventItem?: CollectionItemName | undefined;
 }
 
 export interface DeleteEventResult {
@@ -62,7 +66,15 @@ export interface GetNumberOfEventsInEventRefListResult {
 export interface RenameEventRequest {
   originalEventName?: CollectionObjectName | undefined;
   newEventName?: CollectionObjectName | undefined;
-  overwriteIfExists?: boolean | undefined;
+  overwriteIfExists?:
+    | boolean
+    | undefined;
+  /** Item alternative to original_event_name. Supply exactly one of the two fields. */
+  originalEventItem?:
+    | CollectionItemName
+    | undefined;
+  /** Item alternative to new_event_name. Supply exactly one of the two fields. */
+  newEventItem?: CollectionItemName | undefined;
 }
 
 export interface RenameEventResult {
@@ -70,13 +82,16 @@ export interface RenameEventResult {
 }
 
 function createBaseDeleteEventRequest(): DeleteEventRequest {
-  return { eventName: undefined };
+  return { eventName: undefined, eventItem: undefined };
 }
 
 export const DeleteEventRequest: MessageFns<DeleteEventRequest> = {
   encode(message: DeleteEventRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.eventName !== undefined) {
       CollectionObjectName.encode(message.eventName, writer.uint32(10).fork()).join();
+    }
+    if (message.eventItem !== undefined) {
+      CollectionItemName.encode(message.eventItem, writer.uint32(18).fork()).join();
     }
     return writer;
   },
@@ -96,6 +111,14 @@ export const DeleteEventRequest: MessageFns<DeleteEventRequest> = {
           message.eventName = CollectionObjectName.decode(reader, reader.uint32());
           continue;
         }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.eventItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -112,6 +135,9 @@ export const DeleteEventRequest: MessageFns<DeleteEventRequest> = {
     const message = createBaseDeleteEventRequest();
     message.eventName = (object.eventName !== undefined && object.eventName !== null)
       ? CollectionObjectName.fromPartial(object.eventName)
+      : undefined;
+    message.eventItem = (object.eventItem !== undefined && object.eventItem !== null)
+      ? CollectionItemName.fromPartial(object.eventItem)
       : undefined;
     return message;
   },
@@ -539,7 +565,13 @@ export const GetNumberOfEventsInEventRefListResult: MessageFns<GetNumberOfEvents
 };
 
 function createBaseRenameEventRequest(): RenameEventRequest {
-  return { originalEventName: undefined, newEventName: undefined, overwriteIfExists: undefined };
+  return {
+    originalEventName: undefined,
+    newEventName: undefined,
+    overwriteIfExists: undefined,
+    originalEventItem: undefined,
+    newEventItem: undefined,
+  };
 }
 
 export const RenameEventRequest: MessageFns<RenameEventRequest> = {
@@ -552,6 +584,12 @@ export const RenameEventRequest: MessageFns<RenameEventRequest> = {
     }
     if (message.overwriteIfExists !== undefined) {
       writer.uint32(24).bool(message.overwriteIfExists);
+    }
+    if (message.originalEventItem !== undefined) {
+      CollectionItemName.encode(message.originalEventItem, writer.uint32(34).fork()).join();
+    }
+    if (message.newEventItem !== undefined) {
+      CollectionItemName.encode(message.newEventItem, writer.uint32(42).fork()).join();
     }
     return writer;
   },
@@ -587,6 +625,22 @@ export const RenameEventRequest: MessageFns<RenameEventRequest> = {
           message.overwriteIfExists = reader.bool();
           continue;
         }
+        case 4: {
+          if (tag !== 34) {
+            break;
+          }
+
+          message.originalEventItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
+        case 5: {
+          if (tag !== 42) {
+            break;
+          }
+
+          message.newEventItem = CollectionItemName.decode(reader, reader.uint32());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -608,6 +662,12 @@ export const RenameEventRequest: MessageFns<RenameEventRequest> = {
       ? CollectionObjectName.fromPartial(object.newEventName)
       : undefined;
     message.overwriteIfExists = object.overwriteIfExists ?? undefined;
+    message.originalEventItem = (object.originalEventItem !== undefined && object.originalEventItem !== null)
+      ? CollectionItemName.fromPartial(object.originalEventItem)
+      : undefined;
+    message.newEventItem = (object.newEventItem !== undefined && object.newEventItem !== null)
+      ? CollectionItemName.fromPartial(object.newEventItem)
+      : undefined;
     return message;
   },
 };

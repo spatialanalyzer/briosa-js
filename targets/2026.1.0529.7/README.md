@@ -496,6 +496,61 @@ five-byte gRPC prefix. Concurrent responses share connection credit and can
 still have to wait. The server needs a patched ASP.NET Core runtime to fix the
 underlying defect. <https://github.com/dotnet/aspnetcore/pull/70100>
 
+## Item references after Client 0.7.0
+
+The client release after 0.7.0 types 91 more inputs as `CollectionItemName`.
+They name relationships, reports, report templates, charts, events, dimensions,
+scale bars and calibration appliance nodes. Method and property names stay the
+same.
+
+```typescript
+import { makeNewSaReport } from 'briosa';
+
+await makeNewSaReport(briosa, {
+  newSaReportName: {
+    collectionName: 'Inspection',
+    itemName: 'Final',
+    itemType: 'saReport',
+  },
+});
+```
+
+Set `itemType`. If you leave it out, the server uses `Any`. An object reference
+raises a local `TypeError` before any call, also in plain JavaScript and for a
+single object in a list. See
+[Migrating item references](https://github.com/spatialanalyzer/briosa-js/blob/main/docs/item-reference-migration.md)
+for every input that changes.
+
+### TCP fixtures
+
+The client release after 0.7.0 types a TCP fixture as a `CollectionItemName`.
+`constructTcpFixture` takes and returns one. `addNominalPointToTcpFixture`,
+`calculateTcpFixtureUncertainties` and
+`getLastSolvedTcpFixtureUncertaintyCovarianceMatrix` take one. Method and
+property names stay the same.
+
+```typescript
+const tcpFixture = await briosa.instrumentOperations.constructTcpFixture({
+  requestedTcpFixture: {
+    collectionName: 'Fixtures',
+    itemName: 'Tool',
+    itemType: 'tcpFixture',
+  },
+  pointMatchThreshold: 0.25,
+});
+await briosa.instrumentOperations.addNominalPointToTcpFixture({
+  tcpFixture,
+  nominalPointName: 'P1',
+  nominalPointLocation: { x: 0, y: 0, z: 100 },
+});
+```
+
+An object reference raises a local `TypeError` in plain JavaScript as well.
+If a completed construction does not return one complete item, the client
+raises a `BriosaProtocolError`. The fixture may already exist, so inspect the
+job and do not repeat the call. See
+[Migrating TCP fixture references](https://github.com/spatialanalyzer/briosa-js/blob/main/docs/tcp-fixture-item-migration.md).
+
 ## Server selection
 
 Applications select a server independently of their protocol generation pin.
@@ -508,6 +563,11 @@ Client 0.7.0 uses the `0.14.0-dev.2` protocol checkpoint. Server 0.14.0
 is the matching release. The client requires compatibility major 4 at
 revision 0 or later. It rejects Server 0.13.1 and earlier before launch.
 Live discovery checks compatibility again.
+
+The release after 0.7.0 uses the `0.14.0-dev.4` protocol checkpoint and
+requires revision 1 or later at both checks. It works with Server 0.14.0
+and rejects `0.14.0-dev.2`.
+
 A version pin requires an exact match. A path pin considers only the installation
 at that path. Both must pass the same target, package and compatibility
 checks. For a development version such as `0.14.0-dev.2`, include the
@@ -662,12 +722,12 @@ Neither path requires SpatialAnalyzer nor a license.
 
 ```powershell
 node ./eng/import-protocol-artifact.mjs `
-  --artifact C:\path\to\briosa-protocol-0.14.0-dev.2-sa-2026.1.0529.7.zip `
+  --artifact C:\path\to\briosa-protocol-0.14.0-dev.4-sa-2026.1.0529.7.zip `
   --update `
   --source-channel source_commit_bootstrap
 
 node ./eng/import-protocol-artifact.mjs `
-  --artifact C:\path\to\briosa-protocol-0.14.0-dev.2-sa-2026.1.0529.7.zip
+  --artifact C:\path\to\briosa-protocol-0.14.0-dev.4-sa-2026.1.0529.7.zip
 ```
 
 Never edit `src/generated` or `protocol.lock.json` by hand.
@@ -715,7 +775,7 @@ Portable conformance covers lifecycle, identity mismatch, denied capabilities
 with the admission profile and denial reasons, typed MP and output failure, SDK
 call faults, MP partial success, deadlines, cancellation, a lifecycle Connect
 whose caller stopped waiting, watchdog recovery, SDK loss, owned-process
-cleanup, and, against the server built from the pinned `0.14.0-dev.2` protocol
+cleanup, and, against the server built from the pinned `0.14.0-dev.4` protocol
 source, a result at the 1 MiB worker response limit that must arrive whole. Its harness disables Control Center auto-launch and
 restores the prior setting afterward. These checks use a fake SDK, without a
 SpatialAnalyzer installation or license.
