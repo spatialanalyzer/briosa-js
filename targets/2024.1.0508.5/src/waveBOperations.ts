@@ -5611,7 +5611,6 @@ export async function getPointToPointRelationshipStatistics(
     RelationshipOperationsProtocol.GetPointToPointRelationshipStatisticsRequest,
     nameResultCodec(
       RelationshipOperationsProtocol.GetPointToPointRelationshipStatisticsResult,
-      { 5: {} },
     ),
     options,
   );
@@ -5745,7 +5744,6 @@ const relationshipReadResult =
   RelationshipOperationsProtocol.GetRelationshipAssociatedDataResult;
 const optedInRelationshipResult = nameResultCodec(
   relationshipReadResult,
-  { 1: {} },
   'relationship-outputs-invalid',
 );
 
@@ -21306,10 +21304,7 @@ async function constructTcpFixtureOperation(
     'ConstructTcpFixture',
     request,
     InstrumentOperationsProtocol.ConstructTcpFixtureRequest,
-    nameResultCodec(InstrumentOperationsProtocol.ConstructTcpFixtureResult, {
-      1: {},
-      2: {},
-    }),
+    nameResultCodec(InstrumentOperationsProtocol.ConstructTcpFixtureResult),
     callOptions,
   );
   return fromWireTcpFixtureResult(response);
@@ -22062,7 +22057,6 @@ async function getCurrentTrappingStatusOperation(
     InstrumentOperationsProtocol.GetCurrentTrappingStatusRequest,
     nameResultCodec(
       InstrumentOperationsProtocol.GetCurrentTrappingStatusResult,
-      { 1: { 2: {}, 3: {} } },
     ),
     callOptions,
   );
