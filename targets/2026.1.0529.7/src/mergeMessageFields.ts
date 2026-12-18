@@ -14,9 +14,10 @@ export interface MessageCodec<T> {
   fromPartial(object: never): T;
 }
 
-/** Nested messages and packed double lists by field number. */
+/** Nested messages and packed numeric lists by field number. */
 export interface MessageShape {
   readonly packedDoubles?: ReadonlySet<number>;
+  readonly packedVarints?: ReadonlySet<number>;
   readonly [number: number]: {
     readonly repeated: boolean;
     /** A message case of a oneof. */
@@ -71,6 +72,7 @@ function findMessageFields(
     throw new Error('Protobuf message nesting is too deep to merge.');
   const shape: Record<number, MessageShape[number]> = {};
   const packedDoubles = new Set<number>();
+  const packedVarints = new Set<number>();
   const base = select(codec.fromPartial(wrap({}) as never));
   for (const [name, initial] of Object.entries(base)) {
     const repeated = Array.isArray(initial);
@@ -84,6 +86,12 @@ function findMessageFields(
       if (repeated) {
         const packed = encodedField(codec, put(1.25), depth, 'double');
         if (packed !== undefined) packedDoubles.add(packed);
+        else {
+          // An enum list encodes 150 as a two-byte varint. A string
+          // list cannot produce the same bytes from this value.
+          const flag = encodedField(codec, put(150), depth, 'varint');
+          if (flag !== undefined) packedVarints.add(flag);
+        }
       } else {
         for (const $case of oneofMessageCases.get(name) ?? []) {
           const putCase = (value: unknown) =>
@@ -116,7 +124,11 @@ function findMessageFields(
       fields: findMessageFields(codec, put, child, depth + 1),
     };
   }
-  return packedDoubles.size === 0 ? shape : { ...shape, packedDoubles };
+  return {
+    ...shape,
+    ...(packedDoubles.size ? { packedDoubles } : {}),
+    ...(packedVarints.size ? { packedVarints } : {}),
+  };
 }
 
 // Peel off one enclosing field at each level before checking the probe.
@@ -124,7 +136,7 @@ function encodedField(
   codec: MessageCodec<unknown>,
   object: object,
   depth: number,
-  kind: 'message' | 'double',
+  kind: 'message' | 'double' | 'varint',
 ): number | undefined {
   let bytes: Uint8Array;
   try {
@@ -143,7 +155,9 @@ function encodedField(
       const matches =
         kind === 'message'
           ? bytes.length === 0
-          : bytes.length === 8 && new BinaryReader(bytes).double() === 1.25;
+          : kind === 'varint'
+            ? bytes.length === 2 && bytes[0] === 0x96 && bytes[1] === 0x01
+            : bytes.length === 8 && new BinaryReader(bytes).double() === 1.25;
       return matches ? number : undefined;
     }
   }
@@ -209,6 +223,11 @@ export function mergeMessages(
         throw new Error('Incomplete double in a packed field.');
       continue;
     }
+    if (field === 'varints') {
+      const flags = new BinaryReader(content);
+      while (flags.pos < flags.len) flags.int32();
+      continue;
+    }
     const value = mergeMessages(content, field.fields);
     const inPlace = field.repeated || field.oneof === true;
     // Unchanged list entries and cases stay in the raw spans copied below.
@@ -253,10 +272,14 @@ export function mergeMessages(
 function readMessageField(
   reader: BinaryReader,
   shape: MessageShape,
-): readonly [number, MessageShape[number] | 'doubles', Uint8Array] | undefined {
+):
+  | readonly [number, MessageShape[number] | 'doubles' | 'varints', Uint8Array]
+  | undefined {
   const [number, wire] = reader.tag();
   if (wire === WireType.LengthDelimited && shape.packedDoubles?.has(number))
     return [number, 'doubles', reader.bytes()];
+  if (wire === WireType.LengthDelimited && shape.packedVarints?.has(number))
+    return [number, 'varints', reader.bytes()];
   const field = wire === WireType.LengthDelimited ? shape[number] : undefined;
   if (field === undefined) {
     reader.skip(wire, number);
