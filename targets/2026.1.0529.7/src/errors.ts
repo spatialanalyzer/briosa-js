@@ -6,7 +6,7 @@ import {
   SpatialAnalyzerSdkLifecycleError,
   type SpatialAnalyzerSdkLifecycleFailureKind as WireSdkFailureKind,
 } from './generated/protocol/briosa/lifecycle.js';
-import { mergeSplitExecution } from './mergeMessageFields.js';
+import { decodeTrailerMessage } from './mergeMessageFields.js';
 import {
   OperationError,
   type MpExecutionDetails as WireMpExecutionDetails,
@@ -185,7 +185,7 @@ export function mapServiceError(
   const applicationDetail = decodeTrailer(
     error,
     applicationErrorTrailer,
-    (value) => SpatialAnalyzerLifecycleError.decode(value),
+    (value) => decodeTrailerMessage(SpatialAnalyzerLifecycleError, value),
   );
   if (applicationDetail !== undefined) {
     const kinds: readonly SpatialAnalyzerLifecycleFailureKind[] = [
@@ -214,7 +214,7 @@ export function mapServiceError(
   }
 
   const sdkDetail = decodeTrailer(error, sdkErrorTrailer, (value) =>
-    SpatialAnalyzerSdkLifecycleError.decode(value),
+    decodeTrailerMessage(SpatialAnalyzerSdkLifecycleError, value),
   );
   if (sdkDetail !== undefined) {
     const kind = mapSdkFailureKind(sdkDetail.kind);
@@ -248,9 +248,9 @@ export function mapServiceError(
     return new BriosaTransportError('typed-error-malformed');
   }
   try {
-    // mp_execution (6) is a singular message. Protobuf merges a split one;
-    // the generated decoder would keep only its last part.
-    const detail = OperationError.decode(mergeSplitExecution(value, 6));
+    // Protobuf merges a split singular message, such as mp_execution (6) or
+    // policy_denial (11); the generated decoder would keep only its last part.
+    const detail = decodeTrailerMessage(OperationError, value);
     const operationId = detail.operationId;
     const diagnosticCode = detail.diagnosticCode;
     if (

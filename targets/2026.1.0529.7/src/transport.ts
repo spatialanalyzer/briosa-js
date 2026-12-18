@@ -12,8 +12,9 @@ import {
 
 import {
   DiscoveryServiceClient,
-  type GetServerInfoResponse,
-  type ListCapabilitiesResponse,
+  DiscoveryServiceService,
+  GetServerInfoResponse,
+  ListCapabilitiesResponse,
 } from './generated/protocol/briosa/discovery.js';
 import {
   FileOperationsClient,
@@ -21,24 +22,27 @@ import {
   GetWorkingDirectoryResult,
 } from './generated/protocol/briosa/file_operations.js';
 import {
+  CloseOwnedSpatialAnalyzerResponse,
+  ConnectToSpatialAnalyzerResponse,
+  GetSpatialAnalyzerSdkStateResponse,
+  GetSpatialAnalyzerStateResponse,
+  LaunchSpatialAnalyzerResponse,
+  RecoverSpatialAnalyzerSdkResponse,
+  ReconnectToSpatialAnalyzerResponse,
   SpatialAnalyzerLifecycleClient,
+  SpatialAnalyzerLifecycleService,
   SpatialAnalyzerSdkLifecycleClient,
+  SpatialAnalyzerSdkLifecycleService,
   SpatialAnalyzerSdkRecoveryMode,
-  type CloseOwnedSpatialAnalyzerResponse,
-  type ConnectToSpatialAnalyzerResponse,
-  type GetSpatialAnalyzerSdkStateResponse,
-  type GetSpatialAnalyzerStateResponse,
-  type LaunchSpatialAnalyzerResponse,
-  type RecoverSpatialAnalyzerSdkResponse,
-  type ReconnectToSpatialAnalyzerResponse,
-  type StartSpatialAnalyzerSdkResponse,
-  type StopSpatialAnalyzerSdkResponse,
+  StartSpatialAnalyzerSdkResponse,
+  StopSpatialAnalyzerSdkResponse,
   type SpatialAnalyzerLifecycleState,
   type SpatialAnalyzerSdkLifecycleState,
 } from './generated/protocol/briosa/lifecycle.js';
 import { BriosaCallAbortedError, BriosaProtocolError } from './errors.js';
 import {
   decodeMessage,
+  decodeUtf8KeepingByteOrderMark,
   mergeSplitExecution,
   type MessageCodec,
 } from './mergeMessageFields.js';
@@ -207,7 +211,13 @@ export class GrpcClientTransport implements ClientTransport {
   ): Promise<readonly [GetServerInfoResponse, ListCapabilitiesResponse]> {
     const server = await invokeUnary<GetServerInfoResponse>(
       (callback) =>
-        this.#discovery.getServerInfo({}, new Metadata(), {}, callback),
+        invokeControl(
+          this.#discovery,
+          DiscoveryServiceService.getServerInfo,
+          {},
+          GetServerInfoResponse,
+          callback,
+        ),
       signal,
       beforeSubmit,
     );
@@ -227,10 +237,11 @@ export class GrpcClientTransport implements ClientTransport {
   ): Promise<ListCapabilitiesResponse> {
     return invokeUnary<ListCapabilitiesResponse>(
       (callback) =>
-        this.#discovery.listCapabilities(
+        invokeControl(
+          this.#discovery,
+          DiscoveryServiceService.listCapabilities,
           includeDenied ? { includeDenied: true } : {},
-          new Metadata(),
-          {},
+          ListCapabilitiesResponse,
           callback,
         ),
       signal,
@@ -243,10 +254,11 @@ export class GrpcClientTransport implements ClientTransport {
   ): Promise<SpatialAnalyzerLifecycleState> {
     const response = await invokeUnary<GetSpatialAnalyzerStateResponse>(
       (callback) =>
-        this.#application.getSpatialAnalyzerState(
+        invokeControl(
+          this.#application,
+          SpatialAnalyzerLifecycleService.getSpatialAnalyzerState,
           {},
-          new Metadata(),
-          {},
+          GetSpatialAnalyzerStateResponse,
           callback,
         ),
       signal,
@@ -278,10 +290,11 @@ export class GrpcClientTransport implements ClientTransport {
           startMinimized: options.startMinimized ?? false,
         };
         beforeSubmit?.();
-        return this.#application.launchSpatialAnalyzer(
+        return invokeControl(
+          this.#application,
+          SpatialAnalyzerLifecycleService.launchSpatialAnalyzer,
           request,
-          new Metadata(),
-          {},
+          LaunchSpatialAnalyzerResponse,
           callback,
         );
       },
@@ -296,10 +309,11 @@ export class GrpcClientTransport implements ClientTransport {
   ): Promise<SpatialAnalyzerLifecycleState> {
     const response = await invokeUnary<CloseOwnedSpatialAnalyzerResponse>(
       (callback) =>
-        this.#application.closeOwnedSpatialAnalyzer(
+        invokeControl(
+          this.#application,
+          SpatialAnalyzerLifecycleService.closeOwnedSpatialAnalyzer,
           { expectedApplicationGeneration: expectedGeneration },
-          new Metadata(),
-          {},
+          CloseOwnedSpatialAnalyzerResponse,
           callback,
         ),
       signal,
@@ -312,7 +326,13 @@ export class GrpcClientTransport implements ClientTransport {
   ): Promise<SpatialAnalyzerSdkLifecycleState> {
     const response = await invokeUnary<GetSpatialAnalyzerSdkStateResponse>(
       (callback) =>
-        this.#sdk.getSpatialAnalyzerSdkState({}, new Metadata(), {}, callback),
+        invokeControl(
+          this.#sdk,
+          SpatialAnalyzerSdkLifecycleService.getSpatialAnalyzerSdkState,
+          {},
+          GetSpatialAnalyzerSdkStateResponse,
+          callback,
+        ),
       signal,
     );
     return requireState(response.state, 'sdk-state-missing');
@@ -324,7 +344,13 @@ export class GrpcClientTransport implements ClientTransport {
   ): Promise<SpatialAnalyzerSdkLifecycleState> {
     const response = await invokeUnary<StartSpatialAnalyzerSdkResponse>(
       (callback) =>
-        this.#sdk.startSpatialAnalyzerSdk({}, new Metadata(), {}, callback),
+        invokeControl(
+          this.#sdk,
+          SpatialAnalyzerSdkLifecycleService.startSpatialAnalyzerSdk,
+          {},
+          StartSpatialAnalyzerSdkResponse,
+          callback,
+        ),
       signal,
       beforeSubmit,
     );
@@ -340,10 +366,11 @@ export class GrpcClientTransport implements ClientTransport {
     const response = reconnect
       ? await invokeUnary<ReconnectToSpatialAnalyzerResponse>(
           (callback) =>
-            this.#sdk.reconnectToSpatialAnalyzer(
+            invokeControl(
+              this.#sdk,
+              SpatialAnalyzerSdkLifecycleService.reconnectToSpatialAnalyzer,
               { expectedSdkGeneration: expectedGeneration },
-              new Metadata(),
-              {},
+              ReconnectToSpatialAnalyzerResponse,
               callback,
             ),
           signal,
@@ -351,10 +378,11 @@ export class GrpcClientTransport implements ClientTransport {
         )
       : await invokeUnary<ConnectToSpatialAnalyzerResponse>(
           (callback) =>
-            this.#sdk.connectToSpatialAnalyzer(
+            invokeControl(
+              this.#sdk,
+              SpatialAnalyzerSdkLifecycleService.connectToSpatialAnalyzer,
               { expectedSdkGeneration: expectedGeneration },
-              new Metadata(),
-              {},
+              ConnectToSpatialAnalyzerResponse,
               callback,
             ),
           signal,
@@ -369,10 +397,11 @@ export class GrpcClientTransport implements ClientTransport {
   ): Promise<SpatialAnalyzerSdkLifecycleState> {
     const response = await invokeUnary<StopSpatialAnalyzerSdkResponse>(
       (callback) =>
-        this.#sdk.stopSpatialAnalyzerSdk(
+        invokeControl(
+          this.#sdk,
+          SpatialAnalyzerSdkLifecycleService.stopSpatialAnalyzerSdk,
           { expectedSdkGeneration: expectedGeneration },
-          new Metadata(),
-          {},
+          StopSpatialAnalyzerSdkResponse,
           callback,
         ),
       signal,
@@ -386,13 +415,14 @@ export class GrpcClientTransport implements ClientTransport {
   ): Promise<SpatialAnalyzerSdkLifecycleState> {
     const response = await invokeUnary<RecoverSpatialAnalyzerSdkResponse>(
       (callback) =>
-        this.#sdk.recoverSpatialAnalyzerSdk(
+        invokeControl(
+          this.#sdk,
+          SpatialAnalyzerSdkLifecycleService.recoverSpatialAnalyzerSdk,
           {
             expectedSdkGeneration: expectedGeneration,
             mode: SpatialAnalyzerSdkRecoveryMode.SPATIAL_ANALYZER_SDK_RECOVERY_MODE_REPLACE_WITHOUT_REPLAY,
           },
-          new Metadata(),
-          {},
+          RecoverSpatialAnalyzerSdkResponse,
           callback,
         ),
       signal,
@@ -456,24 +486,40 @@ export class GrpcClientTransport implements ClientTransport {
   }
 }
 
-// A leading U+FEFF belongs to the string. The default reader drops it.
-const keepByteOrderMark = new TextDecoder('utf-8', { ignoreBOM: true });
-
-// MP results are generated messages. Protobuf merges a split singular message,
-// including the execution details (1000), where the generated decoders keep
-// only its last part. Each part and each list element must be complete on its
-// own. For an unsplit reply, the generated decoder receives the checked bytes
-// up to the first top-level zero terminator or the end of the reply. Other
-// codecs, such as a name-result codec, get only split execution merged.
-function decodeResult<T>(codec: OperationCodec<T>, value: Uint8Array): T {
-  if (!isMessageCodec(codec))
-    return codec.decode(mergeSplitExecution(value, 1000));
-  return decodeMessage(
-    codec,
-    value,
-    (bytes) => keepByteOrderMark.decode(bytes),
-    true,
+// A discovery or lifecycle call: its generated path and request encoding, on
+// its generated client, with the reader of the MP results.
+function invokeControl<TRequest, TResponse>(
+  client: Client,
+  method: {
+    readonly path: string;
+    readonly requestSerialize: (value: TRequest) => Buffer;
+  },
+  request: TRequest,
+  responseCodec: MessageCodec<TResponse>,
+  callback: (error: ServiceError | null, response: TResponse) => void,
+): ClientUnaryCall {
+  return client.makeUnaryRequest(
+    method.path,
+    method.requestSerialize,
+    (value: Buffer) => decodeResult(responseCodec, value),
+    request,
+    new Metadata(),
+    {},
+    (error, response) => callback(error, response as TResponse),
   );
+}
+
+// MP results and the discovery and lifecycle replies are generated messages.
+// Protobuf merges a split singular message, including the execution details
+// (1000), where the generated decoders keep only its last part. Each part,
+// list element and oneof case must be complete on its own. For an unsplit
+// reply, the generated decoder receives the checked bytes up to the first
+// top-level zero terminator or the end of the reply. Strings keep a leading
+// U+FEFF. Other codecs, such as a name-result codec, get only split execution
+// merged.
+function decodeResult<T>(codec: OperationCodec<T>, value: Uint8Array): T {
+  if (!isMessageCodec(codec)) return codec.decode(mergeSplitExecution(value));
+  return decodeMessage(codec, value, decodeUtf8KeepingByteOrderMark, true);
 }
 
 function isMessageCodec<T>(
