@@ -1,8 +1,4 @@
-import { BinaryReader } from '@bufbuild/protobuf/wire';
-import {
-  mergeMessageFields,
-  type MessageFields,
-} from './mergeMessageFields.js';
+import { decodeMessage, type MessageCodec } from './mergeMessageFields.js';
 import type { OperationCodec } from './transport.js';
 import { BriosaProtocolError, mapMpExecution } from './errors.js';
 import type { MpExecutionDetails as WireMpExecutionDetails } from './generated/protocol/briosa/operation_outcomes.js';
@@ -1022,16 +1018,11 @@ export function toWireOperationValue(
 // Protobuf strings have lengths. A leading U+FEFF belongs to the name.
 // Dropping it can make the returned reference identify a different entity.
 export function nameResultCodec<T>(
-  codec: {
-    encode(message: T): { finish(): Uint8Array };
-    decode(input: BinaryReader | Uint8Array): T;
-  },
-  outputs: MessageFields = { 1: {} },
+  codec: MessageCodec<T>,
   diagnostic = 'name-output-invalid',
 ): OperationCodec<T> {
-  // Every operation has exactly one execution message. Its retrievals
-  // are repeated and must retain their order across split messages.
-  const fields = { ...outputs, 1000: {} };
+  // Split messages merge at every depth, including the execution message,
+  // whose retrieval rows keep their order.
   return {
     encode: (message) => codec.encode(message),
     decode(bytes) {
@@ -1040,11 +1031,7 @@ export function nameResultCodec<T>(
         fatal: true,
       });
       try {
-        return codec.decode(
-          new BinaryReader(mergeMessageFields(bytes, fields), (value) =>
-            decoder.decode(value),
-          ),
-        );
+        return decodeMessage(codec, bytes, (value) => decoder.decode(value));
       } catch {
         throw new BriosaProtocolError(diagnostic);
       }
