@@ -57,3 +57,27 @@ export function mergeMessageFields(
   }
   return changed ? other.finish() : bytes;
 }
+
+/**
+ * Merges the parts of one singular message field when a message splits it.
+ * Any other message is returned as it is, byte for byte, including one whose
+ * top level does not parse: its decoder then reads it as before. Each part
+ * of a split field must be complete on its own.
+ */
+export function mergeSplitMessageField(
+  bytes: Uint8Array,
+  field: number,
+): Uint8Array {
+  const reader = new BinaryReader(bytes);
+  let parts = 0;
+  try {
+    while (reader.pos < reader.len) {
+      const [number, wire] = reader.tag();
+      reader.skip(wire, number);
+      if (number === field && wire === WireType.LengthDelimited) parts += 1;
+    }
+  } catch {
+    return bytes;
+  }
+  return parts > 1 ? mergeMessageFields(bytes, { [field]: {} }) : bytes;
+}
