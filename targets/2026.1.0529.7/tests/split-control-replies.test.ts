@@ -1665,7 +1665,54 @@ for (const [shape, bytes] of malformedSdk) {
 }
 
 const profileText = utf8('standard');
+void test('ListCapabilities keeps packed and unpacked risk flags in order', async () => {
+  await withClient(async (client) => {
+    const outcome = await outcomeOf(
+      'ListCapabilities',
+      [
+        ...listingHead,
+        ...operation(
+          workingDirectory,
+          ld(8),
+          ld(8, [3], varint(150)),
+          num(8, 10),
+          ld(8, [3, 1]),
+        ),
+        ...listingTail,
+      ],
+      () => client.listCapabilities(),
+    );
+    assert.deepEqual(succeeded(outcome).operations, [
+      {
+        ...workingDirectoryCapability,
+        riskFlags: [
+          'filesystemWrite',
+          'unknown',
+          'interactiveUi',
+          'filesystemMetadata',
+        ],
+      },
+    ]);
+  });
+});
+
 const malformedListing: readonly (readonly [string, Bytes])[] = [
+  [
+    'a packed risk flag that runs into the next field',
+    [
+      ...listingHead,
+      ...operation(workingDirectory, ld(8, [3, 0x80]), ld(13)),
+      ...listingTail,
+    ],
+  ],
+  [
+    'a packed risk flag that runs into the next list',
+    [
+      ...listingHead,
+      ...operation(workingDirectory, ld(8, [0x80]), ld(8)),
+      ...listingTail,
+    ],
+  ],
   [
     "an operation's denial longer than its occurrence",
     [
