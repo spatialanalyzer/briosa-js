@@ -14,8 +14,9 @@ export interface MessageCodec<T> {
   fromPartial(object: never): T;
 }
 
-/** The message-typed fields of one message, by number, at every depth. */
+/** Nested messages and packed double lists by field number. */
 export interface MessageShape {
+  readonly packedDoubles?: ReadonlySet<number>;
   readonly [number: number]: {
     readonly repeated: boolean;
     readonly fields: MessageShape;
@@ -32,12 +33,10 @@ type Wrap = (value: object) => object;
 type Select = (message: unknown) => Readonly<Record<string, unknown>>;
 
 /**
- * Finds the message fields of a generated message from its generated
- * functions alone. Only a message field encodes an empty object, or a list
- * holding one, as exactly one empty length-delimited field: strings and
- * Booleans encode content, other scalars use other wire types or throw, and
- * bytes throw. A oneof member or a map is not found, so it is never merged.
- * No MP result has either.
+ * Probe the generated encoder once per result type. An empty message
+ * produces one empty length-delimited field. A repeated double has its
+ * own fixed-width encoding. These rules cover the MP result types in
+ * this target, which have no maps or oneof fields.
  */
 export function messageShape(codec: MessageCodec<unknown>): MessageShape {
   let shape = shapes.get(codec);
@@ -61,13 +60,23 @@ function findMessageFields(
   if (depth > maximumNesting)
     throw new Error('Protobuf message nesting is too deep to merge.');
   const shape: Record<number, MessageShape[number]> = {};
+  const packedDoubles = new Set<number>();
   const base = select(codec.fromPartial(wrap({}) as never));
   for (const [name, initial] of Object.entries(base)) {
     const repeated = Array.isArray(initial);
     if (!repeated && initial !== undefined) continue;
-    const put: Wrap = (value) => wrap({ [name]: repeated ? [value] : value });
-    const number = emptyMessageField(codec, put({}), depth);
-    if (number === undefined) continue;
+    const put = (value: unknown) =>
+      wrap({ [name]: repeated ? [value] : value });
+    const number = encodedField(codec, put({}), depth, 'message');
+    if (number === undefined) {
+      // Of the repeated scalars here, only a double encodes 1.25 as
+      // exactly those eight bytes inside a length-delimited field.
+      if (repeated) {
+        const packed = encodedField(codec, put(1.25), depth, 'double');
+        if (packed !== undefined) packedDoubles.add(packed);
+      }
+      continue;
+    }
     const child: Select = (message) => {
       const value = select(message)[name];
       return readObject(repeated ? (value as readonly unknown[])[0] : value);
@@ -77,15 +86,15 @@ function findMessageFields(
       fields: findMessageFields(codec, put, child, depth + 1),
     };
   }
-  return shape;
+  return packedDoubles.size === 0 ? shape : { ...shape, packedDoubles };
 }
 
-// The number of the field that the object encodes as one empty
-// length-delimited field, inside one enclosing field at each outer level.
-function emptyMessageField(
+// Peel off one enclosing field at each level before checking the probe.
+function encodedField(
   codec: MessageCodec<unknown>,
   object: object,
   depth: number,
+  kind: 'message' | 'double',
 ): number | undefined {
   let bytes: Uint8Array;
   try {
@@ -100,7 +109,13 @@ function emptyMessageField(
     if (wire !== WireType.LengthDelimited) return undefined;
     bytes = reader.bytes();
     if (reader.pos !== reader.len) return undefined;
-    if (level === depth) return bytes.length === 0 ? number : undefined;
+    if (level === depth) {
+      const matches =
+        kind === 'message'
+          ? bytes.length === 0
+          : bytes.length === 8 && new BinaryReader(bytes).double() === 1.25;
+      return matches ? number : undefined;
+    }
   }
 }
 
@@ -157,7 +172,14 @@ export function mergeMessages(
     }
     if (next === undefined) continue;
     const [number, field, content] = next;
+    if (field === 'doubles') {
+      if (content.length % 8 !== 0)
+        throw new Error('Incomplete double in a packed field.');
+      continue;
+    }
     const value = mergeMessages(content, field.fields);
+    // Unchanged list entries stay in the raw spans copied below.
+    if (field.repeated && value === content) continue;
     if (value !== content) changed = true;
     if (!field.repeated) {
       if (singular.has(number)) changed = true;
@@ -195,13 +217,14 @@ export function mergeMessages(
   return writer.finish();
 }
 
-// Reads one field. Returns a message field with its content and skips any
-// other field.
+// Return fields that require a boundary check before generated decoding.
 function readMessageField(
   reader: BinaryReader,
   shape: MessageShape,
-): readonly [number, MessageShape[number], Uint8Array] | undefined {
+): readonly [number, MessageShape[number] | 'doubles', Uint8Array] | undefined {
   const [number, wire] = reader.tag();
+  if (wire === WireType.LengthDelimited && shape.packedDoubles?.has(number))
+    return [number, 'doubles', reader.bytes()];
   const field = wire === WireType.LengthDelimited ? shape[number] : undefined;
   if (field === undefined) {
     reader.skip(wire, number);

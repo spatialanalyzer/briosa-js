@@ -35,9 +35,13 @@ void test('a point from a group has a point name and a vector', () => {
 });
 
 void test('a relationship fit has transforms nested two levels deep', () => {
-  const worldTransform = { repeated: false, fields: { 1: leaf } };
+  const transform = {
+    repeated: false,
+    fields: { packedDoubles: new Set([1]) },
+  };
+  const worldTransform = { repeated: false, fields: { 1: transform } };
   assert.deepEqual(messageShape(DoRelationshipFitResult), {
-    1: leaf,
+    1: transform,
     2: worldTransform,
     3: worldTransform,
     1000: execution,
