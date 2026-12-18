@@ -1317,6 +1317,10 @@ const sdkErrorCases: readonly (readonly [string, Bytes])[] = [
       ld(4),
     ),
   ],
+  [
+    'with the incident split inside one state',
+    sdkError(16, ld(4, incident(incidentB), sdkA, sdkB, incident(incidentA))),
+  ],
 ];
 
 for (const [shape, trailer] of sdkErrorCases) {
