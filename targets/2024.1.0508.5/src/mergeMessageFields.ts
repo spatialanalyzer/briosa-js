@@ -7,9 +7,24 @@ export interface MessageFields {
   readonly [number: number]: MessageFields;
 }
 
+function checkFragment(fragment: Uint8Array, execution: boolean): void {
+  const input = new BinaryReader(fragment);
+  while (input.pos < input.len) {
+    const [key, type] = input.tag();
+    // Each output_retrievals entry is a separate message. Check its own
+    // boundary before joining execution parts, without joining the rows.
+    if (execution && key === 3 && type === WireType.LengthDelimited) {
+      checkFragment(input.bytes(), false);
+    } else {
+      input.skip(type, key);
+    }
+  }
+}
+
 export function mergeMessageFields(
   bytes: Uint8Array,
   fields: MessageFields,
+  executionField?: 6 | 1000,
 ): Uint8Array {
   const reader = new BinaryReader(bytes);
   const parts = new Map<number, Uint8Array[]>();
@@ -42,11 +57,7 @@ export function mergeMessageFields(
     if (values.length > 1) {
       // A truncated field must never borrow bytes from the next occurrence.
       for (const fragment of values) {
-        const input = new BinaryReader(fragment);
-        while (input.pos < input.len) {
-          const [key, type] = input.tag();
-          input.skip(type, key);
-        }
+        checkFragment(fragment, number === executionField);
       }
       value = Buffer.concat(values);
     }
@@ -56,4 +67,32 @@ export function mergeMessageFields(
     other.tag(number, WireType.LengthDelimited).bytes(value);
   }
   return changed ? other.finish() : bytes;
+}
+
+/**
+ * Find a split mp_execution (error) or execution (result). Leave the
+ * original decoder in charge until the second occurrence. From then on
+ * check the entire reply, including any fields after the last part.
+ */
+export function mergeSplitExecution(
+  bytes: Uint8Array,
+  field: 6 | 1000,
+): Uint8Array {
+  const reader = new BinaryReader(bytes);
+  let parts = 0;
+  try {
+    while (reader.pos < reader.len) {
+      const [number, wire] = reader.tag();
+      if (number === field && wire === WireType.LengthDelimited) {
+        parts += 1;
+        if (parts === 2) break;
+      }
+      reader.skip(wire, number);
+    }
+  } catch {
+    return bytes;
+  }
+  return parts === 2
+    ? mergeMessageFields(bytes, { [field]: {} }, field)
+    : bytes;
 }

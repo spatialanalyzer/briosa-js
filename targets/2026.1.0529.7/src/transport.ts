@@ -17,7 +17,8 @@ import {
 } from './generated/protocol/briosa/discovery.js';
 import {
   FileOperationsClient,
-  type GetWorkingDirectoryResult,
+  FileOperationsService,
+  GetWorkingDirectoryResult,
 } from './generated/protocol/briosa/file_operations.js';
 import {
   SpatialAnalyzerLifecycleClient,
@@ -36,6 +37,7 @@ import {
   type SpatialAnalyzerSdkLifecycleState,
 } from './generated/protocol/briosa/lifecycle.js';
 import { BriosaCallAbortedError, BriosaProtocolError } from './errors.js';
+import { mergeSplitExecution } from './mergeMessageFields.js';
 import {
   validateCommandTimeout,
   type SpatialAnalyzerLaunchOptions,
@@ -398,13 +400,21 @@ export class GrpcClientTransport implements ClientTransport {
     timeoutMs: number | null,
     signal?: AbortSignal,
   ): Promise<GetWorkingDirectoryResult> {
-    return invokeUnary(
+    // The generated method's path and request encoding, on the same client,
+    // with a reader that merges the execution message first.
+    const method = FileOperationsService.getWorkingDirectory;
+    return invokeUnary<GetWorkingDirectoryResult>(
       (callback) =>
-        this.#fileOperations.getWorkingDirectory(
+        this.#fileOperations.makeUnaryRequest(
+          method.path,
+          method.requestSerialize,
+          (value: Buffer) =>
+            GetWorkingDirectoryResult.decode(mergeExecution(value)),
           {},
           new Metadata(),
           callOptions(timeoutMs),
-          callback,
+          (error, response) =>
+            callback(error, response as GetWorkingDirectoryResult),
         ),
       signal,
     );
@@ -424,7 +434,7 @@ export class GrpcClientTransport implements ClientTransport {
         this.#operations.makeUnaryRequest(
           `/briosa.${service}/${rpc}`,
           (value: TRequest) => Buffer.from(requestCodec.encode(value).finish()),
-          (value: Buffer) => responseCodec.decode(value),
+          (value: Buffer) => responseCodec.decode(mergeExecution(value)),
           request,
           new Metadata(),
           callOptions(timeoutMs),
@@ -441,6 +451,15 @@ export class GrpcClientTransport implements ClientTransport {
     this.#fileOperations.close();
     this.#operations.close();
   }
+}
+
+// Every MP result carries its execution details in field 1000, a singular
+// message. Protobuf merges a split one; the generated decoders keep only its
+// last part. Only this field is merged, and only when it is split: list
+// entries stay separate, each part must be complete on its own, and any other
+// reply reaches its codec byte for byte.
+function mergeExecution(value: Uint8Array): Uint8Array {
+  return mergeSplitExecution(value, 1000);
 }
 
 function callOptions(timeoutMs: number | null): Partial<CallOptions> {

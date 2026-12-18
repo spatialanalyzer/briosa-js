@@ -26,6 +26,7 @@ import {
   BriosaCompatibilityError,
   BriosaOperationError,
   BriosaProtocolError,
+  BriosaTransportError,
   ItemType,
   type BriosaCallOptions,
   type BriosaClient,
@@ -585,6 +586,273 @@ void test('the returned item needs exactly one clean retrieval after completion'
     }
   });
 });
+
+// A typed DATA_LOSS failure, as the server writes it: one OperationError.
+const retrievalFailure = {
+  operationId: 'instrument_operations.construct_tcp_fixture',
+  kind: OperationFailureKind.OPERATION_FAILURE_KIND_OUTPUT_RETRIEVAL_FAILURE,
+  diagnosticCode: 'sdk-output-retrieval-failed',
+  executionDisposition: ExecutionDisposition.EXECUTION_DISPOSITION_COMPLETED,
+  recoveryGuidance: RecoveryGuidance.RECOVERY_GUIDANCE_NONE,
+  replayGuidance: ReplayGuidance.REPLAY_GUIDANCE_DO_NOT_REPLAY,
+  replaySafety: ReplaySafety.REPLAY_SAFETY_UNSAFE,
+} satisfies OperationError;
+
+// The same failure, split by hand. OperationError: mp_execution = 6, a
+// singular message that protobuf merges: scalars keep the last value and list
+// entries append. MpExecutionDetails: state = 1, mp_result_code = 2,
+// output_retrievals = 3. OutputRetrievalDetails: field_name = 1, state = 2,
+// diagnostic_code = 3. The pieces sit apart, with the other fields between.
+const text = (value: string): number[] => [...Buffer.from(value)];
+const execution = (...parts: readonly number[][]): number[] =>
+  field(6, parts.flat());
+const retrieval = (...parts: readonly number[][]): number[] =>
+  field(3, parts.flat());
+const stateAndCode = (state: number, code: number): number[] => [
+  0x08,
+  state,
+  0x10,
+  code,
+];
+const rowName = field(1, text('resulting_tcp_fixture_item'));
+const rowFailed = [0x10, 3];
+const rowDiagnostic = field(3, text('sdk-output-getter-refused'));
+const failedRow = retrieval(rowName, rowFailed, rowDiagnostic);
+const skippedRow = retrieval(
+  field(1, text('resulting_tcp_fixture')),
+  [0x10, 2],
+);
+const split = (first: number[], second: number[]): Buffer =>
+  Buffer.from([
+    ...first,
+    ...OperationError.encode(retrievalFailure).finish(),
+    ...second,
+  ]);
+
+const failedRetrieval = {
+  fieldName: 'resulting_tcp_fixture_item',
+  state: 'failed',
+  diagnosticCode: 'sdk-output-getter-refused',
+};
+const skippedRetrieval = {
+  fieldName: 'resulting_tcp_fixture',
+  state: 'notAttempted',
+  diagnosticCode: null,
+};
+// Every public property of the typed failure, written out by hand.
+const typedFailure = (
+  state: string,
+  mpResultCode: number,
+  outputRetrievals: readonly object[],
+): object => ({
+  name: 'BriosaOperationError',
+  message: 'Briosa operation failed (sdk-output-retrieval-failed).',
+  operationId: 'instrument_operations.construct_tcp_fixture',
+  kind: 'outputRetrievalFailure',
+  diagnosticCode: 'sdk-output-retrieval-failed',
+  executionDisposition: 'completed',
+  recoveryGuidance: 'none',
+  replayGuidance: 'doNotReplay',
+  replaySafety: 'unsafe',
+  completionUnknown: false,
+  reconciliationRequired: false,
+  policyDenial: null,
+  mpExecution: { state, mpResultCode, outputRetrievals },
+});
+const observed = (error: BriosaOperationError): object => ({
+  name: error.name,
+  message: error.message,
+  operationId: error.operationId,
+  kind: error.kind,
+  diagnosticCode: error.diagnosticCode,
+  executionDisposition: error.executionDisposition,
+  recoveryGuidance: error.recoveryGuidance,
+  replayGuidance: error.replayGuidance,
+  replaySafety: error.replaySafety,
+  completionUnknown: error.completionUnknown,
+  reconciliationRequired: error.reconciliationRequired,
+  policyDenial: error.policyDenial,
+  mpExecution: error.mpExecution,
+});
+
+/** Calls construct once over loopback and returns what it threw. */
+async function failConstruct(
+  client: BriosaClient,
+  trailer: Uint8Array,
+): Promise<unknown> {
+  calls.length = 0;
+  loopback.respond = (_call, answer) => {
+    const metadata = new Metadata();
+    metadata.set('briosa-operation-error-bin', Buffer.from(trailer));
+    answer({ code: status.DATA_LOSS, details: 'not parsed', metadata }, null);
+  };
+  const completions: MpCompletion[] = [];
+  const thrown = await construct
+    .invoke(client, fixture, {
+      onMpCompletion: (value) => completions.push(value),
+    })
+    .then(
+      () => assert.fail('construct resolved'),
+      (error: unknown) => error,
+    );
+  // The failure is final: the client neither repeats nor reports a completion.
+  assert.equal(calls.length, 1);
+  assert.deepEqual(completions, []);
+  return thrown;
+}
+
+const occurrences = (trailer: Uint8Array): number =>
+  topLevelFields(Buffer.from(trailer)).get(6)?.length ?? 0;
+
+const failures: (readonly [string, Uint8Array, number, object])[] = [];
+for (const [code, state, name] of [
+  [2, 1, 'succeeded'],
+  [4, 6, 'partialSuccess'],
+] as const) {
+  const expected = typedFailure(name, code, [failedRetrieval]);
+  failures.push(
+    [
+      `MP ${code} details in one message`,
+      OperationError.encode({
+        ...retrievalFailure,
+        mpExecution: {
+          state,
+          mpResultCode: code,
+          outputRetrievals: [
+            {
+              fieldName: 'resulting_tcp_fixture_item',
+              state: OutputRetrievalState.OUTPUT_RETRIEVAL_STATE_FAILED,
+              diagnosticCode: 'sdk-output-getter-refused',
+            },
+          ],
+        },
+      }).finish(),
+      1,
+      expected,
+    ],
+    [
+      `MP ${code} details split, the failed row first`,
+      split(execution(failedRow), execution(stateAndCode(state, code))),
+      2,
+      expected,
+    ],
+    [
+      `MP ${code} details split, the state and code first`,
+      split(execution(stateAndCode(state, code)), execution(failedRow)),
+      2,
+      expected,
+    ],
+  );
+}
+// Two entries stay two entries, in order, wherever the split falls.
+const bothRows = typedFailure('succeeded', 2, [
+  failedRetrieval,
+  skippedRetrieval,
+]);
+failures.push(
+  [
+    'two rows in one message',
+    split([], execution(stateAndCode(1, 2), failedRow, skippedRow)),
+    1,
+    bothRows,
+  ],
+  [
+    'two rows, one in each part',
+    split(execution(stateAndCode(1, 2), failedRow), execution(skippedRow)),
+    2,
+    bothRows,
+  ],
+  [
+    'two rows, the state and code last',
+    split(execution(failedRow), execution(skippedRow, stateAndCode(1, 2))),
+    2,
+    bothRows,
+  ],
+  // Entries never merge: one row written as two entries stays two rows.
+  [
+    'one row written as two entries',
+    split(
+      execution(stateAndCode(1, 2), retrieval(rowName, rowFailed)),
+      execution(retrieval(rowDiagnostic)),
+    ),
+    2,
+    typedFailure('succeeded', 2, [
+      { ...failedRetrieval, diagnosticCode: null },
+      {
+        fieldName: '',
+        state: 'unspecified',
+        diagnosticCode: 'sdk-output-getter-refused',
+      },
+    ]),
+  ],
+  // A later state and code replace earlier ones; the row stays.
+  [
+    'a later state and code',
+    split(
+      execution(stateAndCode(1, 2), failedRow),
+      execution(stateAndCode(6, 4)),
+    ),
+    2,
+    typedFailure('partialSuccess', 4, [failedRetrieval]),
+  ],
+);
+for (const [name, trailer, count, expected] of failures) {
+  void test(`a typed failure keeps ${name}`, async () => {
+    assert.equal(occurrences(trailer), count);
+    await withClient(async (client) => {
+      const error = await failConstruct(client, trailer);
+      // Each assert.ok has a message. Without one, a failure here stalls
+      // Node 24.0.0 while it builds the message from this source file.
+      assert.ok(error instanceof BriosaOperationError, String(error));
+      assert.deepEqual(observed(error), expected);
+    });
+  });
+}
+
+// Each part must be complete on its own. Joined, these parts would decode,
+// so a decoder that borrowed bytes across parts would accept them.
+const malformedParts: readonly (readonly [string, number[], number[]])[] = [
+  [
+    'an incomplete diagnostic inside a retrieval row',
+    execution(stateAndCode(1, 2), retrieval(rowName, rowFailed, [0x1a, 2])),
+    execution([0x08, 1]),
+  ],
+  [
+    'a zero tag after two parts',
+    execution(failedRow),
+    [...execution(stateAndCode(1, 2)), 0],
+  ],
+  [
+    'an unmatched end group after two parts',
+    execution(failedRow),
+    [...execution(stateAndCode(1, 2)), 0x0c],
+  ],
+  [
+    'a state that continues past its part',
+    execution([0x08, 0x81]),
+    execution([0x00, 0x10, 2], failedRow),
+  ],
+  [
+    'a row longer than its part',
+    execution(stateAndCode(1, 2), [0x1a, failedRow.length - 2]),
+    execution(failedRow.slice(2)),
+  ],
+  [
+    'a part longer than the trailer',
+    execution(stateAndCode(1, 2), failedRow),
+    [0x32, 0x10, 0x08],
+  ],
+];
+for (const [name, first, second] of malformedParts) {
+  void test(`a typed failure with ${name} is malformed`, async () => {
+    const trailer = split(first, second);
+    await withClient(async (client) => {
+      const error = await failConstruct(client, trailer);
+      assert.ok(error instanceof BriosaTransportError, String(error));
+      assert.equal(error.diagnosticCode, 'typed-error-malformed');
+    });
+  });
+}
 
 void test('a live 4.0 server is refused before the SDK starts', async () => {
   loopback.revision = 0;
