@@ -289,6 +289,31 @@ const swallowedNominal = nominal('B');
 const done = execution(row('associated_data'), stateAndCode(2));
 const malformedPoints: readonly (readonly [string, number[]])[] = [
   [
+    'a field numbered zero before two parts',
+    [0x02, 0, ...data(nominal('N')), ...data(actual('A')), ...done],
+  ],
+  [
+    'a field numbered zero before an overlong name',
+    [
+      0x02,
+      0,
+      ...data(
+        field(1, overrunningPoint(swallowedNominal.length)),
+        swallowedNominal,
+        actual('A'),
+      ),
+      ...done,
+    ],
+  ],
+  [
+    'an unknown group closed by a different field',
+    [0x53, 0x5c, ...data(nominal('N')), ...data(actual('A')), ...done],
+  ],
+  [
+    'a truncated second part containing a zero tag',
+    [...data(nominal('N'), actual('A')), ...done, 0x0a, 0x20, 0],
+  ],
+  [
     'a name that continues into the next part',
     [
       ...data(field(1, overrunningPoint(swallowedNominal.length))),
@@ -358,8 +383,33 @@ for (const [shape, bytes] of malformedPoints) {
   });
 }
 
-// Nothing is split here, so the generated decoder reads the top level as it
-// did before: it stops at a zero tag. The points before it are complete.
+void test('a complete unknown group does not separate split lists', async () => {
+  await loopback.withClient(async (client) => {
+    const outcome = await callWith(
+      'GetPointsToPointsRelationshipAssociatedData',
+      readPoints(client),
+      [
+        ...data(nominal('N')),
+        0x53,
+        0x08,
+        1,
+        0x54,
+        ...data(actual('A')),
+        ...done,
+      ],
+    );
+    assert.equal(outcome.error, undefined, String(outcome.error));
+    assert.deepEqual(outcome.result, {
+      nominalPoints: [pointName('N')],
+      actualPoints: [pointName('A')],
+    });
+    assert.deepEqual(outcome.completions, [
+      { state: 'succeeded', mpResultCode: 2 },
+    ]);
+  });
+});
+
+// Keep the previous terminator behavior for a complete unsplit reply.
 void test('an unsplit reply still ends at a zero tag after its fields', async () => {
   await loopback.withClient(async (client) => {
     const outcome = await callWith(
@@ -608,6 +658,26 @@ void test('the working directory keeps a leading byte order mark', async () => {
 // Only six bytes belong to the double. The two following bytes form
 // another field and must never complete the value as 4.
 const shortDouble = [...field(1, float64(0).slice(0, 6)), 0x10, 0x40];
+
+void test('a field numbered zero cannot hide a partial double', async () => {
+  await loopback.withClient(async (client) => {
+    const bad = await callWith(
+      'GetNamedDoubleListVariable',
+      (onMpCompletion) =>
+        getNamedDoubleListVariable(client, { name: 'L' }, { onMpCompletion }),
+      [
+        0x02,
+        0,
+        ...packed([1]),
+        ...shortDouble,
+        ...execution(row('double_list_variable'), stateAndCode(2)),
+      ],
+    );
+    assert.ok(bad.error instanceof BriosaTransportError, 'truncated list');
+    assert.equal(bad.error.diagnosticCode, 'transport-internal');
+    assert.deepEqual(bad.completions, []);
+  });
+});
 
 for (const code of [2, 4] as const) {
   void test(`packed doubles stay inside their field with MP ${code}`, async () => {
