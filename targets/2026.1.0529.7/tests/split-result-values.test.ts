@@ -13,6 +13,7 @@ import {
   BriosaTransportError,
   doRelationshipFit,
   getIthPointFromGroup,
+  getNamedDoubleListVariable,
   getPointsToPointsRelationshipAssociatedData,
   getRelationshipAssociatedDataWithOutputs,
   getWorkingDirectory,
@@ -71,6 +72,7 @@ before(() =>
     'RelationshipOperations/DoRelationshipFit',
     'AnalysisOperations/GetIthPointFromGroup',
     'FileOperations/GetWorkingDirectory',
+    'Variables/GetNamedDoubleListVariable',
   ]),
 );
 after(() => loopback.stop());
@@ -600,5 +602,72 @@ void test('the working directory keeps a leading byte order mark', async () => {
     assert.deepEqual(outcome.completions, [
       { state: 'succeeded', mpResultCode: 2 },
     ]);
+  });
+});
+
+// Only six bytes belong to the double. The two following bytes form
+// another field and must never complete the value as 4.
+const shortDouble = [...field(1, float64(0).slice(0, 6)), 0x10, 0x40];
+
+for (const code of [2, 4] as const) {
+  void test(`packed doubles stay inside their field with MP ${code}`, async () => {
+    await loopback.withClient(async (client) => {
+      const read = (onMpCompletion: (completion: MpCompletion) => void) =>
+        getNamedDoubleListVariable(client, { name: 'L' }, { onMpCompletion });
+      const end = execution(row('double_list_variable'), stateAndCode(code));
+      for (const [wire, expected] of [
+        [packed([]), []],
+        [
+          [...packed([1]), ...double(1, 0), ...packed([1, 2])],
+          [1, 0, 1, 2],
+        ],
+      ] as const) {
+        const ok = await callWith('GetNamedDoubleListVariable', read, [
+          ...wire,
+          ...end,
+        ]);
+        assert.deepEqual(ok.result, expected);
+        assert.equal(ok.completions.length, 1);
+        assert.equal(ok.completions[0]?.mpResultCode, code);
+      }
+      const bad = await callWith('GetNamedDoubleListVariable', read, [
+        ...packed([1]),
+        ...shortDouble,
+        ...end,
+      ]);
+      assert.ok(bad.error instanceof BriosaTransportError, 'truncated list');
+      assert.equal(bad.error.diagnosticCode, 'transport-internal');
+      assert.deepEqual(bad.completions, []);
+    });
+  });
+}
+
+void test('split transforms cannot borrow bytes for a partial double', async () => {
+  await loopback.withClient(async (client) => {
+    const bad = await callWith(
+      'DoRelationshipFit',
+      (onMpCompletion) =>
+        doRelationshipFit(
+          client,
+          {
+            collectionContainingRelationships: 'C',
+            objectsToMove: [],
+            instrumentsToMove: [],
+            motionToAllow: {},
+          },
+          { onMpCompletion },
+        ),
+      [
+        ...field(1, packed(values.slice(0, 15))),
+        ...field(1, shortDouble),
+        ...field(2, field(1, packed(values)), double(2, 1)),
+        ...field(3, field(1, packed(values)), double(2, 1)),
+        ...double(4, 7),
+        ...execution(stateAndCode(2)),
+      ],
+    );
+    assert.ok(bad.error instanceof BriosaTransportError, 'truncated transform');
+    assert.equal(bad.error.diagnosticCode, 'transport-internal');
+    assert.deepEqual(bad.completions, []);
   });
 });
