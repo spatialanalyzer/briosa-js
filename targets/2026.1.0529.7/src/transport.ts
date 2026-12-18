@@ -37,7 +37,11 @@ import {
   type SpatialAnalyzerSdkLifecycleState,
 } from './generated/protocol/briosa/lifecycle.js';
 import { BriosaCallAbortedError, BriosaProtocolError } from './errors.js';
-import { mergeSplitExecution } from './mergeMessageFields.js';
+import {
+  decodeMessage,
+  mergeSplitExecution,
+  type MessageCodec,
+} from './mergeMessageFields.js';
 import {
   validateCommandTimeout,
   type SpatialAnalyzerLaunchOptions,
@@ -401,15 +405,14 @@ export class GrpcClientTransport implements ClientTransport {
     signal?: AbortSignal,
   ): Promise<GetWorkingDirectoryResult> {
     // The generated method's path and request encoding, on the same client,
-    // with a reader that merges the execution message first.
+    // with the reader of every other MP result.
     const method = FileOperationsService.getWorkingDirectory;
     return invokeUnary<GetWorkingDirectoryResult>(
       (callback) =>
         this.#fileOperations.makeUnaryRequest(
           method.path,
           method.requestSerialize,
-          (value: Buffer) =>
-            GetWorkingDirectoryResult.decode(mergeExecution(value)),
+          (value: Buffer) => decodeResult(GetWorkingDirectoryResult, value),
           {},
           new Metadata(),
           callOptions(timeoutMs),
@@ -434,7 +437,7 @@ export class GrpcClientTransport implements ClientTransport {
         this.#operations.makeUnaryRequest(
           `/briosa.${service}/${rpc}`,
           (value: TRequest) => Buffer.from(requestCodec.encode(value).finish()),
-          (value: Buffer) => responseCodec.decode(mergeExecution(value)),
+          (value: Buffer) => decodeResult(responseCodec, value),
           request,
           new Metadata(),
           callOptions(timeoutMs),
@@ -453,13 +456,30 @@ export class GrpcClientTransport implements ClientTransport {
   }
 }
 
-// Every MP result carries its execution details in field 1000, a singular
-// message. Protobuf merges a split one; the generated decoders keep only its
-// last part. Only this field is merged, and only when it is split: list
-// entries stay separate, each part must be complete on its own, and any other
-// reply reaches its codec byte for byte.
-function mergeExecution(value: Uint8Array): Uint8Array {
-  return mergeSplitExecution(value, 1000);
+// A leading U+FEFF belongs to the string. The default reader drops it.
+const keepByteOrderMark = new TextDecoder('utf-8', { ignoreBOM: true });
+
+// MP results are generated messages. Protobuf merges a split singular message,
+// including the execution details (1000), where the generated decoders keep
+// only its last part. Each part and each list element must be complete on its
+// own. An unsplit reply reaches the generated decoder byte for byte, after its
+// nested messages are checked. Any other codec, such as a name-result codec,
+// gets the reply with only a split execution merged.
+function decodeResult<T>(codec: OperationCodec<T>, value: Uint8Array): T {
+  if (!isMessageCodec(codec))
+    return codec.decode(mergeSplitExecution(value, 1000));
+  return decodeMessage(
+    codec,
+    value,
+    (bytes) => keepByteOrderMark.decode(bytes),
+    true,
+  );
+}
+
+function isMessageCodec<T>(
+  codec: OperationCodec<T>,
+): codec is OperationCodec<T> & MessageCodec<T> {
+  return typeof (codec as Partial<MessageCodec<T>>).fromPartial === 'function';
 }
 
 function callOptions(timeoutMs: number | null): Partial<CallOptions> {

@@ -6841,9 +6841,7 @@ export async function queryPointToObjects(
     'QueryPointToObjects',
     request,
     AnalysisOperationsProtocol.QueryPointToObjectsRequest,
-    nameResultCodec(AnalysisOperationsProtocol.QueryPointToObjectsResult, {
-      5: {},
-    }),
+    nameResultCodec(AnalysisOperationsProtocol.QueryPointToObjectsResult),
     options,
   );
   const mapped = mapOperationResponse(
@@ -12849,7 +12847,6 @@ export async function getGeomRelationshipAutoVectors(
     RelationshipOperationsProtocol.GetGeomRelationshipAutoVectorsRequest,
     nameResultCodec(
       RelationshipOperationsProtocol.GetGeomRelationshipAutoVectorsResult,
-      { 2: {}, 4: {} },
     ),
     options,
   );
@@ -13288,7 +13285,6 @@ export async function getPipeRelationshipProperties(
     RelationshipOperationsProtocol.GetPipeRelationshipPropertiesRequest,
     nameResultCodec(
       RelationshipOperationsProtocol.GetPipeRelationshipPropertiesResult,
-      { 1: {}, 6: {} },
     ),
     options,
   );
@@ -18428,9 +18424,7 @@ export async function getWorkingFrameProperties(
     'GetWorkingFrameProperties',
     request,
     UtilityOperationsProtocol.GetWorkingFramePropertiesRequest,
-    nameResultCodec(UtilityOperationsProtocol.GetWorkingFramePropertiesResult, {
-      3: {},
-    }),
+    nameResultCodec(UtilityOperationsProtocol.GetWorkingFramePropertiesResult),
     options,
   );
   const mapped = mapOperationResponse(
@@ -21148,7 +21142,6 @@ export async function getIthVectorFromVectorNameRefList(
     VectorOperationsProtocol.GetIthVectorFromVectorNameRefListRequest,
     nameResultCodec(
       VectorOperationsProtocol.GetIthVectorFromVectorNameRefListResult,
-      { 1: {}, 3: {}, 4: {}, 5: {}, 6: {} },
     ),
     options,
   );
