@@ -127,9 +127,9 @@ export function decodeMessage<T>(
   codec: MessageCodec<T>,
   bytes: Uint8Array,
   decodeUtf8: (bytes: Uint8Array) => string,
-  lenient = false,
+  allowZeroTerminator = false,
 ): T {
-  const merged = mergeMessages(bytes, messageShape(codec), lenient);
+  const merged = mergeMessages(bytes, messageShape(codec), allowZeroTerminator);
   return codec.decode(new BinaryReader(merged, decodeUtf8));
 }
 
@@ -148,14 +148,14 @@ interface Occurrence {
  * from the next part or element. Returns the input itself when nothing is
  * split.
  *
- * When `lenient`, a top level that cannot be read is left to the generated
- * decoder, as long as nothing has been merged before it. That decoder stops
- * at a zero or end-group tag and skips field number 0.
+ * For an unsplit MP reply, preserve the generated reader's zero terminator
+ * after the checked fields. No other parse failure may bypass validation
+ * of later fields or cause the decoder to lose an earlier part.
  */
 export function mergeMessages(
   bytes: Uint8Array,
   shape: MessageShape,
-  lenient = false,
+  allowZeroTerminator = false,
 ): Uint8Array {
   const reader = new BinaryReader(bytes);
   const found: Occurrence[] = [];
@@ -163,13 +163,9 @@ export function mergeMessages(
   let changed = false;
   while (reader.pos < reader.len) {
     const start = reader.pos;
-    let next: ReturnType<typeof readMessageField>;
-    try {
-      next = readMessageField(reader, shape);
-    } catch (error) {
-      if (lenient && !changed) return bytes;
-      throw error;
-    }
+    if (allowZeroTerminator && !changed && bytes[start] === 0)
+      return bytes.subarray(0, start);
+    const next = readMessageField(reader, shape);
     if (next === undefined) continue;
     const [number, field, content] = next;
     if (field === 'doubles') {
