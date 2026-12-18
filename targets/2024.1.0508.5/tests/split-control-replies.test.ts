@@ -536,6 +536,19 @@ const snapshotCases: readonly (readonly [string, Bytes, SnapshotView])[] = [
     ],
     expectedSnapshot({ kind: 'unbounded' }),
   ],
+  // The last case on the wire wins, even after the same case twice.
+  [
+    'with the same unbounded wait twice before a finite one',
+    [
+      ...version(versionA, versionB),
+      ...contract(major(4), revision(1)),
+      ...bounds(allBounds, host(unbounded)),
+      ...bounds(host(unbounded), host(finite(105_000))),
+      ...infoTail,
+      ...bounds(host()),
+    ],
+    expectedSnapshot(),
+  ],
 ];
 
 for (const [shape, bytes, expected] of snapshotCases) {
