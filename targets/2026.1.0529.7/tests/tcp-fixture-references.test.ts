@@ -801,7 +801,9 @@ for (const [name, trailer, count, expected] of failures) {
     assert.equal(occurrences(trailer), count);
     await withClient(async (client) => {
       const error = await failConstruct(client, trailer);
-      assert.ok(error instanceof BriosaOperationError);
+      // Each assert.ok has a message. Without one, a failure here stalls
+      // Node 24.0.0 while it builds the message from this source file.
+      assert.ok(error instanceof BriosaOperationError, String(error));
       assert.deepEqual(observed(error), expected);
     });
   });
@@ -831,7 +833,7 @@ for (const [name, first, second] of malformedParts) {
     const trailer = split(first, second);
     await withClient(async (client) => {
       const error = await failConstruct(client, trailer);
-      assert.ok(error instanceof BriosaTransportError);
+      assert.ok(error instanceof BriosaTransportError, String(error));
       assert.equal(error.diagnosticCode, 'typed-error-malformed');
     });
   });
