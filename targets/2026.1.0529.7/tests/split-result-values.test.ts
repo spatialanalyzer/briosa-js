@@ -356,6 +356,26 @@ for (const [shape, bytes] of malformedPoints) {
   });
 }
 
+// Nothing is split here, so the generated decoder reads the top level as it
+// did before: it stops at a zero tag. The points before it are complete.
+void test('an unsplit reply still ends at a zero tag after its fields', async () => {
+  await loopback.withClient(async (client) => {
+    const outcome = await callWith(
+      'GetPointsToPointsRelationshipAssociatedData',
+      readPoints(client),
+      [...data(nominal('N'), actual('A')), ...done, 0, 0xff],
+    );
+    assert.equal(outcome.error, undefined, String(outcome.error));
+    assert.deepEqual(outcome.result, {
+      nominalPoints: [pointName('N')],
+      actualPoints: [pointName('A')],
+    });
+    assert.deepEqual(outcome.completions, [
+      { state: 'succeeded', mpResultCode: 2 },
+    ]);
+  });
+});
+
 // The name-result reader of the opted-in relationship read keeps its own
 // checks. A point name in one message cannot swallow the next point either.
 // RelationshipAssociatedData: relationship_type = 1, individual_points = 2.
