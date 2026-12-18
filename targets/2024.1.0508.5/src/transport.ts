@@ -462,9 +462,9 @@ const keepByteOrderMark = new TextDecoder('utf-8', { ignoreBOM: true });
 // MP results are generated messages. Protobuf merges a split singular message,
 // including the execution details (1000), where the generated decoders keep
 // only its last part. Each part and each list element must be complete on its
-// own. An unsplit reply reaches the generated decoder byte for byte, after its
-// nested messages are checked. Any other codec, such as a name-result codec,
-// gets the reply with only a split execution merged.
+// own. For an unsplit reply, the generated decoder receives the checked bytes
+// up to the first top-level zero terminator or the end of the reply. Other
+// codecs, such as a name-result codec, get only split execution merged.
 function decodeResult<T>(codec: OperationCodec<T>, value: Uint8Array): T {
   if (!isMessageCodec(codec))
     return codec.decode(mergeSplitExecution(value, 1000));

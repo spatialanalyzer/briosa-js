@@ -345,6 +345,10 @@ const malformedPoints: readonly (readonly [string, number[]])[] = [
     [...data(nominal('N'), actual('A')), ...done, 0x0a, 0x20, 0x0a, 0x00],
   ],
   [
+    'a standalone end-group after a complete unsplit reply',
+    [...data(nominal('N'), actual('A')), ...done, 0x54],
+  ],
+  [
     'a zero tag after the second part',
     [...data(nominal('N')), ...data(actual('A')), ...done, 0],
   ],

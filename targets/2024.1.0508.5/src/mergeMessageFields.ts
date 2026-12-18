@@ -145,12 +145,9 @@ interface Occurrence {
  * Merges the parts of each singular message field, at every depth, and keeps
  * list elements apart and in order. Each part and each list element must be
  * a complete message on its own, so malformed content cannot borrow bytes
- * from the next part or element. Returns the input itself when nothing is
- * split.
- *
- * For an unsplit MP reply, preserve the generated reader's zero terminator
- * after the checked fields. No other parse failure may bypass validation
- * of later fields or cause the decoder to lose an earlier part.
+ * from the next part or element. An unsplit message is returned unchanged
+ * unless the caller allows a zero terminator and the reader encounters one.
+ * In that case, return only the checked prefix before the terminator.
  */
 export function mergeMessages(
   bytes: Uint8Array,
