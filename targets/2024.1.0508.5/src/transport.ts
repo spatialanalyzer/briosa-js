@@ -37,7 +37,7 @@ import {
   type SpatialAnalyzerSdkLifecycleState,
 } from './generated/protocol/briosa/lifecycle.js';
 import { BriosaCallAbortedError, BriosaProtocolError } from './errors.js';
-import { mergeSplitMessageField } from './mergeMessageFields.js';
+import { mergeSplitExecution } from './mergeMessageFields.js';
 import {
   validateCommandTimeout,
   type SpatialAnalyzerLaunchOptions,
@@ -459,7 +459,7 @@ export class GrpcClientTransport implements ClientTransport {
 // entries stay separate, each part must be complete on its own, and any other
 // reply reaches its codec byte for byte.
 function mergeExecution(value: Uint8Array): Uint8Array {
-  return mergeSplitMessageField(value, 1000);
+  return mergeSplitExecution(value, 1000);
 }
 
 function callOptions(timeoutMs: number | null): Partial<CallOptions> {

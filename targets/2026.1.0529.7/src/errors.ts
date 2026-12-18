@@ -6,7 +6,7 @@ import {
   SpatialAnalyzerSdkLifecycleError,
   type SpatialAnalyzerSdkLifecycleFailureKind as WireSdkFailureKind,
 } from './generated/protocol/briosa/lifecycle.js';
-import { mergeSplitMessageField } from './mergeMessageFields.js';
+import { mergeSplitExecution } from './mergeMessageFields.js';
 import {
   OperationError,
   type MpExecutionDetails as WireMpExecutionDetails,
@@ -250,7 +250,7 @@ export function mapServiceError(
   try {
     // mp_execution (6) is a singular message. Protobuf merges a split one;
     // the generated decoder would keep only its last part.
-    const detail = OperationError.decode(mergeSplitMessageField(value, 6));
+    const detail = OperationError.decode(mergeSplitExecution(value, 6));
     const operationId = detail.operationId;
     const diagnosticCode = detail.diagnosticCode;
     if (

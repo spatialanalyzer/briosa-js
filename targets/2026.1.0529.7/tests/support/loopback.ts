@@ -166,8 +166,12 @@ export class Loopback {
     this.respond = this.#defaultRespond;
   }
 
+  get target(): string {
+    return `127.0.0.1:${this.#port}`;
+  }
+
   createClient(): BriosaClientImplementation {
-    const target = `127.0.0.1:${this.#port}`;
+    const target = this.target;
     const launcher: ServerLauncher = {
       launch: async (): Promise<OwnedServer> => ({
         target,

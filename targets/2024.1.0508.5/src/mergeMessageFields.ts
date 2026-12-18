@@ -7,9 +7,24 @@ export interface MessageFields {
   readonly [number: number]: MessageFields;
 }
 
+function checkFragment(fragment: Uint8Array, execution: boolean): void {
+  const input = new BinaryReader(fragment);
+  while (input.pos < input.len) {
+    const [key, type] = input.tag();
+    // Each output_retrievals entry is a separate message. Check its own
+    // boundary before joining execution parts, without joining the rows.
+    if (execution && key === 3 && type === WireType.LengthDelimited) {
+      checkFragment(input.bytes(), false);
+    } else {
+      input.skip(type, key);
+    }
+  }
+}
+
 export function mergeMessageFields(
   bytes: Uint8Array,
   fields: MessageFields,
+  executionField?: 6 | 1000,
 ): Uint8Array {
   const reader = new BinaryReader(bytes);
   const parts = new Map<number, Uint8Array[]>();
@@ -42,11 +57,7 @@ export function mergeMessageFields(
     if (values.length > 1) {
       // A truncated field must never borrow bytes from the next occurrence.
       for (const fragment of values) {
-        const input = new BinaryReader(fragment);
-        while (input.pos < input.len) {
-          const [key, type] = input.tag();
-          input.skip(type, key);
-        }
+        checkFragment(fragment, number === executionField);
       }
       value = Buffer.concat(values);
     }
@@ -59,25 +70,29 @@ export function mergeMessageFields(
 }
 
 /**
- * Merges the parts of one singular message field when a message splits it.
- * Any other message is returned as it is, byte for byte, including one whose
- * top level does not parse: its decoder then reads it as before. Each part
- * of a split field must be complete on its own.
+ * Find a split mp_execution (error) or execution (result). Leave the
+ * original decoder in charge until the second occurrence. From then on
+ * check the entire reply, including any fields after the last part.
  */
-export function mergeSplitMessageField(
+export function mergeSplitExecution(
   bytes: Uint8Array,
-  field: number,
+  field: 6 | 1000,
 ): Uint8Array {
   const reader = new BinaryReader(bytes);
   let parts = 0;
   try {
     while (reader.pos < reader.len) {
       const [number, wire] = reader.tag();
+      if (number === field && wire === WireType.LengthDelimited) {
+        parts += 1;
+        if (parts === 2) break;
+      }
       reader.skip(wire, number);
-      if (number === field && wire === WireType.LengthDelimited) parts += 1;
     }
   } catch {
     return bytes;
   }
-  return parts > 1 ? mergeMessageFields(bytes, { [field]: {} }) : bytes;
+  return parts === 2
+    ? mergeMessageFields(bytes, { [field]: {} }, field)
+    : bytes;
 }

@@ -813,6 +813,21 @@ for (const [name, trailer, count, expected] of failures) {
 // so a decoder that borrowed bytes across parts would accept them.
 const malformedParts: readonly (readonly [string, number[], number[]])[] = [
   [
+    'an incomplete diagnostic inside a retrieval row',
+    execution(stateAndCode(1, 2), retrieval(rowName, rowFailed, [0x1a, 2])),
+    execution([0x08, 1]),
+  ],
+  [
+    'a zero tag after two parts',
+    execution(failedRow),
+    [...execution(stateAndCode(1, 2)), 0],
+  ],
+  [
+    'an unmatched end group after two parts',
+    execution(failedRow),
+    [...execution(stateAndCode(1, 2)), 0x0c],
+  ],
+  [
     'a state that continues past its part',
     execution([0x08, 0x81]),
     execution([0x00, 0x10, 2], failedRow),

@@ -6,17 +6,22 @@
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, test } from 'node:test';
 
-import { QueryPointToPointAlongCurveResult } from '../src/generated/protocol/briosa/analysis_operations.js';
+import {
+  QueryPointToPointAlongCurveRequest,
+  QueryPointToPointAlongCurveResult,
+} from '../src/generated/protocol/briosa/analysis_operations.js';
 import { GetWorkingDirectoryResult } from '../src/generated/protocol/briosa/file_operations.js';
 import { OutputRetrievalState } from '../src/generated/protocol/briosa/operation_outcomes.js';
 import {
   BriosaTransportError,
+  getRelationshipAssociatedDataWithOutputs,
   getWorkingDirectory,
   ObjectType,
   queryPointToPointAlongCurve,
   type BriosaClient,
   type MpCompletion,
 } from '../src/index.js';
+import { GrpcClientTransport } from '../src/transport.js';
 import { Loopback } from './support/loopback.js';
 
 // The bytes are written by hand. MpExecutionDetails: state = 1,
@@ -134,9 +139,60 @@ const replies: readonly Reply[] = [
 
 const loopback = new Loopback((_call, answer) => answer(null, Buffer.alloc(0)));
 const { calls } = loopback;
-before(() => loopback.start(replies.map(({ rpc }) => rpc)));
+before(() =>
+  loopback.start([
+    ...replies.map(({ rpc }) => rpc),
+    'RelationshipOperations/GetRelationshipAssociatedData',
+  ]),
+);
 after(() => loopback.stop());
 beforeEach(() => loopback.reset());
+
+// This public result exposes rows, so losing the first part is observable
+// even when the last part supplies the entire completion.
+void test('the opted-in relationship read keeps all five rows before the completion', async () => {
+  const fields = [
+    'relationship_type',
+    'individual_points',
+    'point_groups',
+    'point_clouds',
+    'objects',
+  ];
+  const bytes = Buffer.from([
+    ...execution(...fields.slice(0, 2).map(retrievedRow)),
+    ...field(1, field(1, text('Plane'))),
+    ...execution(...fields.slice(2).map(retrievedRow), stateAndCode(1, 2)),
+  ]);
+  loopback.respond = (_call, answer) => answer(null, bytes);
+  await loopback.withClient(async (client) => {
+    const completions: MpCompletion[] = [];
+    const result = await getRelationshipAssociatedDataWithOutputs(
+      client,
+      {
+        relationshipName: {
+          collectionName: 'C',
+          itemName: 'R',
+          itemType: 'relationship',
+        },
+        allowPartialResults: true,
+      },
+      { onMpCompletion: (value) => completions.push(value) },
+    );
+    assert.deepEqual(
+      result.outputRetrievals,
+      fields.map((fieldName) => ({
+        fieldName,
+        state: 'retrieved',
+        diagnosticCode: null,
+      })),
+    );
+    assert.deepEqual(completions, [{ state: 'succeeded', mpResultCode: 2 }]);
+    assert.deepEqual(
+      calls.map(({ rpc }) => rpc),
+      ['GetRelationshipAssociatedData'],
+    );
+  });
+});
 
 /** Answers one call with the given reply and returns what the call did. */
 async function callWith(
@@ -167,6 +223,49 @@ async function callWith(
 
 for (const reply of replies) {
   const name = reply.rpc.slice(reply.rpc.indexOf('/') + 1);
+  // These public methods return a scalar. Inspect the transport response
+  // before mapping so dropping a row from the first part fails the test.
+  void test(`${name} retains a retrieval row before the completion`, async () => {
+    const answerBytes = Buffer.from([
+      ...execution(reply.row),
+      ...reply.output,
+      ...execution(stateAndCode(1, 2)),
+    ]);
+    loopback.respond = (_call, answer) => answer(null, answerBytes);
+    const transport = new GrpcClientTransport(loopback.target);
+    try {
+      const directoryCall = name === 'GetWorkingDirectory';
+      const result = directoryCall
+        ? await transport.getWorkingDirectory(5000)
+        : await transport.invokeOperation(
+            'AnalysisOperations',
+            'QueryPointToPointAlongCurve',
+            {},
+            QueryPointToPointAlongCurveRequest,
+            QueryPointToPointAlongCurveResult,
+            5000,
+          );
+      assert.deepEqual(
+        calls.map(({ rpc }) => rpc),
+        [name],
+      );
+      assert.deepEqual(
+        result.execution?.outputRetrievals?.map((row) => [
+          row.fieldName,
+          row.state,
+        ]),
+        [
+          [
+            directoryCall ? 'directory' : 'distance_along_curve',
+            OutputRetrievalState.OUTPUT_RETRIEVAL_STATE_RETRIEVED,
+          ],
+        ],
+      );
+    } finally {
+      transport.close();
+    }
+  });
+
   for (const [code, state, completion] of [
     [2, 1, 'succeeded'],
     [4, 6, 'partialSuccess'],
@@ -212,6 +311,32 @@ for (const reply of replies) {
   const rowContent = reply.row.slice(2);
   assert.equal(reply.row[1], rowContent.length);
   const malformed: readonly (readonly [string, number[]])[] = [
+    [
+      'an incomplete diagnostic inside a retrieval row',
+      [
+        ...reply.output,
+        ...execution(stateAndCode(1, 2), field(3, [0x1a, 2])),
+        ...execution([0x08, 1]),
+      ],
+    ],
+    [
+      'a zero tag after the second part',
+      [
+        ...reply.output,
+        ...execution(reply.row),
+        ...execution(stateAndCode(1, 2)),
+        0,
+      ],
+    ],
+    [
+      'an unmatched end group after the second part',
+      [
+        ...reply.output,
+        ...execution(reply.row),
+        ...execution(stateAndCode(1, 2)),
+        0x0c,
+      ],
+    ],
     [
       'a state that continues past its part',
       [
