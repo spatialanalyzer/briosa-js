@@ -86,7 +86,7 @@ type. The same error applies unless exactly one retrieval marks
 
 The client raises a `BriosaOperationError` whose `executionDisposition` is
 `'completed'` and whose `replayGuidance` is `'doNotReplay'`. It does not call
-`onMpCompletion`. Two cases end this way.
+`onMpCompletion`. The following examples both produce this outcome.
 
 - Client 0.8.0 asks for an item, and SpatialAnalyzer returns the fixture
   without its type.

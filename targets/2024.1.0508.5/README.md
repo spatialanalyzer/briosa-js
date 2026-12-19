@@ -91,8 +91,9 @@ enum values are available as frozen objects, such as `FrameAxis.x` and
 ## Package Identity
 
 The package is named `@spatialanalyzer/briosa-2024.1.0508.5`, while its
-exported Briosa types and functions remain release-neutral. For Server
-0.14.0, install Client 0.8.0 from npm with an exact version and a local alias.
+exported Briosa types and functions remain release-neutral. For typed item
+references with Server 0.14.0, check that npm lists Client 0.8.0 for this
+target before installing it with an exact version and a local alias.
 
 ```powershell
 npm install --save-exact briosa@npm:@spatialanalyzer/briosa-2024.1.0508.5@0.8.0
@@ -841,7 +842,7 @@ source, a result at the 1 MiB worker response limit that must arrive whole. Its 
 restores the prior setting afterward. These checks use a fake SDK, without a
 SpatialAnalyzer installation or license.
 
-Check the type of each relationship argument in the
+For the relationship arguments that changed in 0.8.0, see the
 [item migration guide](https://github.com/spatialanalyzer/briosa-js/blob/main/docs/item-reference-migration.md).
 In Client 0.8.0, `getPipeRelationshipWeights` takes a `CollectionItemName`
 for `relationshipName`. The same argument in `setPipeRelationshipWeights`

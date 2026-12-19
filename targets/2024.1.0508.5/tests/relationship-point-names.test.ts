@@ -24,7 +24,7 @@ const field = (number: number, ...content: readonly number[][]): number[] => {
 /** A string in UTF-8, exactly as written, including any U+FEFF. */
 const text = (value: string): number[] => [...Buffer.from(value)];
 
-const targetName = '﻿P1';
+const targetName = '\uFEFFP1';
 const outputs = [
   'relationship_type',
   'individual_points',

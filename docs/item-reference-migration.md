@@ -170,12 +170,26 @@ The measurement frame and the measurement point group stay
 ## Inputs that stay objects
 
 `getCalibrationApplianceNodeData` and `setCalibrationApplianceNodeData` still
-take the node as a `CollectionObjectName`, unlike the other node methods. The
-custom table functions, `defineReportTemplate`,
-`geomRelationshipIgnoreInputPoints`, `getRelationshipFitConstraintsScalarType`
-and `getRelationshipOutlierRejectionScalarType` are unchanged too.
-`getPipeRelationshipWeights` now takes an item for `relationshipName`,
-while `setPipeRelationshipWeights` still takes an object.
+take the node as a `CollectionObjectName`. The custom table functions and
+`defineReportTemplate` also keep their object inputs.
+
+On both targets, `relationshipName` still takes a `CollectionObjectName` in
+these calls.
+
+- `constructVectorGroupFromRelationship`
+- `geomRelationshipIgnoreInputPoints`
+- `getRelationshipFitConstraintsScalarType`
+- `getRelationshipOutlierRejectionScalarType`
+- `setGeomRelationshipNominalAvgPoint`
+- `setPipeRelationshipWeights`
+- `setRelationshipOutlierRejectionScalarType`
+
+SA 2026.1.0529.7 also has `setGeomRelationshipAutoMeasureNominalFeature`
+and `setRelationshipSigmoidalGapFitConstraints`. Both use the object type.
+
+Check each function’s signature. The getters `getGeomRelationshipNominalAvgPoint`
+and `getPipeRelationshipWeights` now take a `CollectionItemName` for
+`relationshipName`. Their setters still take a `CollectionObjectName`.
 
 ## Plain JavaScript
 

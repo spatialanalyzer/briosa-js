@@ -197,13 +197,15 @@ function. Synchronous `require('briosa')` remains unsupported in 0.5.x.
 
 ## Stable imports
 
-For Server 0.14.0, select one target through an npm alias.
+Select the exact SpatialAnalyzer package through an npm alias. This command
+installs Client 0.7.0 with object signatures for Server 0.14.0.
 
 ```sh
-npm install --save-exact briosa@npm:@spatialanalyzer/briosa-2024.1.0508.5@0.8.0
+npm install --save-exact briosa@npm:@spatialanalyzer/briosa-2024.1.0508.5@0.7.0
 ```
 
-Use `@0.7.0` at the end of the command for the published object signatures.
+For typed item references, change the final version to `@0.8.0` once npm lists
+that release for your target. Use a server that reports compatibility 4.1.
 
 ```ts
 import { createBriosaClient, getWorkingDirectory } from 'briosa';
