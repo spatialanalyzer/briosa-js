@@ -6,15 +6,17 @@ Independent exact-target clients for the [Briosa SpatialAnalyzer bridge](https:/
 
 | SpatialAnalyzer target | Product guide | Client for Server 0.14.0 | Client for Server 0.13.1 |
 | --- | --- | --- | --- |
-| 2024.1.0508.5 | [SA 2024](targets/2024.1.0508.5/README.md) | 0.8.0 (planned) or 0.7.0 | 0.6.0 |
-| 2026.1.0529.7 | [SA 2026](targets/2026.1.0529.7/README.md) | 0.8.0 (planned) or 0.7.0 | 0.6.0 |
+| 2024.1.0508.5 | [SA 2024](targets/2024.1.0508.5/README.md) | 0.8.0 or 0.7.0 | 0.6.0 |
+| 2026.1.0529.7 | [SA 2026](targets/2026.1.0529.7/README.md) | 0.8.0 or 0.7.0 | 0.6.0 |
 
 ## Client 0.8.0 and Server 0.14.0
 
-Client 0.8.0 is planned to pair with Server 0.14.0 for the same SpatialAnalyzer
-release. It requires compatibility major 4, revision 1 or later, both at
+Client 0.8.0 targets
+[Server 0.14.0](https://github.com/spatialanalyzer/briosa/releases/tag/v0.14.0)
+for the same SpatialAnalyzer release. That stable server reports revision 1.
+The client requires compatibility major 4, revision 1 or later, both at
 installation selection and at live discovery. It rejects Server `0.14.0-dev.2`
-and Server 0.13.1 and earlier. Test it with `0.14.0-dev.4`. Avoid
+and Server 0.13.1 and earlier. For source tests, use `0.14.0-dev.4`. Avoid
 `0.14.0-dev.3`, which also reports revision 1 and lacks most item inputs.
 Node.js and module loading requirements match Client 0.7.0.
 
@@ -69,7 +71,7 @@ Client 0.5.x.
 
 | Client | Node.js | Module loading | Briosa Server |
 | --- | --- | --- | --- |
-| 0.8.0 | 20.19 or later in 20.x, 22.13 or later in 22.x, 23.5 or later in 23.x, and 24.x through 26.x | `import`, `await import('briosa')`, and `require('briosa')` | 0.14.0 (planned) |
+| 0.8.0 | 20.19 or later in 20.x, 22.13 or later in 22.x, 23.5 or later in 23.x, and 24.x through 26.x | `import`, `await import('briosa')`, and `require('briosa')` | 0.14.0 |
 | 0.7.0 | 20.19 or later in 20.x, 22.13 or later in 22.x, 23.5 or later in 23.x, and 24.x through 26.x | `import`, `await import('briosa')`, and `require('briosa')` | 0.14.0 |
 | 0.6.0 | 20.19 or later in 20.x, 22.13 or later in 22.x, 23.5 or later in 23.x, and 24.x through 26.x | `import`, `await import('briosa')`, and `require('briosa')` | 0.10.0 through 0.13.1 |
 | 0.5.0 through 0.5.3 | 20.19 or later | `import` and `await import('briosa')` | 0.10.0 through 0.13.1 |
@@ -205,7 +207,8 @@ npm install --save-exact briosa@npm:@spatialanalyzer/briosa-2024.1.0508.5@0.7.0
 ```
 
 For typed item references, change the final version to `@0.8.0` once npm lists
-that release for your target. Use a server that reports compatibility 4.1.
+that release for your target. Use Server 0.14.0, which reports compatibility
+4.1.
 
 ```ts
 import { createBriosaClient, getWorkingDirectory } from 'briosa';
@@ -253,11 +256,12 @@ supply every input keep sending the same values. TypeScript code that reads the 
 optional input properties must check for `undefined`. Wrappers and test
 doubles that implement the public functions must accept the wider inputs.
 
-Upgrading from Client 0.7.0 to Client 0.8.0 starts with a server that reports
-revision 1. Install Client 0.8.0 by its exact version, then follow the two
-migration guides for the affected calls. To try it first, select
-the server by its full version with `allowPrerelease: true`. After the trial,
-reinstall the client version and the server you used before.
+Upgrading from Client 0.7.0 to Client 0.8.0 starts with Server 0.14.0, which
+reports revision 1. Install Client 0.8.0 by its exact version, then follow the
+two migration guides for the affected calls. To try it first, pin Server
+`0.14.0`. For a source test, select `0.14.0-dev.4` by its full version with
+`allowPrerelease: true`. After the trial, reinstall the client version and the
+server you used before.
 
 The default `startupTimeoutMs` is 120000 (two minutes) instead of 30000 in both
 products. It is sized from the server's default lifecycle bounds; see

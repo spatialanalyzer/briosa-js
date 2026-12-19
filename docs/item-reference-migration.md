@@ -16,16 +16,20 @@ two guides cover 95 inputs in 90 functions and methods.
 Client 0.8.0 needs the full 0.14.0 item changes. It requires compatibility
 major 4, revision 1 or later, when it selects an installation and again when it
 reads the running server. It rejects Server `0.14.0-dev.2`, Server 0.13.1 and
-earlier. Client 0.8.0 is planned to pair with Server 0.14.0.
+earlier. Client 0.8.0 targets
+[Server 0.14.0](https://github.com/spatialanalyzer/briosa/releases/tag/v0.14.0)
+for the same SpatialAnalyzer release. That stable server reports revision 1 and
+accepts every item input below.
 
 The intermediate `0.14.0-dev.3` checkpoint also reports revision 1. The
 compatibility check accepts it, but its protocol lacks the 91 inputs below.
-Use `0.14.0-dev.4` or a server built from the final revision 1 sources.
+For source tests, use `0.14.0-dev.4` or a server built from the final revision 1
+sources.
 
-To try Client 0.8.0 before you upgrade, install it by its exact version. Select
-the server by its full version, such as `0.14.0-dev.4`, with
-`allowPrerelease: true`. After the trial, reinstall the client version and the
-server you used before.
+To try Client 0.8.0 before you upgrade, install it by its exact version and
+pin Server `0.14.0`. For a source test, select `0.14.0-dev.4` by its full
+version with `allowPrerelease: true`. After the trial, reinstall the client
+version and the server you used before.
 
 Published Client 0.7.0 keeps its object signatures and its revision 0 minimum.
 If you return to it with a server that reports revision 1, read
