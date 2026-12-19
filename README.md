@@ -4,6 +4,8 @@
 
 Independent exact-target clients for the [Briosa SpatialAnalyzer bridge](https://github.com/spatialanalyzer/briosa).
 
+Before installing Client 0.8.0, check that npm lists it for your exact target.
+
 | SpatialAnalyzer target | Product guide | Client for Server 0.14.0 | Client for Server 0.13.1 |
 | --- | --- | --- | --- |
 | 2024.1.0508.5 | [SA 2024](targets/2024.1.0508.5/README.md) | 0.8.0 or 0.7.0 | 0.6.0 |
