@@ -76,11 +76,11 @@ Runtime compatibility is independent of the generation artifact build.
 `Test-Conformance.ps1 -LockPath <lock> -EvidencePath <new-report.json>` runs
 another exact, hash-verified server fixture and retains portable evidence.
 Use `-ExpectIncompatible` with the default lock (Server 0.9.2) and
-`previous-conformance.lock.json` (Server 0.13.1). Client 0.7.0 must reject
+`previous-conformance.lock.json` (Server 0.13.1). Client 0.8.0 must reject
 each installation before launch.
 
-`Test-CurrentServerConformance.ps1` builds the exact generation source
-for Server 0.14.0 and writes its own conformance lock.
+`Test-CurrentServerConformance.ps1` builds the exact `0.14.0-dev.4` generation
+source that `protocol.lock.json` pins and writes its own conformance lock.
 The current runner keeps a rejected scenario's server log digest, fixture
 output, and server log files in the folder that
 `BRIOSA_CONFORMANCE_DIAGNOSTICS_DIRECTORY` names; CI sets one per conformance

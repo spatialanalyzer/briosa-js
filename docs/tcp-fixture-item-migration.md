@@ -1,17 +1,18 @@
 # Migrating TCP fixture references
 
 A TCP fixture is an item in SpatialAnalyzer. Client 0.7.0 and earlier typed it
-as a `CollectionObjectName`, but no `ObjectType` names a TCP fixture. The client
-release after 0.7.0 uses `CollectionItemName` and `ItemType.tcpFixture` on both
-targets. TypeScript reports each call that needs a change. The same release
-changes 91 other inputs. See [Migrating item references](item-reference-migration.md).
+as a `CollectionObjectName`, but no `ObjectType` names a TCP fixture. Client
+0.8.0 uses `CollectionItemName` and `ItemType.tcpFixture` on both targets.
+TypeScript reports each call that needs a change. The same release changes 91
+other inputs. See [Migrating item references](item-reference-migration.md).
 
 ## Before you upgrade
 
-The new client needs Server 0.14.0 or `0.14.0-dev.4`. It requires compatibility
-major 4, revision 1 or later. It checks this when it selects an installation and
-again when it reads the running server. It rejects Server `0.14.0-dev.2`, which
-has revision 0, and Server 0.13.1 and earlier.
+Client 0.8.0 is planned to pair with Server 0.14.0. For tests before that
+release, use `0.14.0-dev.4`. The client requires compatibility major 4,
+revision 1 or later. It checks this when it selects an installation and again
+when it reads the running server. It rejects Server `0.14.0-dev.2`, which has
+revision 0, and Server 0.13.1 and earlier.
 
 ## What changes
 
@@ -34,7 +35,7 @@ requestedTcpFixture: {
   objectType: ObjectType.any,
 }
 
-// After the upgrade
+// Client 0.8.0
 requestedTcpFixture: {
   collectionName: 'Fixtures',
   itemName: 'Tool',
@@ -68,20 +69,33 @@ one too.
 
 ## If construction succeeds but the call fails
 
-The server returns the new fixture as a complete item. The client raises a
-`BriosaProtocolError` if a completed construction instead returns an object, both
-forms, nothing, or an item without a collection, name or known type. The same
-error applies unless exactly one retrieval marks `resulting_tcp_fixture_item`
-retrieved without a diagnostic code.
+The fixture may already exist after each outcome below. Inspect the job before
+you act, and do not repeat the construction to get its result. The client never
+repeats it for you. Other failures keep their own disposition and replay
+guidance.
 
-The fixture may already exist. `onMpCompletion` reports completion. Inspect
-the job before you act, and do not repeat the call to get its result. The client
-never repeats it for you.
+### A malformed reply after completion
 
-The same applies to Client 0.7.0 with Server 0.14.0. That client can only ask for
-an object, so a construction that returns a TCP fixture ends in a
-`BriosaOperationError` with the `completed` disposition. Upgrading the client does
-not make it safe to repeat that construction.
+The server reports a valid MP completion, and the client calls `onMpCompletion`
+once. The client then raises a `BriosaProtocolError` if the reply carries an
+object, both forms, nothing, or an item without a collection, name or known
+type. The same error applies unless exactly one retrieval marks
+`resulting_tcp_fixture_item` retrieved without a diagnostic code.
+
+### A server failure after completion
+
+The client raises a `BriosaOperationError` whose `executionDisposition` is
+`'completed'` and whose `replayGuidance` is `'doNotReplay'`. It does not call
+`onMpCompletion`. Two cases end this way.
+
+- Client 0.8.0 asks for an item, and SpatialAnalyzer returns the fixture
+  without its type.
+- Client 0.7.0 asks for an object from a server that reports revision 1, and
+  SpatialAnalyzer returns the item type TCP Fixture, which has no object type.
+  This includes a return to Client 0.7.0 after a trial of Client 0.8.0 with
+  the same server.
+
+A change of client version does not make it safe to repeat that construction.
 
 ## Validation
 

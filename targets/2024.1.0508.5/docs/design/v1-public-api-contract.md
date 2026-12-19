@@ -399,7 +399,7 @@ and `RangeError` for numeric ranges and reviewed domain invariants.
 
 ### Results, presence, and collections
 
-After Client 0.7.0, use `CollectionItemName` for the migrated inputs
+Starting with Client 0.8.0, use `CollectionItemName` for the migrated inputs
 and the result of `constructTcpFixture`. The client sends only the item
 field. For a single returned object or item, including `focusedItem` in
 a successful trapping status read, it checks the collection, name, type
