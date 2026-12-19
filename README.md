@@ -23,8 +23,8 @@ Node.js and module loading requirements match Client 0.7.0.
   charts, events, dimensions, scale bars, calibration appliance nodes and TCP
   fixtures.
 - `constructTcpFixture` returns a `CollectionItemName`.
-- Function, method and property names stay the same. TypeScript reports each
-  call that needs a change.
+- The functions, methods and their argument names stay the same. Check the
+  fields inside each reference, including any you construct in JavaScript.
 - The strict `getRelationshipAssociatedData` keeps a leading U+FEFF in a
   returned point name, as `getRelationshipAssociatedDataWithOutputs` does.
 
@@ -34,8 +34,8 @@ Published Client 0.7.0 keeps its object signatures and its revision 0 minimum.
 
 ## Client 0.7.0 and Server 0.14.0
 
-Upgrade the client and server together for the same SpatialAnalyzer release.
-The client requires compatibility major 4, revision 0 or later, both at
+Use this pairing to keep the object signatures of published Client 0.7.0.
+Client 0.7.0 requires compatibility major 4, revision 0 or later, both at
 installation selection and at live discovery. It rejects Server 0.13.1 and
 earlier. Keep the published Client 0.6.0 for Servers 0.10.0 through 0.13.1.
 Both client versions have the same Node.js and module loading requirements.
@@ -253,7 +253,7 @@ doubles that implement the public functions must accept the wider inputs.
 
 Upgrading from Client 0.7.0 to Client 0.8.0 starts with a server that reports
 revision 1. Install Client 0.8.0 by its exact version, then follow the two
-migration guides for each call that TypeScript reports. To try it first, select
+migration guides for the affected calls. To try it first, select
 the server by its full version with `allowPrerelease: true`. After the trial,
 reinstall the client version and the server you used before.
 

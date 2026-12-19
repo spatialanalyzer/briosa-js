@@ -3,7 +3,7 @@
 A TCP fixture is an item in SpatialAnalyzer. Client 0.7.0 and earlier typed it
 as a `CollectionObjectName`, but no `ObjectType` names a TCP fixture. Client
 0.8.0 uses `CollectionItemName` and `ItemType.tcpFixture` on both targets.
-TypeScript reports each call that needs a change. The same release changes 91
+Check these calls even in plain JavaScript. The same release changes 91
 other inputs. See [Migrating item references](item-reference-migration.md).
 
 ## Before you upgrade
@@ -16,7 +16,7 @@ revision 0, and Server 0.13.1 and earlier.
 
 ## What changes
 
-Method and property names stay the same, as do all other inputs.
+The methods keep their names, argument names and other inputs.
 
 | `client.instrumentOperations` method                 | Property                       | Result               |
 | ---------------------------------------------------- | ------------------------------ | -------------------- |

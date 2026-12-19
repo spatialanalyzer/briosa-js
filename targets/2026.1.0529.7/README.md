@@ -11,7 +11,7 @@ is pinned in [`protocol.lock.json`](protocol.lock.json).
 
 ## Client 0.8.0 and Server 0.14.0
 
-Client 0.8.0 is planned to pair with Server 0.14.0 for the same exact
+Client 0.8.0 targets Server 0.14.0 for the same exact
 SpatialAnalyzer release. It requires compatibility major 4, revision 1 or
 later, both at installation selection and at live discovery. It rejects
 Server `0.14.0-dev.2` and Server 0.13.1 and earlier. Its Node.js and module
@@ -20,20 +20,20 @@ loading requirements match Clients 0.6.0 and 0.7.0.
 - Client 0.8.0 types 95 inputs in 90 functions and methods as
   `CollectionItemName`. `constructTcpFixture` also returns one. See
   [Item references after Client 0.7.0](#item-references-after-client-070).
-- Function, method and property names stay the same. TypeScript reports each
-  call that needs a change.
+- The functions, methods and their argument names stay the same. Check the
+  fields inside each reference, including any you construct in JavaScript.
 - `getRelationshipAssociatedData` and
   `getRelationshipAssociatedDataWithOutputs` keep a leading U+FEFF in a
   returned point name.
 
 To upgrade from Client 0.7.0, follow these steps.
 
-1. Use a server that reports revision 1. Before Server 0.14.0, test with
+1. Use a server that reports major 4 and revision 1 or later. For testing, use
    `0.14.0-dev.4`. Avoid `0.14.0-dev.3`. It also reports revision 1 and
    passes both checks, and its protocol lacks 91 of these inputs.
 2. Install Client 0.8.0 with the command under
    [Package Identity](#package-identity).
-3. In each input that TypeScript reports, replace `objectName` with
+3. In each migrated input, replace `objectName` with
    `itemName` and `objectType` with `itemType`. Use the names in `ItemType`.
 4. Pass the item that `constructTcpFixture` returns to the later TCP fixture
    calls.
@@ -50,13 +50,13 @@ published Client 0.6.0 for Servers 0.10.0 through 0.13.1.
 
 ## Client 0.7.0 and Server 0.14.0
 
-Upgrade to Client 0.7.0 and Server 0.14.0 together for the same exact SpatialAnalyzer release.
-The client requires compatibility major 4, revision 0 or later, both at
+Use this pairing to keep the object signatures of published Client 0.7.0.
+Client 0.7.0 requires compatibility major 4, revision 0 or later, both at
 installation selection and at live discovery. It rejects Server 0.13.1 and
 earlier. Keep the published Client 0.6.0 for Servers 0.10.0 through 0.13.1.
 Both client versions have the same Node.js and module loading requirements.
-To select Server `0.14.0-dev.2`, set `allowPrerelease: true` in
-`serverSelection`, even with a pin.
+Client 0.7.0 can select Server `0.14.0-dev.2` with `allowPrerelease: true`
+in `serverSelection`. Client 0.8.0 rejects that build even with a pin.
 
 - Give each machine a `collectionName` and `machineId`. Missing,
   `undefined` and `null` members now cause a local `TypeError`, including
@@ -541,10 +541,11 @@ underlying defect. <https://github.com/dotnet/aspnetcore/pull/70100>
 
 ## Item references after Client 0.7.0
 
-Client 0.8.0 types 91 more inputs as `CollectionItemName`.
+In addition to the four TCP fixture inputs, Client 0.8.0 changes 91 inputs
+to `CollectionItemName`.
 They name relationships, reports, report templates, charts, events, dimensions,
-scale bars and calibration appliance nodes. Method and property names stay the
-same.
+scale bars and calibration appliance nodes. Method names and the names
+of their arguments stay the same.
 
 ```typescript
 import { makeNewSaReport } from 'briosa';
@@ -569,8 +570,8 @@ for every input that changes.
 Client 0.8.0 types a TCP fixture as a `CollectionItemName`.
 `constructTcpFixture` takes and returns one. `addNominalPointToTcpFixture`,
 `calculateTcpFixtureUncertainties` and
-`getLastSolvedTcpFixtureUncertaintyCovarianceMatrix` take one. Method and
-property names stay the same.
+`getLastSolvedTcpFixtureUncertaintyCovarianceMatrix` take one. The methods and their
+argument names stay the same.
 
 ```typescript
 const tcpFixture = await briosa.instrumentOperations.constructTcpFixture({
@@ -618,8 +619,8 @@ canonical stores, explicit search roots, and supported local layouts. It validat
 receipts and manifests, filters by exact SA target and server compatibility,
 and selects the highest compatible stable release. No internet access is needed.
 
-Client 0.8.0 uses the `0.14.0-dev.4` protocol checkpoint and is planned to
-pair with Server 0.14.0. The client requires compatibility major 4 at
+Client 0.8.0 uses the `0.14.0-dev.4` protocol checkpoint and targets Server
+0.14.0. The client requires compatibility major 4 at
 revision 1 or later. It rejects Server `0.14.0-dev.2` and Server 0.13.1 and
 earlier before launch. Live discovery checks compatibility again. Server
 `0.14.0-dev.3` reports revision 1 and passes both checks. Its protocol lacks
@@ -842,10 +843,11 @@ source, a result at the 1 MiB worker response limit that must arrive whole. Its 
 restores the prior setting afterward. These checks use a fake SDK, without a
 SpatialAnalyzer installation or license.
 
-The public relationship-reference inputs use `CollectionItemName`, including
-the item name and optional item type; they are not geometric object references.
-This corrects earlier pre-publication facade annotations that disagreed with the
-protocol. Existing callers of those methods must pass the item-name value.
+Check the type of each relationship argument in the
+[item migration guide](https://github.com/spatialanalyzer/briosa-js/blob/main/docs/item-reference-migration.md).
+In Client 0.8.0, `getPipeRelationshipWeights` takes a `CollectionItemName`
+for `relationshipName`. The same argument in `setPipeRelationshipWeights`
+still takes a `CollectionObjectName`.
 
 Broader licensed runtime coverage and protected runtime CI remain outstanding.
 Enterprise Artifactory integration is also unverified. This package remains v0.x;

@@ -6,7 +6,7 @@ events, dimensions, scale bars and calibration appliance nodes as items. Client
 of these things have no `ObjectType`, so such a call had to use `ObjectType.any`.
 
 Client 0.8.0 types these inputs as `CollectionItemName` on both targets.
-TypeScript reports each call that needs a change. The same release changes four
+Check these inputs even in plain JavaScript. The same release changes four
 TCP fixture methods, one of which also returns an item. See
 [Migrating TCP fixture references](tcp-fixture-item-migration.md). Together the
 two guides cover 95 inputs in 90 functions and methods.
@@ -34,9 +34,9 @@ before you construct a TCP fixture.
 
 ## What to change
 
-Replace `objectName` with `itemName` and `objectType` with `itemType`. Method and
-property names stay the same. So do required and optional inputs, defaults and
-results.
+Inside each migrated reference, replace `objectName` with `itemName` and
+`objectType` with `itemType`. These 86 operations keep their method and
+argument names, required and optional arguments, defaults and results.
 
 ```ts
 // Client 0.7.0 and earlier
@@ -173,8 +173,9 @@ The measurement frame and the measurement point group stay
 take the node as a `CollectionObjectName`, unlike the other node methods. The
 custom table functions, `defineReportTemplate`,
 `geomRelationshipIgnoreInputPoints`, `getRelationshipFitConstraintsScalarType`
-and `getRelationshipOutlierRejectionScalarType` are unchanged too. TypeScript
-shows the type each one takes.
+and `getRelationshipOutlierRejectionScalarType` are unchanged too.
+`getPipeRelationshipWeights` now takes an item for `relationshipName`,
+while `setPipeRelationshipWeights` still takes an object.
 
 ## Plain JavaScript
 
