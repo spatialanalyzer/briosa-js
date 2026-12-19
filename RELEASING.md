@@ -1,11 +1,12 @@
 # Releasing npm clients
 
-Client `0.8.0` is planned to pair with Server `0.14.0` for both SA releases.
-It requires compatibility major 4, revision 1 or later. Published Client
-`0.7.0` targets Server `0.14.0` with revision 0 or later. Upgrade client and
-server together. Client `0.6.0` supports Servers `0.10.0` through `0.13.1`.
-Clients `0.7.0` and `0.8.0` reject those versions and Server `0.9.2` before
-launch.
+Client `0.8.0` targets
+[Server `0.14.0`](https://github.com/spatialanalyzer/briosa/releases/tag/v0.14.0)
+for both SA releases. It requires compatibility major 4, revision 1 or later.
+Published Client `0.7.0` targets Server `0.14.0` with revision 0 or later.
+Upgrade client and server together. Client `0.6.0` supports Servers `0.10.0`
+through `0.13.1`. Clients `0.7.0` and `0.8.0` reject those versions and Server
+`0.9.2` before launch.
 
 The published 0.7.0 packages use the `0.14.0-dev.2` protocol checkpoint.
 The 0.8.0 packages use `0.14.0-dev.4` and the
@@ -24,7 +25,7 @@ validation, which remain outstanding before v1.0 promotion.
 | Node.js | 20.19 or later in 20.x, 22.13 or later in 22.x, 23.5 or later in 23.x, and 24.x through 26.x | The same |
 | Module loading | `import`, `await import('briosa')`, and `require('briosa')` | The same |
 | Protocol checkpoint | `0.14.0-dev.4` | `0.14.0-dev.2` |
-| Briosa Server | `0.14.0` (planned) on compatibility major 4, revision 1 or later | `0.14.0` on compatibility major 4 |
+| Briosa Server | `0.14.0` on compatibility major 4, revision 1 or later | `0.14.0` on compatibility major 4 |
 | Rejection fixtures | `0.9.2` and `0.13.1` | `0.9.2` and `0.13.1` |
 
 ## Registry setup

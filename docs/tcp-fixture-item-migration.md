@@ -8,11 +8,13 @@ other inputs. See [Migrating item references](item-reference-migration.md).
 
 ## Before you upgrade
 
-Client 0.8.0 is planned to pair with Server 0.14.0. For tests before that
-release, use `0.14.0-dev.4`. The client requires compatibility major 4,
-revision 1 or later. It checks this when it selects an installation and again
-when it reads the running server. It rejects Server `0.14.0-dev.2`, which has
-revision 0, and Server 0.13.1 and earlier.
+Client 0.8.0 targets
+[Server 0.14.0](https://github.com/spatialanalyzer/briosa/releases/tag/v0.14.0)
+for the same SpatialAnalyzer release. For source tests, use `0.14.0-dev.4`. The
+client requires compatibility major 4, revision 1 or later. It checks this when
+it selects an installation and again when it reads the running server. It
+rejects Server `0.14.0-dev.2`, which has revision 0, and Server 0.13.1 and
+earlier.
 
 ## What changes
 
