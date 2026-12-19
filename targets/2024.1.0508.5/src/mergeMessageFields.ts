@@ -14,11 +14,14 @@ export interface MessageCodec<T> {
   fromPartial(object: never): T;
 }
 
-/** Nested messages and packed double lists by field number. */
+/** Nested messages and packed numeric lists by field number. */
 export interface MessageShape {
   readonly packedDoubles?: ReadonlySet<number>;
+  readonly packedVarints?: ReadonlySet<number>;
   readonly [number: number]: {
     readonly repeated: boolean;
+    /** A message case of a oneof. */
+    readonly oneof?: true;
     readonly fields: MessageShape;
   };
 }
@@ -29,14 +32,22 @@ const shapes = new WeakMap<object, MessageShape>();
 // probably recursive, so it is refused instead of explored without end.
 const maximumNesting = 8;
 
+// fromPartial sets a oneof only from a case that it names, and the generated
+// functions do not list the names. These are the message cases of the oneofs
+// in the replies that this client reads: the host shutdown limit.
+const oneofMessageCases: ReadonlyMap<string, readonly string[]> = new Map([
+  ['limit', ['unbounded']],
+]);
+
 type Wrap = (value: object) => object;
 type Select = (message: unknown) => Readonly<Record<string, unknown>>;
 
 /**
- * Probe the generated encoder once per result type. An empty message
+ * Probe the generated encoder once per message type. An empty message
  * produces one empty length-delimited field. A repeated double has its
- * own fixed-width encoding. These rules cover the MP result types in
- * this target, which have no maps or oneof fields.
+ * own fixed-width encoding. These rules cover the replies that this
+ * client reads, which have no maps. A oneof is found only through a
+ * case listed in oneofMessageCases.
  */
 export function messageShape(codec: MessageCodec<unknown>): MessageShape {
   let shape = shapes.get(codec);
@@ -61,6 +72,7 @@ function findMessageFields(
     throw new Error('Protobuf message nesting is too deep to merge.');
   const shape: Record<number, MessageShape[number]> = {};
   const packedDoubles = new Set<number>();
+  const packedVarints = new Set<number>();
   const base = select(codec.fromPartial(wrap({}) as never));
   for (const [name, initial] of Object.entries(base)) {
     const repeated = Array.isArray(initial);
@@ -74,6 +86,32 @@ function findMessageFields(
       if (repeated) {
         const packed = encodedField(codec, put(1.25), depth, 'double');
         if (packed !== undefined) packedDoubles.add(packed);
+        else {
+          // An enum list encodes 150 as a two-byte varint. A string
+          // list cannot produce the same bytes from this value.
+          const flag = encodedField(codec, put(150), depth, 'varint');
+          if (flag !== undefined) packedVarints.add(flag);
+        }
+      } else {
+        for (const $case of oneofMessageCases.get(name) ?? []) {
+          const putCase = (value: unknown) =>
+            wrap({ [name]: { $case, value } });
+          const caseNumber = encodedField(codec, putCase({}), depth, 'message');
+          if (caseNumber === undefined) continue;
+          const caseValue: Select = (message) =>
+            readObject((select(message)[name] as { value: unknown }).value);
+          const fields = findMessageFields(
+            codec,
+            putCase,
+            caseValue,
+            depth + 1,
+          );
+          // A case stays where it occurs, which merges a case without
+          // fields exactly. A case with fields would need its parts merged.
+          if (Object.keys(fields).length !== 0)
+            throw new Error('A oneof message case with fields cannot merge.');
+          shape[caseNumber] = { repeated: false, oneof: true, fields };
+        }
       }
       continue;
     }
@@ -86,7 +124,11 @@ function findMessageFields(
       fields: findMessageFields(codec, put, child, depth + 1),
     };
   }
-  return packedDoubles.size === 0 ? shape : { ...shape, packedDoubles };
+  return {
+    ...shape,
+    ...(packedDoubles.size ? { packedDoubles } : {}),
+    ...(packedVarints.size ? { packedVarints } : {}),
+  };
 }
 
 // Peel off one enclosing field at each level before checking the probe.
@@ -94,7 +136,7 @@ function encodedField(
   codec: MessageCodec<unknown>,
   object: object,
   depth: number,
-  kind: 'message' | 'double',
+  kind: 'message' | 'double' | 'varint',
 ): number | undefined {
   let bytes: Uint8Array;
   try {
@@ -113,10 +155,20 @@ function encodedField(
       const matches =
         kind === 'message'
           ? bytes.length === 0
-          : bytes.length === 8 && new BinaryReader(bytes).double() === 1.25;
+          : kind === 'varint'
+            ? bytes.length === 2 && bytes[0] === 0x96 && bytes[1] === 0x01
+            : bytes.length === 8 && new BinaryReader(bytes).double() === 1.25;
       return matches ? number : undefined;
     }
   }
+}
+
+// A leading U+FEFF belongs to the string. The default reader drops it.
+const keepByteOrderMark = new TextDecoder('utf-8', { ignoreBOM: true });
+
+/** Reads a string with any leading U+FEFF, which the default reader drops. */
+export function decodeUtf8KeepingByteOrderMark(bytes: Uint8Array): string {
+  return keepByteOrderMark.decode(bytes);
 }
 
 /**
@@ -137,15 +189,16 @@ interface Occurrence {
   readonly start: number;
   readonly end: number;
   readonly number: number;
-  readonly repeated: boolean;
+  readonly inPlace: boolean;
   readonly value: Uint8Array;
 }
 
 /**
  * Merges the parts of each singular message field, at every depth, and keeps
- * list elements apart and in order. Each part and each list element must be
- * a complete message on its own, so malformed content cannot borrow bytes
- * from the next part or element. An unsplit message is returned unchanged
+ * list elements and oneof cases apart and in order. A later oneof case
+ * therefore still replaces an earlier one. Each part, list element and case
+ * must be a complete message on its own, so malformed content cannot borrow
+ * bytes from the next one. An unsplit message is returned unchanged
  * unless the caller allows a zero terminator and the reader encounters one.
  * In that case, return only the checked prefix before the terminator.
  */
@@ -170,28 +223,33 @@ export function mergeMessages(
         throw new Error('Incomplete double in a packed field.');
       continue;
     }
+    if (field === 'varints') {
+      const flags = new BinaryReader(content);
+      while (flags.pos < flags.len) flags.int32();
+      continue;
+    }
     const value = mergeMessages(content, field.fields);
-    // Unchanged list entries stay in the raw spans copied below.
-    if (field.repeated && value === content) continue;
+    const inPlace = field.repeated || field.oneof === true;
+    // Unchanged list entries and cases stay in the raw spans copied below.
+    if (inPlace && value === content) continue;
     if (value !== content) changed = true;
-    if (!field.repeated) {
+    if (!inPlace) {
       if (singular.has(number)) changed = true;
       singular.add(number);
     }
-    const { repeated } = field;
-    found.push({ start, end: reader.pos, number, repeated, value });
+    found.push({ start, end: reader.pos, number, inPlace, value });
   }
   if (!changed) return bytes;
 
-  // Lists stay in place. The parts of each singular message move to the end,
-  // where they are joined into one message and merged in turn.
+  // Lists and cases stay in place. The parts of each singular message move to
+  // the end, where they are joined into one message and merged in turn.
   const writer = new BinaryWriter();
   const parts = new Map<number, Uint8Array[]>();
   let copied = 0;
-  for (const { start, end, number, repeated, value } of found) {
+  for (const { start, end, number, inPlace, value } of found) {
     writer.raw(bytes.subarray(copied, start));
     copied = end;
-    if (repeated) {
+    if (inPlace) {
       writer.tag(number, WireType.LengthDelimited).bytes(value);
       continue;
     }
@@ -214,10 +272,14 @@ export function mergeMessages(
 function readMessageField(
   reader: BinaryReader,
   shape: MessageShape,
-): readonly [number, MessageShape[number] | 'doubles', Uint8Array] | undefined {
+):
+  | readonly [number, MessageShape[number] | 'doubles' | 'varints', Uint8Array]
+  | undefined {
   const [number, wire] = reader.tag();
   if (wire === WireType.LengthDelimited && shape.packedDoubles?.has(number))
     return [number, 'doubles', reader.bytes()];
+  if (wire === WireType.LengthDelimited && shape.packedVarints?.has(number))
+    return [number, 'varints', reader.bytes()];
   const field = wire === WireType.LengthDelimited ? shape[number] : undefined;
   if (field === undefined) {
     reader.skip(wire, number);
@@ -227,14 +289,54 @@ function readMessageField(
 }
 
 /**
- * Find a split mp_execution (error) or execution (result). Leave the
- * original decoder in charge until the second occurrence. From then on
- * check the entire reply, including any fields after the last part.
+ * Decodes a typed error trailer. Its generated decoder reads the top level
+ * up to a zero tag or an end group and skips unknown fields, so a trailer
+ * without split messages is decoded as it is. Each nested message must still
+ * be complete. Once a singular message repeats, or a nested one holds parts,
+ * the whole trailer is merged and checked, including fields after the last
+ * part. Strings keep a leading U+FEFF.
  */
-export function mergeSplitExecution(
+export function decodeTrailerMessage<T>(
+  codec: MessageCodec<T>,
   bytes: Uint8Array,
-  field: 6 | 1000,
-): Uint8Array {
+): T {
+  const shape = messageShape(codec);
+  const merged = trailerHasParts(bytes, shape)
+    ? mergeMessages(bytes, shape)
+    : bytes;
+  return codec.decode(new BinaryReader(merged, decodeUtf8KeepingByteOrderMark));
+}
+
+function trailerHasParts(bytes: Uint8Array, shape: MessageShape): boolean {
+  const reader = new BinaryReader(bytes);
+  const singular = new Set<number>();
+  while (reader.pos < reader.len) {
+    const tag = reader.uint32();
+    const number = tag >>> 3;
+    const wire: WireType = tag & 7;
+    if (tag === 0 || wire === WireType.EndGroup) return false;
+    const field = wire === WireType.LengthDelimited ? shape[number] : undefined;
+    if (field === undefined) {
+      reader.skip(wire);
+      continue;
+    }
+    const content = reader.bytes();
+    if (mergeMessages(content, field.fields) !== content) return true;
+    if (field.repeated || field.oneof === true) continue;
+    if (singular.has(number)) return true;
+    singular.add(number);
+  }
+  return false;
+}
+
+/**
+ * Find a split execution (1000) in a result whose codec is not a generated
+ * message codec. Leave the original decoder in charge until the second
+ * occurrence. From then on check the entire reply, including any fields
+ * after the last part.
+ */
+export function mergeSplitExecution(bytes: Uint8Array): Uint8Array {
+  const field = 1000;
   const reader = new BinaryReader(bytes);
   let parts = 0;
   try {
