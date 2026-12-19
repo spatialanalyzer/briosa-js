@@ -6,13 +6,36 @@ Independent exact-target clients for the [Briosa SpatialAnalyzer bridge](https:/
 
 | SpatialAnalyzer target | Product guide | Client for Server 0.14.0 | Client for Server 0.13.1 |
 | --- | --- | --- | --- |
-| 2024.1.0508.5 | [SA 2024](targets/2024.1.0508.5/README.md) | 0.7.0 | 0.6.0 |
-| 2026.1.0529.7 | [SA 2026](targets/2026.1.0529.7/README.md) | 0.7.0 | 0.6.0 |
+| 2024.1.0508.5 | [SA 2024](targets/2024.1.0508.5/README.md) | 0.8.0 (planned) or 0.7.0 | 0.6.0 |
+| 2026.1.0529.7 | [SA 2026](targets/2026.1.0529.7/README.md) | 0.8.0 (planned) or 0.7.0 | 0.6.0 |
+
+## Client 0.8.0 and Server 0.14.0
+
+Client 0.8.0 is planned to pair with Server 0.14.0 for the same SpatialAnalyzer
+release. It requires compatibility major 4, revision 1 or later, both at
+installation selection and at live discovery. It rejects Server `0.14.0-dev.2`
+and Server 0.13.1 and earlier. Test it with `0.14.0-dev.4`. Avoid
+`0.14.0-dev.3`, which also reports revision 1 and lacks most item inputs.
+Node.js and module loading requirements match Client 0.7.0.
+
+- 95 inputs in 90 functions and methods change from `CollectionObjectName` to
+  `CollectionItemName`. They name relationships, reports, report templates,
+  charts, events, dimensions, scale bars, calibration appliance nodes and TCP
+  fixtures.
+- `constructTcpFixture` returns a `CollectionItemName`.
+- The functions, methods and their argument names stay the same. Check the
+  fields inside each reference, including any you construct in JavaScript.
+- The strict `getRelationshipAssociatedData` keeps a leading U+FEFF in a
+  returned point name, as `getRelationshipAssociatedDataWithOutputs` does.
+
+See [Migrating item references](docs/item-reference-migration.md) and
+[Migrating TCP fixture references](docs/tcp-fixture-item-migration.md).
+Published Client 0.7.0 keeps its object signatures and its revision 0 minimum.
 
 ## Client 0.7.0 and Server 0.14.0
 
-Upgrade the client and server together for the same SpatialAnalyzer release.
-The client requires compatibility major 4, revision 0 or later, both at
+Use this pairing to keep the object signatures of published Client 0.7.0.
+Client 0.7.0 requires compatibility major 4, revision 0 or later, both at
 installation selection and at live discovery. It rejects Server 0.13.1 and
 earlier. Keep the published Client 0.6.0 for Servers 0.10.0 through 0.13.1.
 Both client versions have the same Node.js and module loading requirements.
@@ -37,17 +60,6 @@ Both client versions have the same Node.js and module loading requirements.
   `startedOutcomeUnknown` call before considering a replay. The client
   neither recovers the SDK nor retries a call automatically.
 
-## Next release: item references
-
-The client release after 0.7.0 changes 95 inputs from `CollectionObjectName` to
-`CollectionItemName`. They name relationships, reports, charts, events,
-dimensions, scale bars, calibration appliance nodes and TCP fixtures.
-`constructTcpFixture` also returns an item. Method and property names stay the
-same. The release requires compatibility major 4, revision 1 or later, so it
-works with Server 0.14.0 and rejects `0.14.0-dev.2`. See
-[Migrating item references](docs/item-reference-migration.md) and
-[Migrating TCP fixture references](docs/tcp-fixture-item-migration.md).
-
 ## Choosing a client version
 
 Match your server version and exact SA release. Check your Node.js
@@ -57,6 +69,7 @@ Client 0.5.x.
 
 | Client | Node.js | Module loading | Briosa Server |
 | --- | --- | --- | --- |
+| 0.8.0 | 20.19 or later in 20.x, 22.13 or later in 22.x, 23.5 or later in 23.x, and 24.x through 26.x | `import`, `await import('briosa')`, and `require('briosa')` | 0.14.0 (planned) |
 | 0.7.0 | 20.19 or later in 20.x, 22.13 or later in 22.x, 23.5 or later in 23.x, and 24.x through 26.x | `import`, `await import('briosa')`, and `require('briosa')` | 0.14.0 |
 | 0.6.0 | 20.19 or later in 20.x, 22.13 or later in 22.x, 23.5 or later in 23.x, and 24.x through 26.x | `import`, `await import('briosa')`, and `require('briosa')` | 0.10.0 through 0.13.1 |
 | 0.5.0 through 0.5.3 | 20.19 or later | `import` and `await import('briosa')` | 0.10.0 through 0.13.1 |
@@ -117,8 +130,9 @@ Server 0.13.0 do, or it can require a client upgrade. Each release's notes
 state which client versions work with it; see the
 [server versioning and compatibility guide](https://github.com/spatialanalyzer/briosa/blob/main/docs/versioning.md).
 
-Each 0.7.0 package pins the `0.14.0-dev.2` protocol for its target. CI checks that it
-rejects Server 0.9.2 and Server 0.13.1 before launch. Client package versions are
+Each 0.8.0 package pins the `0.14.0-dev.4` protocol for its target. CI checks that it
+rejects Server 0.9.2 and Server 0.13.1 before launch. Each published 0.7.0
+package pins the `0.14.0-dev.2` protocol. Client package versions are
 independent of the Briosa server version. See [Releasing](RELEASING.md) for
 registry publishing and validation.
 
@@ -183,11 +197,15 @@ function. Synchronous `require('briosa')` remains unsupported in 0.5.x.
 
 ## Stable imports
 
-For Server 0.14.0, select one target through an npm alias.
+Select the exact SpatialAnalyzer package through an npm alias. This command
+installs Client 0.7.0 with object signatures for Server 0.14.0.
 
 ```sh
 npm install --save-exact briosa@npm:@spatialanalyzer/briosa-2024.1.0508.5@0.7.0
 ```
+
+For typed item references, change the final version to `@0.8.0` once npm lists
+that release for your target. Use a server that reports compatibility 4.1.
 
 ```ts
 import { createBriosaClient, getWorkingDirectory } from 'briosa';
@@ -234,6 +252,12 @@ under [Changes in Client 0.6.0](#changes-in-client-060). Code that uses
 supply every input keep sending the same values. TypeScript code that reads the newly
 optional input properties must check for `undefined`. Wrappers and test
 doubles that implement the public functions must accept the wider inputs.
+
+Upgrading from Client 0.7.0 to Client 0.8.0 starts with a server that reports
+revision 1. Install Client 0.8.0 by its exact version, then follow the two
+migration guides for the affected calls. To try it first, select
+the server by its full version with `allowPrerelease: true`. After the trial,
+reinstall the client version and the server you used before.
 
 The default `startupTimeoutMs` is 120000 (two minutes) instead of 30000 in both
 products. It is sized from the server's default lifecycle bounds; see

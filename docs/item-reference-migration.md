@@ -5,26 +5,38 @@ events, dimensions, scale bars and calibration appliance nodes as items. Client
 0.7.0 and earlier typed 91 inputs that name them as `CollectionObjectName`. Most
 of these things have no `ObjectType`, so such a call had to use `ObjectType.any`.
 
-The client release after 0.7.0 types these inputs as `CollectionItemName` on
-both targets. TypeScript reports each call that needs a change. The same release
-changes four TCP fixture methods, one of which also returns an item. See
-[Migrating TCP fixture references](tcp-fixture-item-migration.md).
+Client 0.8.0 types these inputs as `CollectionItemName` on both targets.
+Check these inputs even in plain JavaScript. The same release changes four
+TCP fixture methods, one of which also returns an item. See
+[Migrating TCP fixture references](tcp-fixture-item-migration.md). Together the
+two guides cover 95 inputs in 90 functions and methods.
 
 ## Before you upgrade
 
-The new client needs the full 0.14.0 item changes. It requires compatibility
-major 4, revision 1 or later, and rejects Server `0.14.0-dev.2`, Server 0.13.1
-and earlier.
+Client 0.8.0 needs the full 0.14.0 item changes. It requires compatibility
+major 4, revision 1 or later, when it selects an installation and again when it
+reads the running server. It rejects Server `0.14.0-dev.2`, Server 0.13.1 and
+earlier. Client 0.8.0 is planned to pair with Server 0.14.0.
 
 The intermediate `0.14.0-dev.3` checkpoint also reports revision 1. The
 compatibility check accepts it, but its protocol lacks the 91 inputs below.
 Use `0.14.0-dev.4` or a server built from the final revision 1 sources.
 
+To try Client 0.8.0 before you upgrade, install it by its exact version. Select
+the server by its full version, such as `0.14.0-dev.4`, with
+`allowPrerelease: true`. After the trial, reinstall the client version and the
+server you used before.
+
+Published Client 0.7.0 keeps its object signatures and its revision 0 minimum.
+If you return to it with a server that reports revision 1, read
+[If construction succeeds but the call fails](tcp-fixture-item-migration.md#if-construction-succeeds-but-the-call-fails)
+before you construct a TCP fixture.
+
 ## What to change
 
-Replace `objectName` with `itemName` and `objectType` with `itemType`. Method and
-property names stay the same. So do required and optional inputs, defaults and
-results.
+Inside each migrated reference, replace `objectName` with `itemName` and
+`objectType` with `itemType`. These 86 operations keep their method and
+argument names, required and optional arguments, defaults and results.
 
 ```ts
 // Client 0.7.0 and earlier
@@ -36,7 +48,7 @@ await deleteEvent(client, {
   },
 });
 
-// After the upgrade
+// Client 0.8.0
 await deleteEvent(client, {
   eventName: {
     collectionName: 'Inspection',
@@ -158,11 +170,26 @@ The measurement frame and the measurement point group stay
 ## Inputs that stay objects
 
 `getCalibrationApplianceNodeData` and `setCalibrationApplianceNodeData` still
-take the node as a `CollectionObjectName`, unlike the other node methods. The
-custom table functions, `defineReportTemplate`,
-`geomRelationshipIgnoreInputPoints`, `getRelationshipFitConstraintsScalarType`
-and `getRelationshipOutlierRejectionScalarType` are unchanged too. TypeScript
-shows the type each one takes.
+take the node as a `CollectionObjectName`. The custom table functions and
+`defineReportTemplate` also keep their object inputs.
+
+On both targets, `relationshipName` still takes a `CollectionObjectName` in
+these calls.
+
+- `constructVectorGroupFromRelationship`
+- `geomRelationshipIgnoreInputPoints`
+- `getRelationshipFitConstraintsScalarType`
+- `getRelationshipOutlierRejectionScalarType`
+- `setGeomRelationshipNominalAvgPoint`
+- `setPipeRelationshipWeights`
+- `setRelationshipOutlierRejectionScalarType`
+
+SA 2026.1.0529.7 also has `setGeomRelationshipAutoMeasureNominalFeature`
+and `setRelationshipSigmoidalGapFitConstraints`. Both use the object type.
+
+Check each function’s signature. The getters `getGeomRelationshipNominalAvgPoint`
+and `getPipeRelationshipWeights` now take a `CollectionItemName` for
+`relationshipName`. Their setters still take a `CollectionObjectName`.
 
 ## Plain JavaScript
 

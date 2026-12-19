@@ -1,27 +1,31 @@
 # Releasing npm clients
 
-Client `0.7.0` targets Server `0.14.0` for both SA releases. Upgrade client
-and server together. Client `0.6.0` supports Servers `0.10.0` through
-`0.13.1`. Client `0.7.0` rejects those versions and Server `0.9.2` before
+Client `0.8.0` is planned to pair with Server `0.14.0` for both SA releases.
+It requires compatibility major 4, revision 1 or later. Published Client
+`0.7.0` targets Server `0.14.0` with revision 0 or later. Upgrade client and
+server together. Client `0.6.0` supports Servers `0.10.0` through `0.13.1`.
+Clients `0.7.0` and `0.8.0` reject those versions and Server `0.9.2` before
 launch.
 
 The published 0.7.0 packages use the `0.14.0-dev.2` protocol checkpoint.
-The [item reference migration](docs/item-reference-migration.md) requires
-compatibility major 4, revision 1 or later. For these sources, check both
-packages against the server revision pinned in each `protocol.lock.json`
-for `0.14.0-dev.4`. Assign a new client version before publishing.
+The 0.8.0 packages use `0.14.0-dev.4` and the
+[item reference migration](docs/item-reference-migration.md). Check both
+packages against the server revision pinned in each `protocol.lock.json`.
+Do not check them against `0.14.0-dev.3`. That checkpoint reports revision 1
+and lacks most item inputs.
 
 This procedure does not establish licensed runtime or enterprise Artifactory
 validation, which remain outstanding before v1.0 promotion.
 
-| Item | Client 0.7.0 |
-| --- | --- |
-| Package version | `0.7.0` for both targets |
-| Previous release | `0.6.0` |
-| Node.js | 20.19 or later in 20.x, 22.13 or later in 22.x, 23.5 or later in 23.x, and 24.x through 26.x |
-| Module loading | `import`, `await import('briosa')`, and `require('briosa')` |
-| Briosa Server | `0.14.0` on compatibility major 4 |
-| Rejection fixtures | `0.9.2` and `0.13.1` |
+| Item | Client 0.8.0 | Client 0.7.0 |
+| --- | --- | --- |
+| Package version | `0.8.0` for both targets | `0.7.0` for both targets |
+| Previous release | `0.7.0` | `0.6.0` |
+| Node.js | 20.19 or later in 20.x, 22.13 or later in 22.x, 23.5 or later in 23.x, and 24.x through 26.x | The same |
+| Module loading | `import`, `await import('briosa')`, and `require('briosa')` | The same |
+| Protocol checkpoint | `0.14.0-dev.4` | `0.14.0-dev.2` |
+| Briosa Server | `0.14.0` (planned) on compatibility major 4, revision 1 or later | `0.14.0` on compatibility major 4 |
+| Rejection fixtures | `0.9.2` and `0.13.1` | `0.9.2` and `0.13.1` |
 
 ## Registry setup
 

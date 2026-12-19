@@ -9,15 +9,54 @@ The package does not include SpatialAnalyzer, the SA SDK, or a license. It
 targets SpatialAnalyzer `2024.1.0508.5` exactly. The complete protocol identity
 is pinned in [`protocol.lock.json`](protocol.lock.json).
 
+## Client 0.8.0 and Server 0.14.0
+
+Client 0.8.0 targets Server 0.14.0 for the same exact
+SpatialAnalyzer release. It requires compatibility major 4, revision 1 or
+later, both at installation selection and at live discovery. It rejects
+Server `0.14.0-dev.2` and Server 0.13.1 and earlier. Its Node.js and module
+loading requirements match Clients 0.6.0 and 0.7.0.
+
+- Client 0.8.0 types 95 inputs in 90 functions and methods as
+  `CollectionItemName`. `constructTcpFixture` also returns one. See
+  [Item references after Client 0.7.0](#item-references-after-client-070).
+- The functions, methods and their argument names stay the same. Check the
+  fields inside each reference, including any you construct in JavaScript.
+- `getRelationshipAssociatedData` and
+  `getRelationshipAssociatedDataWithOutputs` keep a leading U+FEFF in a
+  returned point name.
+
+To upgrade from Client 0.7.0, follow these steps.
+
+1. Use a server that reports major 4 and revision 1 or later. For testing, use
+   `0.14.0-dev.4`. Avoid `0.14.0-dev.3`. It also reports revision 1 and
+   passes both checks, and its protocol lacks 91 of these inputs.
+2. Install Client 0.8.0 with the command under
+   [Package Identity](#package-identity).
+3. In each migrated input, replace `objectName` with
+   `itemName` and `objectType` with `itemType`. Use the names in `ItemType`.
+4. Pass the item that `constructTcpFixture` returns to the later TCP fixture
+   calls.
+
+To try Client 0.8.0 first, install it by its exact version. Select the server
+by its full version, such as `0.14.0-dev.4`, with `allowPrerelease: true` in
+`serverSelection`. After the trial, reinstall the client version and the
+server you used before.
+
+Published Client 0.7.0 keeps its object signatures and its revision 0 minimum.
+If you return to it with a server that reports revision 1, read
+[TCP fixtures](#tcp-fixtures) before you construct a fixture. Keep the
+published Client 0.6.0 for Servers 0.10.0 through 0.13.1.
+
 ## Client 0.7.0 and Server 0.14.0
 
-Upgrade to Client 0.7.0 and Server 0.14.0 together for the same exact SpatialAnalyzer release.
-The client requires compatibility major 4, revision 0 or later, both at
+Use this pairing to keep the object signatures of published Client 0.7.0.
+Client 0.7.0 requires compatibility major 4, revision 0 or later, both at
 installation selection and at live discovery. It rejects Server 0.13.1 and
 earlier. Keep the published Client 0.6.0 for Servers 0.10.0 through 0.13.1.
 Both client versions have the same Node.js and module loading requirements.
-To select Server `0.14.0-dev.2`, set `allowPrerelease: true` in
-`serverSelection`, even with a pin.
+Client 0.7.0 can select Server `0.14.0-dev.2` with `allowPrerelease: true`
+in `serverSelection`. Client 0.8.0 rejects that build even with a pin.
 
 - Give each machine a `collectionName` and `machineId`. Missing,
   `undefined` and `null` members now cause a local `TypeError`, including
@@ -41,7 +80,7 @@ To select Server `0.14.0-dev.2`, set `allowPrerelease: true` in
 
 ## Runtime requirements
 
-Clients 0.6.0 and 0.7.0 support Node.js
+Clients 0.6.0 through 0.8.0 support Node.js
 `^20.19.0 || ^22.13.0 || >=23.5.0 <27`. ES module imports and CommonJS
 `require('briosa')` load the same build. Client 0.5.x supports Node.js 20.19
 or later with ES module imports only. Read
@@ -52,14 +91,16 @@ enum values are available as frozen objects, such as `FrameAxis.x` and
 ## Package Identity
 
 The package is named `@spatialanalyzer/briosa-2024.1.0508.5`, while its
-exported Briosa types and functions remain release-neutral. For Server
-0.14.0, install Client 0.7.0 from npm with an exact version and a local alias.
+exported Briosa types and functions remain release-neutral. For typed item
+references with Server 0.14.0, check that npm lists Client 0.8.0 for this
+target before installing it with an exact version and a local alias.
 
 ```powershell
-npm install --save-exact briosa@npm:@spatialanalyzer/briosa-2024.1.0508.5@0.7.0
+npm install --save-exact briosa@npm:@spatialanalyzer/briosa-2024.1.0508.5@0.8.0
 ```
 
-For Server 0.13.1, use `@0.6.0` at the end of the command. If your Node.js
+For the object signatures of published Client 0.7.0, use `@0.7.0` at the end
+of the command. For Server 0.13.1, use `@0.6.0`. If your Node.js
 version requires Client 0.5.3, use `@0.5.3` with Server 0.13.1 and ES modules.
 
 Each exact SpatialAnalyzer target has an independent package. Install the chosen
@@ -220,7 +261,7 @@ supported Node.js version.
 
 ### Optional inputs
 
-Client 0.7.0 with Server 0.14.0 lets you omit the inputs below. Use
+Clients 0.7.0 and 0.8.0 with Server 0.14.0 let you omit the inputs below. Use
 Client 0.6.0 with the earlier servers listed in the table. Client 0.5.x
 requires each input.
 
@@ -315,6 +356,9 @@ output rows in order. MP code 4 still requires complete outputs and reports
 `partialSuccess` to `onMpCompletion`. On the same three refusals, a strict
 read fails with a `BriosaOperationError` of kind
 `outputRetrievalFailure`. The client never retries or makes a fallback read.
+
+Client 0.8.0 keeps both readers. Each keeps a leading U+FEFF in a returned
+point name. The strict read of published Client 0.7.0 drops it.
 
 ## Client 0.5 and Server 0.10.x
 
@@ -497,10 +541,11 @@ underlying defect. <https://github.com/dotnet/aspnetcore/pull/70100>
 
 ## Item references after Client 0.7.0
 
-The client release after 0.7.0 types 91 more inputs as `CollectionItemName`.
+In addition to the four TCP fixture inputs, Client 0.8.0 changes 91 inputs
+to `CollectionItemName`.
 They name relationships, reports, report templates, charts, events, dimensions,
-scale bars and calibration appliance nodes. Method and property names stay the
-same.
+scale bars and calibration appliance nodes. Method names and the names
+of their arguments stay the same.
 
 ```typescript
 import { makeNewSaReport } from 'briosa';
@@ -522,11 +567,11 @@ for every input that changes.
 
 ### TCP fixtures
 
-The client release after 0.7.0 types a TCP fixture as a `CollectionItemName`.
+Client 0.8.0 types a TCP fixture as a `CollectionItemName`.
 `constructTcpFixture` takes and returns one. `addNominalPointToTcpFixture`,
 `calculateTcpFixtureUncertainties` and
-`getLastSolvedTcpFixtureUncertaintyCovarianceMatrix` take one. Method and
-property names stay the same.
+`getLastSolvedTcpFixtureUncertaintyCovarianceMatrix` take one. The methods and their
+argument names stay the same.
 
 ```typescript
 const tcpFixture = await briosa.instrumentOperations.constructTcpFixture({
@@ -545,9 +590,25 @@ await briosa.instrumentOperations.addNominalPointToTcpFixture({
 ```
 
 An object reference raises a local `TypeError` in plain JavaScript as well.
-If a completed construction does not return one complete item, the client
-raises a `BriosaProtocolError`. The fixture may already exist, so inspect the
-job and do not repeat the call. See
+
+The fixture may already exist after either outcome below. Inspect the job and
+do not repeat the construction. The client never repeats it. Other failures
+keep their own disposition and replay guidance.
+
+- **Malformed reply after completion.** The server reports a valid MP
+  completion, and the client calls `onMpCompletion` once. If the reply then
+  lacks one complete item with one clean retrieval row, the client raises a
+  `BriosaProtocolError`.
+- **Server failure after completion.** The client raises a
+  `BriosaOperationError` with `executionDisposition` `'completed'` and
+  `replayGuidance` `'doNotReplay'`. It does not call `onMpCompletion`. This
+  happens when Client 0.8.0 asks for an item and SpatialAnalyzer returns the
+  fixture without its type. It also happens when Client 0.7.0 asks for an
+  object from a server that reports revision 1 and SpatialAnalyzer returns the
+  item type TCP Fixture, which has no object type. This includes a return to
+  Client 0.7.0 after a trial of Client 0.8.0.
+
+See
 [Migrating TCP fixture references](https://github.com/spatialanalyzer/briosa-js/blob/main/docs/tcp-fixture-item-migration.md).
 
 ## Server selection
@@ -558,18 +619,21 @@ canonical stores, explicit search roots, and supported local layouts. It validat
 receipts and manifests, filters by exact SA target and server compatibility,
 and selects the highest compatible stable release. No internet access is needed.
 
-Client 0.7.0 uses the `0.14.0-dev.2` protocol checkpoint. Server 0.14.0
-is the matching release. The client requires compatibility major 4 at
+Client 0.8.0 uses the `0.14.0-dev.4` protocol checkpoint and targets Server
+0.14.0. The client requires compatibility major 4 at
+revision 1 or later. It rejects Server `0.14.0-dev.2` and Server 0.13.1 and
+earlier before launch. Live discovery checks compatibility again. Server
+`0.14.0-dev.3` reports revision 1 and passes both checks. Its protocol lacks
+91 of the item inputs, so test with `0.14.0-dev.4`.
+
+Published Client 0.7.0 uses the `0.14.0-dev.2` protocol checkpoint. Server
+0.14.0 is the matching release. The client requires compatibility major 4 at
 revision 0 or later. It rejects Server 0.13.1 and earlier before launch.
 Live discovery checks compatibility again.
 
-The release after 0.7.0 uses the `0.14.0-dev.4` protocol checkpoint and
-requires revision 1 or later at both checks. It works with Server 0.14.0
-and rejects `0.14.0-dev.2`.
-
 A version pin requires an exact match. A path pin considers only the installation
 at that path. Both must pass the same target, package and compatibility
-checks. For a development version such as `0.14.0-dev.2`, include the
+checks. For a development version such as `0.14.0-dev.4`, include the
 suffix in the version pin and set `allowPrerelease: true`.
 
 Published clients 0.5.0 through 0.6.0 choose Server 0.13.1 when it is
@@ -778,10 +842,11 @@ source, a result at the 1 MiB worker response limit that must arrive whole. Its 
 restores the prior setting afterward. These checks use a fake SDK, without a
 SpatialAnalyzer installation or license.
 
-The public relationship-reference inputs use `CollectionItemName`, including
-the item name and optional item type; they are not geometric object references.
-This corrects earlier pre-publication facade annotations that disagreed with the
-protocol. Existing callers of those methods must pass the item-name value.
+For the relationship arguments that changed in 0.8.0, see the
+[item migration guide](https://github.com/spatialanalyzer/briosa-js/blob/main/docs/item-reference-migration.md).
+In Client 0.8.0, `getPipeRelationshipWeights` takes a `CollectionItemName`
+for `relationshipName`. The same argument in `setPipeRelationshipWeights`
+still takes a `CollectionObjectName`.
 
 Broader licensed runtime coverage and protected runtime CI remain outstanding.
 Enterprise Artifactory integration is also unverified. This package remains v0.x;
